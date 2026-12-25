@@ -391,6 +391,8 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 .duel .fc{width:42px;height:42px;font-size:15px}.duel q{quotes:none;display:block;height:14px}.duel u{display:block;height:100%;width:var(--w);border-radius:3px 7px 7px 3px;background:linear-gradient(#a4aebb,#5e6875);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}.duel .w u{background:linear-gradient(#fff,#b9c4d2);box-shadow:0 0 12px rgba(215,228,250,.35)}
 .duel s{text-decoration:none;font:700 21px/1 var(--d);font-variant-numeric:tabular-nums;color:#c3ccd8;min-width:44px;text-align:right}.duel .w s{color:#fff}
 @media(min-width:961px){.duel .fc{width:58px;height:58px}.duel div{grid-template-columns:58px minmax(0,1fr) auto}.duel div+div{margin-top:12px}.duel q{height:18px}.duel s{font-size:24px}.dl strong{font-size:78px}}
+/* best player game and lowest score: big picture in the middle of the box */
+.ct .rf{left:50%;top:22px;height:264px;margin-left:-122.500px;-webkit-mask:linear-gradient(#000 60%,transparent 88%);mask:linear-gradient(#000 60%,transparent 88%)}
 /* win streak: the number stands to the right of his picture */
 .sr1{display:flex;align-items:center;width:100%;margin:auto 0 12px}.sk .sr1 .rf{position:relative;left:auto;top:auto;flex:none;height:168px;margin:0 -12px 0 -18px}.sk strong{font-size:76px;margin:0}
 /* a football for every win */
@@ -411,10 +413,13 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 @media(min-width:701px) and (max-width:960px){.big1 strong{font-size:20vw}.big1{min-height:320px}}
 @media(max-width:700px){.big1{display:flex;padding-top:15px}.big1 .rf{order:1;align-self:center;height:226px;margin:-22px 0 -42px;-webkit-mask:linear-gradient(#000 66%,transparent 94%);mask:linear-gradient(#000 66%,transparent 94%)}.big1 .hx{order:2}.big1 strong{font-size:39vw!important;margin:0 0 14px}
  .rc:not(.big1):not(.bk){min-height:236px}.rf{height:130px;left:-10px;top:28px}.rc:not(.big1):not(.bk):nth-child(n){min-height:318px}.rc:not(.big1):nth-child(-n+3){min-height:0}.rc.ttl strong{font-size:84px!important}.rc.ttl .rf{height:142px;margin-left:-66px;top:28px}.tw{gap:7px;padding-top:112px}.cups img{height:86px}.duel .fc{width:34px;height:34px}.duel div{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}.duel s{font-size:18px;min-width:38px}.duel q{height:11px}.dl strong{margin-bottom:10px}.balls{gap:5px 3px}.balls svg{width:22px;height:14px}
+ .ct .rf{left:50%;top:18px;height:226px;margin-left:-105px}
  .sk .sr1 .rf{height:128px;margin:0 -10px 0 -24px}.sr1{margin-bottom:8px}.sk strong{font-size:60px;line-height:.9}.sk strong em{display:block;font-size:23px;margin-top:4px}
  .pod{padding:14px 8px 0;gap:5px}.pst section{padding:13px 4px 14px}.pst span{font-size:14px}.rc.nu mark{font-size:14px;top:13px;right:12px}}
 @media(max-width:350px){.balls{gap:5px 2px}.balls svg{width:16px;height:11px}.cups img{height:74px}.rc.ttl strong{font-size:70px!important}}
 @media(max-width:375px){.sk .sr1 .rf{height:104px;margin:0 -10px 0 -20px}.sk strong{font-size:48px}.sk strong em{font-size:20px}}
+.ct strong{filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}.ct .rf{-webkit-mask:linear-gradient(#000 58%,transparent 82%);mask:linear-gradient(#000 58%,transparent 82%)}
+@media(max-width:350px){.ct .rf{height:186px;margin-left:-86.500px;top:24px}}
 /* box score */
 .bx{margin-top:22px}.box{padding:4px 0;font-family:"Saira Condensed",system-ui,sans-serif}
 .br{display:grid;grid-template-columns:minmax(0,1fr) 62px 48px 62px minmax(0,1fr);align-items:center;min-height:64px;padding:9px 18px}.br+.br{border-top:1px solid rgba(255,255,255,.09)}
@@ -740,6 +745,8 @@ function art(r,x){
 /* first, second and third on gold, silver and bronze steps; people who tie stand together. everyone else is in the list below */
 function podium(r){
  var g=[1,2,3].map(function(n){return r.rows.filter(function(x){return x.n===n})}),rest=r.rows.filter(function(x){return x.n>3}),o=[g[1],g[0],g[2]];
+ /* win streak: Wells stands between the other two */
+ if(r.unit==="wins")g.forEach(function(q){var w=q.findIndex(function(x){return x.who==="Wells Jones"});if(q.length===3&&w>=0)q.splice(1,0,q.splice(w,1)[0])});
  return'<div class="card pod" style="grid-template-columns:'+o.map(function(q,i){return(i===1?1.12:1)+(q.length>1?.28*Math.min(3,q.length-1):0)+"fr"}).join(" ")+'">'+o.map(function(q,i){return q.length?'<div class="pst s'+q[0].n+' o'+i+' g'+Math.min(4,q.length)+'"><div class="pfs">'+q.map(function(x){return face(x.by||x.who,"pf")||pic(x.who," pf0")}).join("")+'</div><section><i>'+q[0].n+"</i><strong>"+esc(q[0].t)+(q.length>1?"<small>each</small>":"")+"</strong>"+q.map(function(x){return"<p><b>"+esc(x.who)+"</b><span>"+(x.over?"over "+esc(x.over)+"<br>":x.by?esc(x.sub)+"<br>":"")+esc((x.when||x.sub).replace(" · Week"," · Wk"))+"</span></p>"}).join("")+"</section></div>":""}).join("")+"</div>"
   +(rest.length?recordList(Object.assign({},r,{rows:rest,top:Math.max.apply(null,r.rows.map(function(x){return x.v}))})):r.note?'<div class="note">'+r.note+"</div>":"")}
 /* gold stands highest; bronze is only a touch shorter than silver, however much is written on them */
@@ -748,7 +755,7 @@ function steps(w){var s=[1,2,3].map(function(n){return w.querySelector(".pst.s"+
 function records(){
  var R=recordSets(),el=$("rBody");
  el.innerHTML=BALLDEF+'<div class="wall'+(CALM?"":" mv")+'">'+R.map(function(r,i){var x=r.rows[0],tied=r.rows.filter(function(y){return y.n===1}).length-1,who=x.by||x.who,duel=!!x.hi;
-  return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+(duel?" dl":SIGNS[who]?" hf":"")+(/Garrett|Lawton|Samer|Ramzi|Joey/.test(who)&&!duel?" jy":"")+(r.unit==="wins"?" sk":"")+(isNew(r,x)?" nu":"")+'" data-r="'+i+'" aria-expanded="false">'+(duel||r.unit==="wins"?"":face(who,"rf"))+'<small>'+r.k+'</small><mark>New record</mark>'
+  return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+(duel?" dl":SIGNS[who]?" hf":"")+(/Garrett|Lawton|Samer|Ramzi|Joey/.test(who)&&!duel?" jy":"")+(r.unit==="wins"?" sk":/^(Best player game|Lowest score)$/.test(r.k)?" ct":"")+(isNew(r,x)?" nu":"")+'" data-r="'+i+'" aria-expanded="false">'+(duel||r.unit==="wins"?"":face(who,"rf"))+'<small>'+r.k+'</small><mark>New record</mark>'
    +(i?"":'<div class="hx">')+(r.k==="Most titles"?'<div class="tw">':r.unit==="wins"?'<div class="sr1">'+face(who,"rf"):"")+'<strong data-t="'+esc(x.t)+'"><span class="n">'+esc(x.t)+"</span>"+(r.unit?" <em>"+r.unit+"</em>":"")+'</strong>'+(r.unit==="wins"?"</div>":"")+art(r,x)+(r.k==="Most titles"?"</div>":"")+'<b>'+esc(x.who)+(x.over?' <em>over</em> '+esc(x.over):"")+(tied>0?" <em>and "+tied+" more</em>":"")+'</b><span class="wh">'+esc(x.over?x.when:x.when?(x.sub?x.sub+" · ":"")+x.when:x.sub)+"</span>"+(i?"":"</div>")+"</button>"}).join("")+
   '<button class="rc bk" data-r="y" aria-expanded="false"><b>Yahoo Record Book</b></button></div>';
  var wall=el.querySelector(".wall"),cards=[].slice.call(wall.children);
