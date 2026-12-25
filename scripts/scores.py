@@ -232,7 +232,7 @@ def publish(live):
     """live.json sits alone on its own branch, so updating it doesn't rebuild the site"""
     save("/tmp/live.json", live)
     blob = sh("git", "hash-object", "-w", "/tmp/live.json")
-    tree = sh("git", "mktree", input="100644 blob %s\tlive.json\n" % blob)
+    tree = sh("git", "mktree", input="".join("100644 blob %s\t%s\n" % (blob, n) for n in ["live.json"] + ["l%d.json" % i for i in range(12)]))   # GitHub caches each file for 5 minutes; the site reads a different copy every 30 seconds
     commit = sh("git", "commit-tree", tree, "-m", "Scores " + live["asOf"])
     sh("git", "push", "-f", "origin", commit + ":refs/heads/live")
 
@@ -272,7 +272,7 @@ def main():
         if time.time() > stop:
             open("/tmp/more", "w").close()      # games still going: the workflow starts a fresh run to carry on
             return
-        time.sleep(150)
+        time.sleep(60)
 
 
 if __name__ == "__main__":
