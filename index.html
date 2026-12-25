@@ -399,7 +399,7 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 .balls{display:grid;grid-template-columns:repeat(6,auto);gap:6px 6px;margin:2px 0 12px}.balls i{display:block}.balls svg{display:block;width:32px;height:20px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
 .mv .cups i,.mv .balls i{opacity:0;transform:translateY(16px)}.mv .in .cups i,.mv .in .balls i{opacity:1;transform:none;transition:opacity .35s calc(var(--i)*110ms + .2s),transform .5s calc(var(--i)*110ms + .2s) cubic-bezier(.2,1.500,.4,1)}.mv .in .balls i{transition-delay:calc(var(--i)*75ms)}
 .mv .duel u{width:0}.mv .in .duel u{width:var(--w);transition:width 1.500s cubic-bezier(.2,.8,.2,1)}
-.mv .rf{opacity:0;transform:translateY(14px)}.mv .in .rf{opacity:1;transform:none;transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.mv .rf{opacity:0;transform:translateY(14px)}.mv .sn .rf,.mv .in .rf{opacity:1;transform:none;transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
 /* broken this week */
 .rc mark{display:none}.rc.nu mark{display:block;position:absolute;z-index:2;top:15px;right:16px;padding:5px 12px 6px;border-radius:99px;background:#fff;color:#0a0c0f;font:700 15px/1 "Saira Condensed",sans-serif}
 .rc.nu{overflow:visible;box-shadow:inset 0 0 34px rgba(255,255,255,.22),0 0 0 1.500px rgba(255,255,255,.75),0 0 38px rgba(214,228,255,.5)}.mv .rc.nu{animation:glow 2.600s ease-in-out infinite}@keyframes glow{50%{box-shadow:inset 0 0 44px rgba(255,255,255,.34),0 0 0 1.500px #fff,0 0 66px rgba(214,228,255,.8)}}
@@ -781,12 +781,18 @@ function records(){
  cards.forEach(function(c){c.onclick=function(){open(c.dataset.r)}});
  records.place=place;if(S.rCat!=null)open(S.rCat,true);
  if(CALM)return;
- /* numbers count up the first time a box comes into view; every box on screen shares one clock, so they all finish together */
- function count(c,at){if(c.classList.contains("in"))return;c.classList.add("in");var s=c.querySelector("strong");if(!s)return;var n=s.querySelector(".n"),t=s.dataset.t,v=parseFloat(t.replace(/,/g,"")),d=(t.split(".")[1]||"").length,ms=1500,t0=at;n.textContent=t;n.style.minWidth=n.offsetWidth+"px";
-  (function step(now){if(!document.contains(n))return;if(t0==null)t0=now;var k=Math.min(1,(now-t0)/ms),e=v<20&&(v<1||!d)?k:1-Math.pow(1-k,4);n.textContent=k<1?(Math.floor(v*e*Math.pow(10,d)*.9999)/Math.pow(10,d)).toFixed(d):t;if(k===1)n.style.minWidth="";if(k<1)requestAnimationFrame(step)})(performance.now())}
+ /* numbers count up the first time a box comes into view; every box on screen shares one clock, so they all finish together.
+    pw: how hard a number brakes. bigger numbers brake harder, so each one slows to single ticks before it stops */
+ function count(c,at){if(c.classList.contains("in"))return;c.classList.add("in");var s=c.querySelector("strong");if(!s)return;var n=s.querySelector(".n"),t=s.dataset.t,v=parseFloat(t.replace(/,/g,"")),d=(t.split(".")[1]||"").length,ms=2300,t0=at,N=Math.round(v*Math.pow(10,d)),pw=Math.max(1.25,Math.log(N)/3);n.textContent=t;n.style.minWidth=n.offsetWidth+"px";
+  (function step(now){if(!document.contains(n))return;if(t0==null)t0=now;var k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,pw);n.textContent=k<1?(Math.min(N-1,Math.floor(N*e))/Math.pow(10,d)).toFixed(d):t;if(k===1)n.style.minWidth="";if(k<1)requestAnimationFrame(step)})(performance.now())}
  cards.forEach(function(c){var n=c.querySelector(".n");if(n){n.textContent=(0).toFixed((n.textContent.split(".")[1]||"").length)}});
- var io=new IntersectionObserver(function(es){if(!es.some(function(e){return e.isIntersecting}))return;var now=performance.now();
-  cards.forEach(function(c){var b=c.getBoundingClientRect(),v=Math.min(b.bottom,innerHeight)-Math.max(b.top,0);if(v>=b.height*.35){io.unobserve(c);count(c,now)}})},{threshold:.35});cards.forEach(function(c){io.observe(c)});
+ /* on a phone a row waits until its numbers are clear of the menu at the bottom */
+ function look(){if(!document.contains(wall))return;var now=performance.now(),ph=innerWidth<=700,end=ph?$("nav").getBoundingClientRect().top-26:innerHeight,row=[];
+  cards.forEach(function(c){if(c.classList.contains("in"))return;var b=c.getBoundingClientRect();if(!b.height)return;var see=Math.min(b.bottom,innerHeight)-Math.max(b.top,0)>=b.height*(ph?.12:.35);if(see)c.classList.add("sn");
+   if(!ph||!c.querySelector("strong")){if(see)count(c,now);return}
+   /* two boxes side by side start together */
+   if(cards.every(function(o){var s=Math.abs(o.offsetTop-c.offsetTop)<4&&o.querySelector("strong"),r=s&&s.getBoundingClientRect();return!s||r.top>0&&r.bottom<end}))row.push(c)});row.forEach(function(c){count(c,now)})}
+ records.look=look;var io=new IntersectionObserver(look,{threshold:[0,.12,.35,.7,1]});cards.forEach(function(c){io.observe(c)});if(!records.lk){records.lk=1;addEventListener("scroll",function(){records.look&&records.look()},{passive:true})}
  /* the glass catches the light: from the mouse on a computer, from scrolling on a phone */
  wall.onpointermove=function(e){if(e.pointerType!=="mouse")return;cards.forEach(function(c){var b=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-b.left+"px");c.style.setProperty("--my",e.clientY-b.top+"px")});wall.classList.add("lt")};
  wall.onpointerleave=function(){wall.classList.remove("lt")};
