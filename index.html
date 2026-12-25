@@ -281,6 +281,58 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 .pgrid .m .tm{grid-row:3;grid-column:2;margin:4px 0 0;padding:0 10px 0 0;font-size:clamp(15px,1.500vw,19px);line-height:1.250}
 .pgrid .m .sr{grid-row:4;grid-column:2;align-self:start;margin:12px 18px 0 0;padding:11px 0 0;border-top:1px solid rgba(255,255,255,.16);font-size:clamp(14px,1.300vw,17px);line-height:1.200;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.pgrid .m .sr u{display:none}}
 @media(min-width:701px) and (max-width:900px){.pgrid .m .sr{display:block;margin-top:7px;padding-top:6px}.pgrid .m .sr em{display:block}}
+/* one player's page */
+#pDetail button{font-family:"Saira Condensed",system-ui,sans-serif;color:#fff;cursor:pointer}
+.fc{display:grid;place-items:center;flex:none;position:relative;overflow:hidden;width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08));font:800 19px/1 var(--d);font-style:normal;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.fc img{position:absolute;width:168%;left:-34%;top:-26%;max-width:none}.fc.md1{width:76px;height:76px;font-size:30px}
+.ph1,.tiles>div{position:relative;background:var(--gl);box-shadow:inset 0 0 26px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.26);border-radius:28px}
+.ph1::before,.tiles>div::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:3}
+.ph1{overflow:hidden;display:grid;grid-template-columns:minmax(300px,36%) 1fr;align-items:end;column-gap:20px}
+.ph1::after{content:"";position:absolute;left:18%;top:46%;width:1500px;height:1500px;margin:-750px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.055) 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(closest-side,#000,transparent 62%);mask:radial-gradient(closest-side,#000,transparent 62%);pointer-events:none}
+.ph1>*{position:relative;z-index:1}
+.fc.lg1{grid-row:1/3;width:100%;height:100%;min-height:360px;border-radius:0;background:none;box-shadow:none;overflow:visible;font-size:170px;color:rgba(255,255,255,.75)}
+.fc.lg1 img{position:absolute;left:50%;top:auto;bottom:-12px;width:auto;height:calc(100% + 4px);transform:translateX(-50%);filter:drop-shadow(0 0 38px rgba(200,218,255,.28))}
+.ph1 header{align-self:end;padding:34px 34px 0 0}.ph1 h3{margin:0;font:800 clamp(52px,6.400vw,92px)/.92 var(--d);letter-spacing:-.01em;text-transform:uppercase;background:linear-gradient(180deg,#fff 30%,#aeb9ca 58%,#eef2f8 74%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ph1 .tm1{margin:8px 0 0;font:500 26px/1.150 "Saira Condensed",system-ui,sans-serif;color:#dfe5ee}.ph1 .bd1{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}.ph1 .badge{margin:0;font-size:16px;padding:5px 14px}
+.nums{display:grid;grid-template-columns:1.300fr 1.050fr 1.200fr .950fr .950fr;padding:24px 34px 28px 0}
+.nums div{padding:4px 12px 0 18px;border-left:1px solid rgba(255,255,255,.17)}.nums div:first-child{border:0;padding-left:0}
+.nums small,.tiles small,.rv small{display:block;font:500 16px/1.200 "Saira Condensed",system-ui,sans-serif;color:var(--muted);letter-spacing:0}
+.nums b{display:block;font:800 38px/1.150 var(--d);white-space:nowrap;margin:2px 0}.nums div:first-child b,.nums div:nth-child(2) b{font-size:46px;line-height:.98}
+.nums span,.tiles span{display:block;white-space:nowrap;font:400 15px/1.200 "Saira Condensed",system-ui,sans-serif;color:var(--muted)}
+.ph1 details{grid-column:1/-1;background:rgba(255,255,255,.1);padding:4px 34px;margin:0;font:500 17px/1.500 "Saira Condensed",system-ui,sans-serif}.ph1 details p{margin:0 0 14px;color:#dfe5ee}.ph1 details p span{white-space:nowrap}
+.fin{display:grid;grid-template-columns:repeat(var(--n),minmax(0,56px));justify-content:space-between;gap:8px;padding:48px 28px 18px;overflow:visible}
+.fin div{text-align:center}.fin div>i{display:block;position:relative;border-radius:10px 10px 4px 4px;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.07));box-shadow:inset 0 1px rgba(255,255,255,.4)}
+.fin div{display:grid;grid-template-rows:190px auto;align-items:end}.fin i b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding-bottom:5px;font:700 22px/1 var(--d);font-style:normal;color:#dfe5ee}
+.fin small{font:500 16px/1 "Saira Condensed",system-ui,sans-serif;color:var(--muted);padding-top:9px}.fin s,.ss s{text-decoration:none}
+.fin .ch>i{background:linear-gradient(#fff,#b9c4d4);box-shadow:0 0 26px rgba(214,228,255,.42)}.fin .ch small{color:#fff;font-weight:700}.fin .ch svg{width:27px;display:block}
+.fin.few{justify-content:space-evenly}.fin .ip>i{background:none;box-shadow:none;border:1.500px dashed rgba(255,255,255,.35);border-bottom:0;box-sizing:border-box}
+#pDetail svg .h{fill:none;stroke:#aab5c5;stroke-width:4}#pDetail svg .c{fill:#dbe2ec}#pDetail svg .s{fill:#fff}#pDetail svg .b{fill:#39424f}
+.rvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rv{display:flex;align-items:center;gap:14px;padding:16px 20px 16px 16px;text-align:left;margin:0;overflow:hidden}.rv span{flex:1;min-width:0}.rv b{display:block;font:700 23px/1.100 "Saira Condensed",system-ui,sans-serif;margin-top:3px}.rv em{font:800 34px/1 var(--d);font-style:normal;text-align:center;white-space:nowrap}
+.hh{display:grid;grid-template-columns:1fr 1fr;padding:8px 0;overflow:hidden}
+.hh button{display:grid;grid-template-columns:46px minmax(0,1fr) 104px 44px;align-items:center;gap:14px;padding:10px 24px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+.hh button:nth-child(odd){border-right:1px solid rgba(255,255,255,.1)}.hh button:nth-last-child(1),.hh button:nth-last-child(2):nth-child(odd){border-bottom:0}.hh button:hover,.rv:hover{background:rgba(255,255,255,.09)}
+.hh span b{display:block;font:700 20px/1.150 "Saira Condensed",system-ui,sans-serif}.hh small{font:400 15px/1.250 "Saira Condensed",system-ui,sans-serif;color:var(--muted)}
+.hh em{font-style:normal;text-align:right}.hh em b{font:800 23px/1 var(--d)}.hh u{display:block;height:5px;margin-top:6px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden}.hh u i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#aebbd0,#fff)}
+.hh q,.ss q{quotes:none;font:600 17px/1 "Saira Condensed",system-ui,sans-serif;text-align:right;color:#dfe5ee}
+.ss{padding:6px 0;overflow:hidden}.ss>div{display:grid;grid-template-columns:64px minmax(0,1.500fr) 84px minmax(0,1.700fr) 96px;align-items:center;gap:14px;padding:12px 26px;font:500 18px/1.200 "Saira Condensed",system-ui,sans-serif;border-top:1px solid rgba(255,255,255,.08)}.ss>.hd{border:0;color:var(--muted);font-size:16px}.ss>.hd *{font-weight:500!important;font-size:16px!important;color:var(--muted)!important}
+.ss b{font:800 24px/1 var(--d)}.ss span{font-weight:700;font-size:20px}.ss em{font:800 23px/1 var(--d);font-style:normal;text-align:right}.ss p{display:grid;grid-template-columns:1fr 1fr 1fr;margin:0;text-align:right;color:#cfd7e2}.ss p i{font-style:normal}.ss p s{display:none}
+.ss q{font:800 23px/1 var(--d);display:flex;justify-content:flex-end;align-items:center;gap:8px}.ss q svg{width:19px}.ss .ch{background:linear-gradient(90deg,rgba(255,255,255,.17),rgba(255,255,255,.07))}
+.case1{display:grid;gap:14px}.shelf{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 58px;padding:30px 24px 26px;background:radial-gradient(60% 90% at 50% 20%,rgba(214,228,255,.2),transparent),var(--gl)}.shelf div{position:relative;width:112px}.shelf img{width:100%;display:block;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}.shelf b{position:absolute;left:50%;bottom:14.500%;transform:translateX(-50%);padding:.22em .5em .18em;border-radius:3px;background:#11151b;color:#fff;font:800 22px/1 var(--d);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tiles>div{border-radius:22px;padding:18px 20px;text-align:center}.tiles b{display:block;font:800 34px/1.200 var(--d);margin:2px 0}
+@media(min-width:701px) and (max-width:1050px){.ph1 header{padding-right:24px}.nums{grid-template-columns:repeat(6,1fr);row-gap:16px;padding-right:20px}.nums div{grid-column:span 2}.nums div:nth-child(-n+2){grid-column:span 3}.nums div:nth-child(3){border:0;padding-left:0}.hh{grid-template-columns:1fr}.hh button{border-right:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important}.rv{flex-wrap:wrap}.tiles{grid-template-columns:1fr 1fr}.fin s{display:none}}
+@media(max-width:700px){
+.ph1{display:block;text-align:center}.ph1::after{left:50%;top:170px;width:1000px;height:1000px;margin:-500px}
+.fc.lg1{height:286px;min-height:0;font-size:120px}.fc.lg1 img{height:292px;bottom:-14px}.np .fc.lg1{height:170px}
+.ph1 header{padding:0 18px}.ph1 h3{font-size:clamp(44px,14.500vw,60px)}.ph1 .tm1{font-size:22px;margin-top:6px}.ph1 .bd1{justify-content:center;margin-top:13px}.ph1 .badge{font-size:15px;padding:4px 12px}
+.nums{grid-template-columns:repeat(6,1fr);padding:22px 10px 20px;row-gap:18px}.nums div{grid-column:span 2;padding:0 4px;border-left:1px solid rgba(255,255,255,.17)}.nums div:nth-child(-n+2){grid-column:span 3}.nums div:nth-child(3),.nums div:first-child{border:0;padding-left:4px}
+.nums b{font-size:29px}.nums div:first-child b,.nums div:nth-child(2) b{font-size:44px}.nums small,.nums span{font-size:15px}.nums span{font-size:14px}
+.ph1 details{text-align:left;padding:2px 22px}
+.fin{gap:4px;padding:36px 12px 14px;grid-template-columns:repeat(var(--n),minmax(0,30px))}.fin div{grid-template-rows:140px auto}.fin s{display:none}.fin small{font-size:14px}.fin i b{font-size:17px;padding-bottom:4px}.fin div>i{border-radius:6px 6px 3px 3px}.fin .ch svg{width:17px}
+.rvs{grid-template-columns:1fr;gap:10px}.rv{padding:12px 20px 12px 14px}.fc.md1{width:66px;height:66px}
+.hh{display:block;padding:4px 0}.hh button{width:100%;grid-template-columns:44px minmax(0,1fr) 84px;gap:12px;padding:11px 16px;border-right:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important}.hh button:last-child{border-bottom:0!important}.hh q{display:none}.fc{width:44px;height:44px}
+.ss>.hd{display:none}.ss>div{grid-template-columns:46px minmax(0,1fr) auto 50px;gap:2px 12px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}.ss>.hd+div{border-top:0}.ss b{grid-row:1/3;font-size:22px}.ss span{font-size:19px}.ss em{grid-column:3;grid-row:1/3;font-size:21px}.ss p{grid-column:2;grid-row:2;display:block;text-align:left;font-size:15px;color:var(--muted);white-space:nowrap}.ss p i:nth-child(2)::before{content:" · "}.ss p i:nth-child(3){display:none}.ss p s{display:inline}.ss q{grid-column:4;grid-row:1/3;font-size:20px;flex-direction:column;gap:4px}.ss q svg{width:18px}
+.shelf{gap:16px 11px;padding:26px 10px 22px}.shelf div{width:69px}.shelf b{font-size:15px}.tiles{grid-template-columns:1fr 1fr;gap:10px}.tiles>div{padding:16px 10px}.tiles b{font-size:30px}}
 /* record wall */
 .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;position:relative}
 .rc{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:196px;padding:18px 20px;border:0;border-radius:26px;text-align:left;color:#fff;cursor:pointer;background:var(--gl);box-shadow:inset 0 0 26px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.26);font-family:"Saira Condensed",system-ui,sans-serif;transition:background .2s}
@@ -639,35 +691,40 @@ function players(){
 }
 function unclaimed(){var u=[];ROM.forEach(function(sn){var s=D.seasons[sn];s.teams.forEach(function(t){if(mgr(sn,t)==="Unknown")u.push(t+" ("+s.year+")")})});
  return u.length?'<h2>MANAGER NOT FOUND</h2><div class="card" style="padding:12px 16px;font:14px/1.7 "Saira Condensed",system-ui,sans-serif">'+u.map(esc).join(" · ")+'</div><div class="note">Yahoo hides these managers. </div>':'<div class="note">Names are the display names Yahoo shows.</div>'}
+/* one player's page */
+function pic(n,c){return'<i class="fc'+(c||"")+'">'+(SIGNS[n]?'<img src="heads/'+SIGNS[n]+'" alt="" loading="lazy">':esc(n.split(" ").map(function(w){return w[0]||""}).join("").slice(0,2).toUpperCase()))+"</i>"}
+var CUP='<svg viewBox="0 0 60 78" aria-hidden="true"><path class="h" d="M15 13H5c0 13 5 20 14 22M45 13h10c0 13-5 20-14 22"/><path class="c" d="M13 5h34v14c0 14-6 23-13 26v8h7l3 8H16l3-8h7v-8C19 42 13 33 13 19z"/><path class="s" d="M19 9h5v13c0 8 2 13 5 17-6-4-10-11-10-20z"/><rect class="b" x="11" y="61" width="38" height="15" rx="2"/></svg>';
 function detail(o){
  $("pList").style.display="none";
- var done=o.seasons.filter(function(r){return!r.ip}),games=o.w+o.l+o.t,g2=0;o.seasons.forEach(function(r){g2+=r.w+r.l+r.t});
+ function rec(w,l,t){return w+"–"+l+(t?"–"+t:"")}
+ function nth(n){return n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th")}
+ var done=o.seasons.filter(function(r){return!r.ip}),g2=o.w+o.l+o.t;
  var best=done.length?Math.min.apply(null,done.map(function(r){return r.fin})):null,avg=done.length?(done.reduce(function(a,r){return a+r.fin},0)/done.length).toFixed(1):"—";
  var former=[],seen={};o.seasons.forEach(function(r){if(r.team!==o.curTeam&&!seen[r.team]){seen[r.team]=1;former.push(r.team)}});
  var yrs=o.seasons.map(function(r){return r.y}),first=Math.min.apply(null,yrs),last=Math.max.apply(null,yrs);
- var h='<button class="back" id="pBack">‹ PLAYERS</button><div style="text-align:center"><h3 class="pname">'+esc(o.name).toUpperCase()+'</h3><div style="margin:10px 0"><span class="badge">'+(o.active?"ACTIVE":"RETIRED")+'</span>'+(o.name==="Wells Jones"?'<span class="badge">COMMISSIONER</span>':"")+(o.ti?'<span class="badge">'+o.ti+"× CHAMPION</span>":"")+'<span class="badge">JOINED '+first+"</span></div></div>";
- h+='<div class="facts" style="text-align:center">'+(o.curTeam?"<div>CURRENT TEAM: <b>"+esc(o.curTeam)+"</b></div>":"")+(former.length?'<details class="ft"><summary>FORMER TEAMS<em>'+former.length+'</em></summary><p>'+former.map(function(t){return"<span>"+esc(t)+"</span>"}).join(" · ")+"</p></details>":"")+"</div>";
- h+='<h2>CAREER AT A GLANCE</h2><div class="stats">'
-  +'<div class="stat"><small>RECORD</small><b>'+o.w+"-"+o.l+(o.t?"-"+o.t:"")+"</b><span>"+(g2?(100*o.w/g2).toFixed(1):"0.0")+"% · REGULAR SEASON</span></div>"
-  +'<div class="stat"><small>TITLES</small><b>'+o.ti+"</b><span>"+o.po+" PLAYOFF APPEARANCE"+(o.po==1?"":"S")+"</span></div>"
-  +'<div class="stat"><small>POINTS PER GAME</small><b>'+(g2?(o.pf/g2).toFixed(2):"—")+"</b><span>"+o.pf.toFixed(2)+" TOTAL</span></div>"
-  +'<div class="stat"><small>BEST FINISH</small><b>'+(best?"#"+best:"—")+"</b><span>AVERAGE FINISH "+avg+"</span></div>"
-  +'<div class="stat"><small>SEASONS</small><b>'+o.seasons.length+"</b><span>"+first+" – "+last+"</span></div></div>";
- h+='<h2>TROPHY CASE</h2><div class="stats">'
-  +(o.ti?'<div class="stat"><small>CHAMPION</small><b>'+o.seasons.filter(function(r){return r.champ}).map(function(r){return r.y}).join(", ").replace(/(.{18}).*/,"$1…")+"</b><span>"+o.ti+" TITLE"+(o.ti>1?"S":"")+"</span></div>":"")
-  +(o.hi?'<div class="stat"><small>HIGH SCORE</small><b>'+f(o.hi.v)+"</b><span>"+o.hi.y+"</span></div>":"")
-  +(o.bl?'<div class="stat"><small>BIGGEST BLOWOUT</small><b>+'+f(o.bl.v)+"</b><span>"+o.bl.y+"</span></div>":"")
-  +(function(){var m=null;o.seasons.forEach(function(r){if(!m||r.pf>m.pf)m=r});return m?'<div class="stat"><small>MOST POINTS</small><b>'+f(m.pf)+"</b><span>"+m.y+(m.ip?" · in progress":"")+"</span></div>":""})()
-  +(o.st?'<div class="stat"><small>HOT STREAK</small><b>'+o.st.len+" WINS</b><span>"+o.st.y+"</span></div>":"")+"</div>";
+ function st(k,v,s){return"<div><small>"+k+"</small><b>"+v+"</b><span>"+s+"</span></div>"}
+ var h='<button class="back" id="pBack">‹ PLAYERS</button><section class="ph1'+(SIGNS[o.name]?"":" np")+'">'+pic(o.name," lg1")
+  +'<header><h3>'+esc(o.name)+"</h3>"+(o.curTeam?'<p class="tm1">'+esc(o.curTeam)+"</p>":"")
+  +'<p class="bd1">'+(o.active?"":'<span class="badge">Retired</span>')+(o.name==="Wells Jones"?'<span class="badge">Commissioner</span>':"")+(o.ti?'<span class="badge">'+o.ti+"× champion</span>":"")+'<span class="badge">'+(o.active?"Joined "+first:first+(last>first?"–"+last:""))+"</span></p></header>"
+  +'<div class="nums">'+st("Record",rec(o.w,o.l,o.t),(g2?(100*o.w/g2).toFixed(1):"0.0")+"% regular season")+st("Titles",o.ti,o.po+" playoff trip"+(o.po===1?"":"s"))+st("Points per game",g2?(o.pf/g2).toFixed(2):"—",Math.round(o.pf).toLocaleString("en-US")+" total")+st("Best finish",best?nth(best):"—","Average "+avg)+st("Seasons",o.seasons.length,first+(last>first?"–"+last:""))+"</div>"
+  +(former.length?'<details class="ft"><summary>Former teams<em>'+former.length+"</em></summary><p>"+former.map(function(t){return"<span>"+esc(t)+"</span>"}).join(" · ")+"</p></details>":"")+"</section>";
+ // finishes: the taller the bar, the higher the finish
+ h+='<h2>FINISHES</h2><section class="card fin'+(o.seasons.length<7?" few":"")+'" style="--n:'+o.seasons.length+'">'+o.seasons.slice().sort(function(a,b){return a.y-b.y}).map(function(r){var N=D.seasons[r.sn].standings.length;
+  return'<div class="'+(r.ip?"ip":r.champ?"ch":"")+'" title="'+r.y+": "+(r.ip?"in progress":nth(r.fin)+" of "+N)+'"><i style="height:'+Math.round(100*(N-r.fin+1)/N)+'%"><b>'+(r.ip?"":r.champ?CUP:r.fin)+"</b></i><small><s>"+String(r.y).slice(0,2)+"</s>"+String(r.y).slice(2)+"</small></div>"}).join("")+"</section>";
  var HX=hidx()[o.name]||{},hk=Object.keys(HX).map(function(k){var r=HX[k];return{n:k,r:r,gm:r.g.length,pct:(r.w+r.t/2)/r.g.length}});
- var vic=hk.filter(function(x){return x.gm>=7}).sort(function(a,b){return b.pct-a.pct||b.gm-a.gm})[0],nem=hk.filter(function(x){return x.gm>=7}).sort(function(a,b){return a.pct-b.pct||b.gm-a.gm})[0],mostp=hk.slice().sort(function(a,b){return b.gm-a.gm})[0];
- if(hk.length){h+='<h2>RIVALRIES</h2><div class="stats">'+(vic?'<div class="stat"><small>FAVORITE VICTIM</small><b style="font-size:18px">'+esc(vic.n)+'</b><span>'+vic.r.w+'-'+vic.r.l+(vic.r.t?'-'+vic.r.t:'')+'</span></div>':'')+(nem?'<div class="stat"><small>NEMESIS</small><b style="font-size:18px">'+esc(nem.n)+'</b><span>'+nem.r.w+'-'+nem.r.l+(nem.r.t?'-'+nem.r.t:'')+'</span></div>':'')+(mostp?'<div class="stat"><small>MOST PLAYED</small><b style="font-size:18px">'+esc(mostp.n)+'</b><span>'+mostp.gm+' games</span></div>':'')+'</div>';
-  h+='<h2>HEAD TO HEAD</h2><div class="card scroll"><table><tr><th>VS</th><th class="num">RECORD</th><th class="num">WIN %</th><th class="num">AVG PF</th><th class="num">AVG PA</th><th class="num">GAMES</th></tr>'+hk.sort(function(a,b){return b.gm-a.gm||(a.n<b.n?-1:1)}).map(function(x){return'<tr class="click" data-p="'+esc(x.n)+'"><td><b>'+esc(x.n)+'</b></td><td class="num">'+x.r.w+'-'+x.r.l+(x.r.t?'-'+x.r.t:'')+'</td><td class="num">'+(100*x.pct).toFixed(0)+'%</td><td class="num">'+(x.r.pf/x.gm).toFixed(1)+'</td><td class="num">'+(x.r.pa/x.gm).toFixed(1)+'</td><td class="num">'+x.gm+'</td></tr>'}).join("")+'</table></div><div class="note">Tap a row to open that player. Includes playoff games. Favorite victim and nemesis need at least 7 games against an opponent.</div>'}
- h+='<h2>SEASON BY SEASON</h2><div class="card scroll"><table><tr><th>YEAR</th><th>TEAM</th><th class="num">W-L</th><th class="num">PF</th><th class="num">PA</th><th class="num">PPG</th><th>FINISH</th></tr>'
-  +o.seasons.slice().reverse().map(function(r){var gm=r.w+r.l+r.t;return"<tr><td>"+r.y+"</td><td>"+esc(r.team)+'</td><td class="num">'+r.w+"-"+r.l+(r.t?"-"+r.t:"")+'</td><td class="num">'+f(r.pf)+'</td><td class="num">'+f(r.pa)+'</td><td class="num">'+(gm?(r.pf/gm).toFixed(2):"—")+"</td><td>"+(r.ip?"IN PROGRESS":(r.fin+(r.champ?" · CHAMPION":"")))+"</td></tr>"}).join("")+"</table></div>";
+ var big=hk.filter(function(x){return x.gm>=7}),vic=big.slice().sort(function(a,b){return b.pct-a.pct||b.gm-a.gm})[0],nem=big.slice().sort(function(a,b){return a.pct-b.pct||b.gm-a.gm})[0],mostp=hk.slice().sort(function(a,b){return b.gm-a.gm})[0];
+ function rv(k,x,s){return x?'<button class="card rv" data-p="'+esc(x.n)+'">'+pic(x.n," md1")+"<span><small>"+k+"</small><b>"+esc(x.n)+"</b></span><em>"+s+"</em></button>":""}
+ if(hk.length){
+  h+='<h2>RIVALRIES</h2><section class="rvs">'+rv("Favorite victim",vic,vic&&rec(vic.r.w,vic.r.l,vic.r.t))+rv("Nemesis",nem,nem&&rec(nem.r.w,nem.r.l,nem.r.t))+rv("Most played",mostp,mostp.gm+"<small>games</small>")+"</section>";
+  h+='<h2>HEAD TO HEAD</h2><section class="card hh">'+hk.sort(function(a,b){return b.gm-a.gm||(a.n<b.n?-1:1)}).map(function(x){return'<button data-p="'+esc(x.n)+'">'+pic(x.n)+"<span><b>"+esc(x.n)+"</b><small>"+x.gm+" game"+(x.gm>1?"s":"")+" · avg "+(x.r.pf/x.gm).toFixed(1)+"–"+(x.r.pa/x.gm).toFixed(1)+'</small></span><em><b>'+rec(x.r.w,x.r.l,x.r.t)+'</b><u><i style="width:'+Math.round(100*x.pct)+'%"></i></u></em><q>'+Math.round(100*x.pct)+"%</q></button>"}).join("")+"</section>"}
+ h+='<h2>SEASON BY SEASON</h2><section class="card ss"><div class="hd"><b>Year</b><span>Team</span><em>W–L</em><p><i>PF</i><i>PA</i><i>PPG</i></p><q>Finish</q></div>'+o.seasons.slice().sort(function(a,b){return b.y-a.y}).map(function(r){var gm=r.w+r.l+r.t;
+  return'<div class="'+(r.champ?"ch":"")+'"><b>'+r.y+"</b><span>"+esc(r.team)+"</span><em>"+rec(r.w,r.l,r.t)+"</em><p><i>"+f(r.pf)+"<s> for </s></i><i>"+f(r.pa)+"<s> against</s></i><i>"+(gm?(r.pf/gm).toFixed(2):"—")+"</i></p><q>"+(r.ip?"Now":r.champ?CUP+"1st":nth(r.fin))+"</q></div>"}).join("")+"</section>";
+ var top=null;o.seasons.forEach(function(r){if(!top||r.pf>top.pf)top=r});var ch=o.seasons.filter(function(r){return r.champ}).map(function(r){return r.y}).sort();
+ h+='<h2>TROPHY CASE</h2><section class="case1">'+(ch.length?'<div class="card shelf">'+ch.map(function(y){return'<div><img src="cup.webp" alt=""><b>'+y+"</b></div>"}).join("")+"</div>":"")+'<div class="tiles">'
+  +(o.hi?st("High score",f(o.hi.v),o.hi.y):"")+(o.bl?st("Biggest win","+"+f(o.bl.v),o.bl.y):"")+(top?st("Most points",f(top.pf),top.y+(top.ip?", in progress":"")):"")+(o.st?st("Win streak",o.st.len+" straight",o.st.y):"")+"</div></section>";
  $("pDetail").innerHTML=h;
  $("pBack").onclick=function(){S.pSel=null;players()};
- [].forEach.call($("pDetail").querySelectorAll("tr[data-p]"),function(tr){tr.onclick=function(){S.pSel=tr.dataset.p;players()}});
+ [].forEach.call($("pDetail").querySelectorAll("[data-p]"),function(b){b.onclick=function(){S.pSel=b.dataset.p;players()}});
  window.scrollTo(0,0);
 }
 
