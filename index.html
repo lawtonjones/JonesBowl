@@ -526,6 +526,8 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 .pl>span>i{font:600 12.5px/1 "Saira Condensed",system-ui,sans-serif;font-style:normal;color:var(--live);margin-left:6px}
 /* points and position sit in the middle of the whole box; the game and the stats keep to the player's side */
 .br:not(.tot) .po{grid-area:1/3/3/4}.br:not(.tot) .pt.l{grid-area:1/2/3/3}.br:not(.tot) .pt.r{grid-area:1/4/3/5}.br:not(.tot) .mt.l{grid-area:2/1/3/2}.br:not(.tot) .mt.r{grid-area:2/5/3/6}.br:not(.tot) .mt span{text-wrap:pretty}
+/* quarter, clock and score stay on one line */
+.br .mt>span:first-child{white-space:nowrap}
 /* links between pages: nothing looks different, they only answer a tap */
 [data-go]{cursor:pointer;-webkit-tap-highlight-color:transparent}.rr s,.pst s{text-decoration:none}[data-go]:focus:not(:focus-visible){outline:none}
 .pod img[data-go],.cupm[data-go]{pointer-events:auto}
@@ -677,7 +679,7 @@ function bump(el,c){var n=el&&el.querySelector(".pv7");if(!n||!c)return;var up=c
  setTimeout(function(){var v=n.querySelector(".ro7");if(v)v.replaceWith(B)},ms+500);setTimeout(function(){var a=n.querySelector(".ar7");if(a)a.remove();n.classList.remove("cg7","cl7")},4700)}
 function bumpAll(root,C){[].forEach.call(root.querySelectorAll("[data-pk]"),function(el){bump(el,C[el.dataset.pk])})}
 /* long names get slightly smaller letters instead of a second line */
-function fit7(root){[].forEach.call(root.querySelectorAll(".tl7"),function(t){var l=.2,z=11;t.style.letterSpacing=t.style.fontSize="";while(t.scrollWidth>t.clientWidth&&z>8){if(l>.05)t.style.letterSpacing=(l-=.01)+"em";else t.style.fontSize=(z-=.25)+"px"}});[].forEach.call(root.querySelectorAll(".nr7 b"),function(b){if(!b.clientWidth)return;b.style.fontSize="";var z=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth+1&&z>9)b.style.fontSize=(z-=.5)+"px"})}
+function fit7(root){[].forEach.call(root.querySelectorAll(".tl7"),function(t){var l=.2,z=11;t.style.letterSpacing=t.style.fontSize="";while(t.scrollWidth>t.clientWidth&&z>8){if(l>.05)t.style.letterSpacing=(l-=.01)+"em";else t.style.fontSize=(z-=.25)+"px"}});[].forEach.call(root.querySelectorAll(".nr7 b,.mt>span:first-child"),function(b){if(!b.clientWidth)return;b.style.fontSize="";var z=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth+1&&z>8)b.style.fontSize=(z-=.5)+"px"})}
 addEventListener("resize",function(){if(OPEN)fit7($("sheet"))});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(OPEN)fit7($("sheet"))});
 var OPEN=null,BOX={};
 /* player-by-player box scores: one file per season, loaded when a matchup is opened; live.json holds the current week */
