@@ -420,6 +420,20 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 @media(max-width:375px){.sk .sr1 .rf{height:104px;margin:0 -10px 0 -20px}.sk strong{font-size:48px}.sk strong em{font-size:20px}}
 .ct strong{filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}.ct .rf{-webkit-mask:linear-gradient(#000 58%,transparent 82%);mask:linear-gradient(#000 58%,transparent 82%)}
 @media(max-width:350px){.ct .rf{height:186px;margin-left:-86.500px;top:24px}}
+/* closest game and biggest blowout: no empty space under the label */
+@media(max-width:960px){.wall .rc.dl:not(.big1):not(.bk):nth-child(n){min-height:0}.dl small{margin-bottom:14px}.dl strong{margin-top:0}}
+@media(min-width:961px){.rc.dl strong{font-size:98px;margin:6px 0 14px}}
+/* win streak: picture and number fill the box */
+.sk .sr1{margin:auto 0 8px}.sk .sr1 .rf{height:234px;margin:-34px -44px -6px -54px;-webkit-mask:linear-gradient(#000 66%,transparent 94%);mask:linear-gradient(#000 66%,transparent 94%)}.sk strong{font-size:112px;line-height:.86}.sk strong em{display:block;font-size:38px;margin-top:6px}
+/* best player game and lowest score: the picture ends where the number starts */
+.ct .rf{top:0;height:268px;margin-left:-124.500px;-webkit-mask:linear-gradient(#000 60%,transparent 81%);mask:linear-gradient(#000 60%,transparent 81%)}
+@media(max-width:700px){.sk .sr1 .rf{height:182px;margin:-20px -36px -4px -42px}.sk strong{font-size:84px}.sk strong em{font-size:31px;margin-top:4px}.ct .rf{top:0;height:224px;margin-left:-104px}}
+@media(max-width:375px){.sk .sr1 .rf{height:150px;margin:-10px -32px -4px -38px}.sk strong{font-size:66px}.sk strong em{font-size:26px}}
+@media(max-width:350px){.sk .sr1 .rf{height:128px;margin:0 -28px 0 -34px}.sk strong{font-size:54px}.sk strong em{font-size:22px}.ct .rf{height:186px;margin-left:-86.500px;top:4px}}
+.sk .sr1 .rf{height:218px;margin:-20px -40px -6px -50px}.ct .rf{top:13px;height:250px;margin-left:-116px}
+@media(max-width:700px){.sk .sr1 .rf{height:178px;margin:-16px -36px -4px -41px}.ct .rf{top:13px;height:206px;margin-left:-96px}}
+@media(max-width:375px){.sk .sr1 .rf{height:150px;margin:-10px -32px -4px -38px}.balls svg{width:19px;height:12px}}
+@media(max-width:350px){.sk .sr1 .rf{height:128px;margin:0 -28px 0 -34px}.balls svg{width:16px;height:11px}.ct .rf{top:12px;height:172px;margin-left:-80px}}
 /* box score */
 .bx{margin-top:22px}.box{padding:4px 0;font-family:"Saira Condensed",system-ui,sans-serif}
 .br{display:grid;grid-template-columns:minmax(0,1fr) 62px 48px 62px minmax(0,1fr);align-items:center;min-height:64px;padding:9px 18px}.br+.br{border-top:1px solid rgba(255,255,255,.09)}
