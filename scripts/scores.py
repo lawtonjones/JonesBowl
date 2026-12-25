@@ -224,6 +224,40 @@ def top_players(D, week, filed):
     D["topPlayers"] = sorted(top, key=lambda x: -x[5])[:40]
 
 
+def duos(D):
+    """best manager + NFL player pairs, starters only: [manager, player, points, starts, first year, last year, NFL team he scored most for, number]"""
+    Q = {}
+    active = set(list(D["seasons"].values())[-1]["mgr"].values())
+    for S in D["seasons"].values():
+        y, B = S["year"], load("box/%d.json" % S["year"])
+        try:
+            N = load("nums/%d.json" % y)
+        except OSError:
+            N = {}
+        for w, gs in B.items():
+            for b in gs:
+                for k in (1, 2):
+                    for r in b[2]:
+                        p = r[k]
+                        if not p or p[2] is None or r[0] in ("DEF", "ADJ") or p[0].startswith("Adjust"):
+                            continue
+                        n = N.get("%s@%d" % (p[0], b[k - 1])) or N.get(p[0]) or []
+                        n = [q for q in n if q[0] <= int(w)][-1:] or n[:1]
+                        club = tuple(n[0][1:]) if n else (p[1].split(" ")[0].upper(), p[7]) if len(p) > 7 and p[7] != "" else None
+                        m = S["mgr"].get(S["teams"][b[k - 1]])
+                        if m not in active:
+                            continue
+                        d = Q.setdefault((m, p[0]), [0, 0, y, y, {}])
+                        d[0] += p[2]
+                        d[1] += 1
+                        d[3] = y
+                        if club:
+                            d[4][club] = d[4].get(club, 0) + p[2]
+    row = lambda d: [round(d[0], 2), d[1], d[2], d[3]] + list(max(d[4], key=d[4].get) if d[4] else ("", ""))
+    top = lambda T: sorted(T.items(), key=lambda x: -x[1][0])[:12]
+    D["duos"] = [list(k) + row(d) for k, d in top(Q)]
+
+
 def update(D, rules, dry=False):
     """One pass over this week.  Returns (live.json contents, week is over)"""
     L, S = D["live"], D["seasons"][SEASON]
@@ -301,6 +335,7 @@ def close_week(D, live, rules):
     B[str(week)] = filed
     save(p, B)
     top_players(D, week, filed)
+    duos(D)
     save("data.json", D)
     return True
 
