@@ -238,7 +238,7 @@ def publish(live):
 
 
 def main():
-    force = "--once" in sys.argv
+    force = "--now" in sys.argv      # started by hand or by the previous run: read the scores even if nothing looks to be on
     stop = time.time() + 54 * 60
     rules = None
     while True:
@@ -266,7 +266,11 @@ def main():
             sh("git", "push", "origin", "HEAD:main")
             print("week filed")
             return
-        if not on or force or time.time() > stop:
+        force = False
+        if not on:
+            return
+        if time.time() > stop:
+            open("/tmp/more", "w").close()      # games still going: the workflow starts a fresh run to carry on
             return
         time.sleep(150)
 

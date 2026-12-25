@@ -244,6 +244,12 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 @media(prefers-reduced-transparency:reduce){nav b,.tabs{background:#1b2027}}
 /* phones: the same fade at the foot of the page as at the top */
 @media(max-width:700px){html:has(body:not(.home))::after{content:"";position:fixed;z-index:15;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(10,12,15,0),rgba(10,12,15,.16) 24%,rgba(10,12,15,.5) 54%,rgba(10,12,15,.86) 82%,var(--bg));pointer-events:none}}
+/* get the app */
+.get{position:fixed;z-index:19;left:10px;right:10px;bottom:calc(90px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;display:grid;grid-template-columns:58px minmax(0,1fr) 44px;gap:13px;align-items:center;padding:14px 6px 14px 14px;border-radius:28px;color:#fff;font-family:"Saira Condensed",system-ui,sans-serif;background:linear-gradient(165deg,rgba(94,106,122,.6),rgba(28,33,40,.68) 45%,rgba(44,51,61,.68));-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.13),inset 0 -1px rgba(255,255,255,.2),0 16px 44px rgba(0,0,0,.5);animation:getin .55s cubic-bezier(.2,.8,.3,1) both}
+.get[hidden],body:not(.home) .get,.opened .get{display:none}@keyframes getin{from{opacity:0;transform:translateY(26px)}}
+.get img{border-radius:14px;display:block}.get b{display:block;font-size:20px;line-height:1.15}.get p{margin:4px 0 0;font-size:16.5px;line-height:1.35;color:#dbe1ea}.get p svg{width:17px;height:17px;vertical-align:-2px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.get p strong{color:#fff;font-weight:600}
+.gx{align-self:start;width:44px;height:44px;margin-top:-10px;border:0;background:none;color:#dbe1ea;font-size:24px;cursor:pointer}.go{margin-top:9px;min-height:44px;padding:0 22px;border:0;border-radius:24px;background:rgba(240,244,250,.94);color:#0b0d11;font:600 17px "Saira Condensed",sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.get{animation:none}}
 /* record wall */
 .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;position:relative}
 .rc{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:196px;padding:18px 20px;border:0;border-radius:26px;text-align:left;color:#fff;cursor:pointer;background:var(--gl);box-shadow:inset 0 0 26px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.26);font-family:"Saira Condensed",system-ui,sans-serif;transition:background .2s}
@@ -303,6 +309,7 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
  <div id="pDetail"></div>
 </section>
 </main>
+<aside class="get" id="get" hidden aria-label="Get the app"><img src="icon-180.png" alt="" width="58" height="58"><div><b>Get the Jones Bowl app</b><p id="getHow"></p></div><button class="gx" id="getX" aria-label="Close">×</button></aside>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 <footer>Jones Bowl · Yahoo Fantasy Football</footer>
 <script>
@@ -385,6 +392,19 @@ function refresh(){
    openMatchup(o,true);boxFor(o).then(function(){setTimeout(function(){var d=sh.querySelector(".bn");if(d&&bn)d.open=true;ov.scrollTop=a;sh.scrollTop=b},0)})}
  }).catch(function(){});
 }
+(function(){
+ var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,droid=/Android/.test(ua),ask=null;
+ if(!LIVE_URL||!(ios||droid)||matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;
+ try{if(Date.now()-(+localStorage.getItem("jb-get")||0)<6048e5)return}catch(e){}
+ function bye(){$("get").hidden=true;try{localStorage.setItem("jb-get",Date.now())}catch(e){}}
+ function how(){var p=$("getHow");
+  if(ios)p.innerHTML='Tap <strong>Share</strong> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> (it may be under <strong>···</strong>), then <strong>Add to Home Screen</strong>.';
+  else if(ask){p.innerHTML='<button class="go">Install</button>';p.firstChild.onclick=function(){ask.prompt();ask.userChoice.then(bye)}}
+  else p.innerHTML='Tap <strong>⋮</strong>, then <strong>Add to Home screen</strong>.'}
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();ask=e;how()});addEventListener("appinstalled",bye);
+ $("getX").onclick=bye;
+ var t=setInterval(function(){if(document.body.classList.contains("lit")||document.body.classList.contains("no3d")){clearInterval(t);setTimeout(function(){how();$("get").hidden=false},3200)}},300);
+})();
 setInterval(refresh,60000);document.addEventListener("visibilitychange",refresh);
 function openMatchup(o){
  var ma=mgr(o.sn,o.a),mb=mgr(o.sn,o.b),s=D.seasons[o.sn],h="";
