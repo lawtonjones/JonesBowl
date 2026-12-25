@@ -269,6 +269,14 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 .pgrid .m .sr em{order:3;font-size:15px;line-height:1.2;margin:0;white-space:nowrap;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.14)}
 .pgrid .m .sr em:not(.t){color:var(--muted)}}
 @media(max-width:360px){.pgrid .m .sr em{font-size:14px}.pgrid .m b{font-size:19px;white-space:nowrap;padding:0 4px}.pgrid .m .tm{font-size:16px;padding:0 5px}}
+/* first-visit tap hint */
+#hint{position:absolute;left:0;top:0;z-index:4;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .45s}#hint.on{opacity:1}
+#hint i{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;box-sizing:border-box;border:2.500px solid #fff;box-shadow:0 0 18px rgba(200,218,255,.75),inset 0 0 14px rgba(200,218,255,.45);opacity:0;animation:hring 1.900s cubic-bezier(.2,.6,.3,1) infinite}#hint i+i{animation-delay:.180s}
+#hint svg{position:absolute;left:-19px;top:-7px;width:46px;height:46px;fill:#f3f6fb;stroke:#12161c;stroke-width:1.100;stroke-linejoin:round;filter:drop-shadow(0 5px 10px rgba(0,0,0,.6));transform-origin:42% 10%;animation:hhand 1.900s ease-in-out infinite}
+#hint b{position:absolute;top:52px;left:0;transform:translateX(-50%);white-space:nowrap;font:600 17px/1 "Saira Condensed",system-ui,sans-serif;color:#fff;padding:10px 16px;border-radius:99px;background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.1));-webkit-backdrop-filter:blur(14px) brightness(.62);backdrop-filter:blur(14px) brightness(.62);box-shadow:inset 0 1px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.4)}
+@keyframes hhand{0%,100%{transform:translate(7px,11px) scale(1.120)}32%,44%{transform:none}38%{transform:scale(.880)}}
+@keyframes hring{0%,34%{opacity:0;transform:scale(.250)}42%{opacity:1}88%,100%{opacity:0;transform:scale(1.700)}}
+@media(prefers-reduced-motion:reduce){#hint i,#hint svg{animation:none}#hint i:first-child{opacity:.9;transform:none}}
 /* record wall */
 .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;position:relative}
 .rc{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:196px;padding:18px 20px;border:0;border-radius:26px;text-align:left;color:#fff;cursor:pointer;background:var(--gl);box-shadow:inset 0 0 26px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.26);font-family:"Saira Condensed",system-ui,sans-serif;transition:background .2s}
@@ -306,6 +314,7 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 <section id="room" aria-label="Locker room">
  <div id="lstage"><div id="lwait">Opening the locker room…</div>
   <div id="tip" role="status"></div>
+  <div id="hint" aria-hidden="true" hidden><i></i><i></i><svg viewBox="0 0 24 24"><path d="M9 11.2V4.6a1.6 1.6 0 0 1 3.2 0v5.2l5.1 1c1.5.3 2.5 1.6 2.4 3.1l-.4 4.2A3.4 3.4 0 0 1 15.900 21.300h-3.600a4 4 0 0 1-3.100-1.500l-4.400-5.500a1.500 1.500 0 0 1 2.200-2z"/></svg><b></b></div>
   </div>
  <div id="names" role="group" aria-label="Lockers" hidden></div>
  <div id="case"></div>
@@ -423,7 +432,7 @@ function refresh(){
   else p.innerHTML='Tap <strong>⋮</strong>, then <strong>Add to Home screen</strong>.'}
  addEventListener("beforeinstallprompt",function(e){e.preventDefault();ask=e;how()});addEventListener("appinstalled",bye);
  $("getX").onclick=bye;
- var t=setInterval(function(){if(document.body.classList.contains("lit")||document.body.classList.contains("no3d")){clearInterval(t);setTimeout(function(){how();$("get").hidden=false},3200)}},300);
+ var t=setInterval(function(){if(document.body.classList.contains("lit")||document.body.classList.contains("no3d")){clearInterval(t);setTimeout(function w(){if(document.body.classList.contains("hinting"))return setTimeout(w,900);how();$("get").hidden=false},3200)}},300);
 })();
 setInterval(refresh,60000);document.addEventListener("visibilitychange",refresh);
 function openMatchup(o){
@@ -696,7 +705,7 @@ const crew=P.filter(p=>p.active).sort((a,b)=>a.name.localeCompare(b.name)).map(p
     make("champion",pod(0),(sn,y)=>y+" Jones Bowl champion",sn=>as(sn,0)+beat(sn,1))]}});
 let room=null,cur=-1,loading=false;const box=$("case"),tip=$("tip"),body=document.body;
 $("names").innerHTML=crew.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</button>`).join("");
-function panel(i){cur=i;body.classList.toggle("opened",i>=0);
+function panel(i){cur=i;if(i>=0&&room)hint2(i);body.classList.toggle("opened",i>=0);
   // the same trophies as a list, for keyboards and screen readers
   box.innerHTML=i<0?"":`<h2>${esc(crew[i].name)}, ${esc(crew[i].team)}</h2><ul>${crew[i].shelves.slice().reverse().flat().map(o=>`<li><button data-k="${o.key}">${esc(o.label)}. ${esc(o.detail)}</button></li>`).join("")}</ul><button data-p>${esc(crew[i].name)}: player page</button>`}
 let told=null;function say(o,x,y,h){if(o!==told){told=o;if(o){tip.innerHTML=`<b>${esc(o.label)}</b><span>${cur<0?esc(crew[o.i].name)+". ":""}${esc(o.detail)}</span>`;}tip.className=o?"on":""}
@@ -709,9 +718,26 @@ addEventListener("keydown",e=>{if(!body.classList.contains("home")||/SELECT|INPU
 addEventListener("scroll",()=>body.classList.toggle("slim",scrollY>40),{passive:true});
 // which bars are made of glass right now
 const panes=()=>{const o=$("lstage").getBoundingClientRect(),r=[],add=e=>{const b=e.getBoundingClientRect();if(b.width)r.push({x:b.left-o.left,y:b.top-o.top,w:b.width,h:b.height,r:40})};innerWidth<=700?add($("nav")):add($("tabs"));return r};
+// first visit in a browser: one hint to open a locker, then one to tap a championship trophy. Each shows once per person.
+const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone,verb=matchMedia("(hover:hover)").matches?"Click":"Tap";let turn=0;
+const point2=(key,text,wait,where,alive)=>{const e=$("hint");
+  if(app)return;try{if(localStorage.getItem(key))return;localStorage.setItem("jb-try","1");localStorage.removeItem("jb-try")}catch(x){return}
+  const me=++turn;e.classList.remove("on");body.classList.add("hinting");let ms=0,last=0;
+  const bye=()=>{e.classList.remove("on");setTimeout(()=>{if(me===turn){e.hidden=true;body.classList.remove("hinting")}},450)};
+  const step=t=>{if(me!==turn)return;if(!alive()){if(cur>=0)try{localStorage.setItem("jb-hint","1")}catch(x){}return bye()}const dt=last?Math.min(200,t-last):0;last=t;
+    if(body.classList.contains("intro")||document.hidden)return requestAnimationFrame(step);
+    ms+=dt;if(ms>wait+9500)return bye();
+    const p=where();if(p)e.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
+    if(ms>wait){if(e.hidden||!e.classList.contains("on")){e.querySelector("b").textContent=verb+" "+text;try{localStorage.setItem(key,"1")}catch(x){}}if(e.hidden){e.hidden=false;void e.offsetWidth}e.classList.toggle("on",!!p)}
+    requestAnimationFrame(step)};
+  requestAnimationFrame(step)};
+const home=()=>body.classList.contains("home");
+const hint=()=>{const k=crew.findIndex(p=>p.name==="John Burke");if(k>=0)point2("jb-hint","to zoom",700,()=>room.spot(k,1.500),()=>cur<0&&home())};
+const hint2=i=>{const c=crew[i].shelves[3];if(!c.length)return;const o=c[c.length-1>>1];
+  point2("jb-hint2","the trophy",1300,()=>{const r=$("lstage").getBoundingClientRect(),q=room.where(o.key);return[q[0]-r.left,q[1]-r.top]},()=>cur===i&&!room.near&&home())};
 const enter=async()=>{if(loading||!body.classList.contains("home"))return;loading=true;let intro=!matchMedia("(prefers-reduced-motion:reduce)").matches;try{if(sessionStorage.getItem("jb-in"))intro=false;sessionStorage.setItem("jb-in","1")}catch(e){}
   if(intro)body.classList.add("intro");
-  try{const m=await import("./locker.js");room=await m.start({stage:$("lstage"),players:crew.map(p=>({...p,pic:SIGNS[p.name]&&"heads/"+SIGNS[p.name]})),intro,onReady:()=>body.classList.remove("intro"),onOpen:panel,onPoint:say,onName:page,panes,foot:()=>innerWidth<=700?$("lstage").getBoundingClientRect().bottom-$("nav").getBoundingClientRect().top:0});body.classList.add("lit");$("lwait").remove();window.lockers=room;if(cur>=0)room.open(cur)}
+  try{const m=await import("./locker.js");room=await m.start({stage:$("lstage"),players:crew.map(p=>({...p,pic:SIGNS[p.name]&&"heads/"+SIGNS[p.name]})),intro,onReady:()=>body.classList.remove("intro"),onOpen:panel,onPoint:say,onName:page,panes,foot:()=>innerWidth<=700?$("lstage").getBoundingClientRect().bottom-$("nav").getBoundingClientRect().top:0});body.classList.add("lit");$("lwait").remove();window.lockers=room;hint();if(cur>=0)room.open(cur)}
   catch(e){console.error(e);body.classList.remove("intro");body.classList.add("no3d");$("names").hidden=false;$("lwait").textContent="The 3D room can’t run in this browser. Pick a name to see what each player has won."}};
 addEventListener("tab",()=>{enter();if(cur>=0&&body.classList.contains("home"))show2(-1)});enter()}
 
