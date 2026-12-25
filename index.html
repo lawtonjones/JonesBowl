@@ -983,12 +983,12 @@ function records(){
  el.innerHTML=BALLDEF+'<div class="wall'+(CALM?"":" mv")+'">'+R.map(function(r,i){var x=r.rows[0],tied=r.rows.filter(function(y){return y.n===1}).length-1,who=x.by||x.who,duel=!!x.hi;
   return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+(duel?" dl":SIGNS[who]?" hf":"")+(/Garrett|Lawton|Samer|Ramzi|Joey/.test(who)&&!duel?" jy":"")+(r.unit==="wins"?" sk":/^(Best player game|Lowest score)$/.test(r.k)?" ct":"")+(isNew(r,x)?" nu":"")+(rested("r:"+r.k+x.t)?" in":"")+'" data-r="'+i+'" aria-expanded="false">'+(duel||r.unit==="wins"?"":face(who,"rf"))+'<small>'+r.k+'</small><mark>New record</mark>'
    +(i?"":'<div class="hx">')+(r.k==="Most titles"?'<div class="tw">':r.unit==="wins"?'<div class="sr1">'+face(who,"rf"):"")+'<strong data-t="'+esc(x.t)+'"><span class="n">'+esc(x.t)+"</span>"+(r.unit?" <em>"+r.unit+"</em>":"")+'</strong>'+(r.unit==="wins"?"</div>":"")+art(r,x)+(r.k==="Most titles"?"</div>":"")+'<b>'+esc(x.who)+(x.over?' <em>over</em> '+esc(x.over):"")+(tied>0?" <em>and "+tied+" more</em>":"")+'</b><span class="wh">'+esc(x.over?x.when:x.when?(x.sub?x.sub+" · ":"")+x.when:x.sub)+"</span>"+(i?"":"</div>")+"</button>"}).join("")+
-  '<button class="rc bk" data-r="y" aria-expanded="false"><b>Yahoo Record Book</b></button></div>';
+  '</div>';
  var wall=el.querySelector(".wall"),cards=[].slice.call(wall.children);
  function place(){var o=wall.querySelector(".rp"),c=wall.querySelector(".rc.on");if(!o||!c)return;o.remove();var y=c.offsetTop,last=c;cards.forEach(function(k){if(Math.abs(k.offsetTop-y)<4)last=k});last.after(o);o.style.setProperty("--x",c.offsetLeft+c.offsetWidth/2+"px");steps(wall)}
  function open(k,quiet){var old=wall.querySelector(".rp");if(old)old.remove();cards.forEach(function(c){c.classList.remove("on");c.setAttribute("aria-expanded","false")});
   if(S.rCat===k&&!quiet){S.rCat=null;return}S.rCat=k;var c=wall.querySelector('[data-r="'+k+'"]');if(!c){S.rCat=null;return}c.classList.add("on");c.setAttribute("aria-expanded","true");
-  var d=document.createElement("div");d.className="rp";d.innerHTML=k==="y"?yahooBook():podium(R[+k]);if(rested("p:"+k))d.classList.add("still");else played("p:"+k);wall.appendChild(d);place();
+  var d=document.createElement("div");d.className="rp";d.innerHTML=podium(R[+k]);if(rested("p:"+k))d.classList.add("still");else played("p:"+k);wall.appendChild(d);place();
   if(!quiet){var b=c.getBoundingClientRect(),t=innerWidth<=700?34:92;scrollTo({top:scrollY+b.top-t,behavior:CALM?"auto":"smooth"})}}
  cards.forEach(function(c){c.onclick=function(){open(c.dataset.r)}});
  records.place=place;if(S.rCat!=null)open(S.rCat,true);
