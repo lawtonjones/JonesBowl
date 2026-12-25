@@ -94,7 +94,7 @@ def lineup(team_id, week, rules, gs, proj, old=None):
         g = gs.get(nfl)
         name = p["name"]["full"]
         pts = float(p.get("player_points", {}).get("total") or 0)
-        row = [name, "%s \u00b7 %s" % (p["editorial_team_abbr"], p["display_position"]), pts, proj.get(str(p["player_id"])), statline(p.get("player_stats", {}).get("stats", []), rules), describe(g, nfl), p.get("status") or ""]
+        row = [name, "%s \u00b7 %s" % (p["editorial_team_abbr"], p["display_position"]), pts, proj.get(str(p["player_id"])), statline(p.get("player_stats", {}).get("stats", []), rules), describe(g, nfl), p.get("status") or "", p.get("uniform_number") or ""]
         if old is not None:
             was = old.get(name)
             row[3], row[5] = (was[3], was[5]) if was else (None, "")
