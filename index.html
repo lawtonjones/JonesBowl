@@ -1129,7 +1129,7 @@ const enter=async()=>{if(loading||!body.classList.contains("home"))return;loadin
   if(intro)body.classList.add("intro");
   try{const m=await import("./locker.js");room=await m.start({stage:$("lstage"),players:crew.map(p=>({...p,pic:SIGNS[p.name]&&"heads/"+SIGNS[p.name]})),intro,onReady:()=>body.classList.remove("intro"),onOpen:panel,onPoint:say,onName:page,panes,foot:()=>innerWidth<=700?$("lstage").getBoundingClientRect().bottom-$("nav").getBoundingClientRect().top:0});body.classList.add("lit");$("lwait").remove();window.lockers=room;hint();if(cur>=0)room.open(cur)}
   catch(e){console.error(e);body.classList.remove("intro");body.classList.add("no3d");$("names").hidden=false;$("lwait").textContent="The 3D room can’t run in this browser. Pick a name to see what each player has won."}};
-addEventListener("tab",()=>{enter();if(cur>=0&&body.classList.contains("home"))show2(-1)});enter()}
+let away=false;addEventListener("tab",()=>{enter();if(!body.classList.contains("home")){away=true;return}if(away&&room)room.center();else if(cur>=0)show2(-1);away=false});enter()}
 
 </script>
 </body>

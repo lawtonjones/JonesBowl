@@ -289,7 +289,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   const other = { eye: new THREE.Vector3() };
   function aim() {
     dirty = 3; if (open < 0) roomView(want); else if (near) nearView(want); else lockerView(want, pos);
-    if (pull > 0) { if (open < 0) lockerView(other, pullTo); else if (near) lockerView(other, pos); else { yaw = 0; roomView(other); } const t = pull * pull * (3 - 2 * pull); want.eye.lerp(other.eye, t); want.yaw += spin(other.yaw - want.yaw) * t; want.pitch += (other.pitch - want.pitch) * t; want.fov += (other.fov - want.fov) * t; }
+    if (pull > 0) { if (open < 0) lockerView(other, pullTo); else if (near) lockerView(other, pos); else { yaw = clamp(ang(pos) * .8, -maxYaw, maxYaw); roomView(other); } const t = pull * pull * (3 - 2 * pull); want.eye.lerp(other.eye, t); want.yaw += spin(other.yaw - want.yaw) * t; want.pitch += (other.pitch - want.pitch) * t; want.fov += (other.fov - want.fov) * t; }
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ratio = Math.min(devicePixelRatio || 1, 2);
@@ -345,7 +345,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   function face(i) { open = i; if (i !== told) { told = i; point(null); plate(null); onOpen(i); } }
   function openAt(i, it = null) {
     const from = open, was = level(); pull = 0; item = it; near = it && { i, x: it.x, y: midY(it), gx: it.x, gy: midY(it) };
-    if (i < 0) { if (from >= 0) yaw = yawGoal = 0; face(-1); }
+    if (i < 0) { if (from >= 0) yaw = yawGoal = clamp(ang(pos) * .8, -maxYaw, maxYaw); face(-1); }
     else if (from < 0 || it) { pos = goal = i; face(i); } else { goal = i; rate = 4.6; if (Math.abs(goal - pos) < .001) face(i); }
     aim(); if (level() !== was) glide(level() < was); else glideT = null;
   }
@@ -421,6 +421,6 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
 
   let live = true, seen = true, last = 0; new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) dirty = 3; }).observe(stage); new ResizeObserver(resize).observe(stage); resize();
   (function loop(t) { if (!live) return; requestAnimationFrame(loop); const real = Math.max(0, (t - last) / 1000) || .016; last = t; if (seen && !document.hidden && stage.clientWidth) draw(Math.min(.05, real), real); })(performance.now());
-  const api = { open: openAt, step(d) { openAt(open < 0 ? (d > 0 ? 0 : N - 1) : clamp(Math.round(goal) + d, 0, N - 1)); }, point(key) { point(key && items.find(o => o.i === open && o.key === key) || null); }, draw, stop() { live = false; }, spot: (i, y) => { v.set(CASE.x, y, 0).applyMatrix4(seats[i]).project(cam); return v.z > 1 ? null : [(v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight]; }, get index() { return open; }, get at() { return pos; }, get cam() { return [eye.z, look.fov]; }, get near() { return near && { x: near.x, y: near.y, label: item && item.key }; }, where: key => { const o = items.find(o => o.i === open && o.key === key), r = el.getBoundingClientRect(); v.copy(o.pos).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
+  const api = { center() { if (open >= 0) openAt(-1); yaw = yawGoal = 0; aim(); }, open: openAt, step(d) { openAt(open < 0 ? (d > 0 ? 0 : N - 1) : clamp(Math.round(goal) + d, 0, N - 1)); }, point(key) { point(key && items.find(o => o.i === open && o.key === key) || null); }, draw, stop() { live = false; }, spot: (i, y) => { v.set(CASE.x, y, 0).applyMatrix4(seats[i]).project(cam); return v.z > 1 ? null : [(v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight]; }, get index() { return open; }, get at() { return pos; }, get cam() { return [eye.z, look.fov]; }, get near() { return near && { x: near.x, y: near.y, label: item && item.key }; }, where: key => { const o = items.find(o => o.i === open && o.key === key), r = el.getBoundingClientRect(); v.copy(o.pos).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
   return api;
 }
