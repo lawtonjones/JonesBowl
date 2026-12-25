@@ -397,7 +397,7 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 .sr1{display:flex;align-items:center;width:100%;margin:auto 0 12px}.sk .sr1 .rf{position:relative;left:auto;top:auto;flex:none;height:168px;margin:0 -12px 0 -18px}.sk strong{font-size:76px;margin:0}
 /* a football for every win */
 .balls{display:grid;grid-template-columns:repeat(6,auto);gap:6px 6px;margin:2px 0 12px}.balls i{display:block}.balls svg{display:block;width:32px;height:20px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
-.mv .cups i,.mv .balls i{opacity:0;transform:translateY(16px)}.mv .in .cups i,.mv .in .balls i{opacity:1;transform:none;transition:opacity .35s calc(var(--i)*110ms + .2s),transform .5s calc(var(--i)*110ms + .2s) cubic-bezier(.2,1.500,.4,1)}.mv .in .balls i{transition-delay:calc(var(--i)*75ms)}
+.mv .cups i,.mv .balls i{opacity:0;transform:translateY(16px)}.mv .in .cups i,.mv .in .balls i{opacity:1;transform:none;transition:opacity .35s calc(var(--i)*110ms + .2s),transform .5s calc(var(--i)*110ms + .2s) cubic-bezier(.2,1.500,.4,1)}.mv .in.tk .cups i{opacity:0;transform:translateY(16px);transition:none}.mv .in.tk .cups i.up{opacity:1;transform:none;transition:opacity .22s,transform .4s cubic-bezier(.2,1.500,.4,1)}.mv .in .balls i{transition-delay:calc(var(--i)*75ms)}
 .mv .duel u{width:0}.mv .in .duel u{width:var(--w);transition:width 1.500s cubic-bezier(.2,.8,.2,1)}
 .mv .rf{opacity:0;transform:translateY(14px)}.mv .in .rf{opacity:1;transform:none;transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
 /* broken this week */
@@ -1030,8 +1030,8 @@ function records(){
  records.place=place;if(S.rCat!=null)open(S.rCat,true);
  if(CALM)return;
  /* numbers count up the first time a box comes into view; every box on screen shares one clock, so they all finish together */
- function count(c,at){if(c.classList.contains("in"))return;c.classList.add("in");var rk=R[+c.dataset.r];if(rk)played("r:"+rk.k+rk.rows[0].t);var s=c.querySelector("strong");if(!s)return;var n=s.querySelector(".n"),t=s.dataset.t,v=parseFloat(t.replace(/,/g,"")),d=(t.split(".")[1]||"").length,ms=1500,t0=at;n.textContent=t;n.style.minWidth=n.offsetWidth+"px";
-  (function step(now){if(!document.contains(n))return;if(t0==null)t0=now;var k=Math.max(0,Math.min(1,(now-t0)/ms)),e=v<20&&(v<1||!d)?k:1-Math.pow(1-k,4);n.textContent=k<1?(Math.floor(v*e*Math.pow(10,d)*.9999)/Math.pow(10,d)).toFixed(d).replace(/(\\d)(?=\\d{3}$)/,/,/.test(t)?"$1,":"$1"):t;if(k===1)n.style.minWidth="";if(k<1)requestAnimationFrame(step)})(performance.now())}
+ function count(c,at){if(c.classList.contains("in"))return;c.classList.add("in");var rk=R[+c.dataset.r];if(rk)played("r:"+rk.k+rk.rows[0].t);var s=c.querySelector("strong");if(!s)return;var n=s.querySelector(".n"),t=s.dataset.t,v=parseFloat(t.replace(/,/g,"")),d=(t.split(".")[1]||"").length,ms=1500,t0=at;n.textContent=t;n.style.minWidth=n.offsetWidth+"px";var cu=[].slice.call(c.querySelectorAll(".cups i"));if(cu.length)c.classList.add("tk");
+  (function step(now){if(!document.contains(n))return;if(t0==null)t0=now;var k=Math.max(0,Math.min(1,(now-t0)/ms)),e=v<20&&(v<1||!d)?k:1-Math.pow(1-k,4);n.textContent=k<1?(Math.floor(v*e*Math.pow(10,d)*.9999)/Math.pow(10,d)).toFixed(d).replace(/(\d)(?=\d{3}$)/,/,/.test(t)?"$1,":"$1"):t;cu.forEach(function(q,i){if(k===1||Math.floor(v*e*.9999)>i)q.classList.add("up")});if(k===1)n.style.minWidth="";if(k<1)requestAnimationFrame(step)})(performance.now())}
  cards.forEach(function(c){var n=c.querySelector(".n");if(n&&!c.classList.contains("in")){n.textContent=(0).toFixed((n.textContent.split(".")[1]||"").length)}});
  var io=new IntersectionObserver(function(es){if(!es.some(function(e){return e.isIntersecting}))return;var now=performance.now();
   cards.forEach(function(c){var b=c.getBoundingClientRect(),v=Math.min(b.bottom,innerHeight)-Math.max(b.top,0);if(v>=b.height*.35){io.unobserve(c);count(c,now)}})},{threshold:.35});cards.forEach(function(c){io.observe(c)});
