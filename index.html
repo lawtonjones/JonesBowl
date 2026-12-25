@@ -272,8 +272,6 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 /* first-visit tap hint */
 #hint{position:absolute;left:0;top:0;z-index:4;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .45s}#hint.on{opacity:1}
 #hint i{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;box-sizing:border-box;border:2.500px solid #fff;box-shadow:0 0 18px rgba(200,218,255,.75),inset 0 0 14px rgba(200,218,255,.45);opacity:0;animation:hring 1.900s cubic-bezier(.2,.6,.3,1) infinite}#hint i+i{animation-delay:.180s}
-#hint b{position:absolute;top:52px;left:0;transform:translateX(-50%);white-space:nowrap;font:600 17px/1 "Saira Condensed",system-ui,sans-serif;color:#fff;padding:10px 16px;border-radius:99px;background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.1));-webkit-backdrop-filter:blur(14px) brightness(.62);backdrop-filter:blur(14px) brightness(.62);box-shadow:inset 0 1px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.4)}
-#hint.ring b{display:none}
 @keyframes hring{0%,34%{opacity:0;transform:scale(.250)}42%{opacity:1}88%,100%{opacity:0;transform:scale(1.700)}}
 @media(prefers-reduced-motion:reduce){#hint i{animation:none}#hint i:first-child{opacity:.9;transform:none}}
 /* record wall */
@@ -313,7 +311,7 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 <section id="room" aria-label="Locker room">
  <div id="lstage"><div id="lwait">Opening the locker room…</div>
   <div id="tip" role="status"></div>
-  <div id="hint" aria-hidden="true" hidden><i></i><i></i><b></b></div>
+  <div id="hint" aria-hidden="true" hidden><i></i><i></i></div>
   </div>
  <div id="names" role="group" aria-label="Lockers" hidden></div>
  <div id="case"></div>
@@ -718,8 +716,8 @@ addEventListener("scroll",()=>body.classList.toggle("slim",scrollY>40),{passive:
 // which bars are made of glass right now
 const panes=()=>{const o=$("lstage").getBoundingClientRect(),r=[],add=e=>{const b=e.getBoundingClientRect();if(b.width)r.push({x:b.left-o.left,y:b.top-o.top,w:b.width,h:b.height,r:40})};innerWidth<=700?add($("nav")):add($("tabs"));return r};
 // first visit in a browser: one hint to open a locker, then one to tap a championship trophy. Each shows once per person.
-const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone,verb=matchMedia("(hover:hover)").matches?"Click":"Tap";let turn=0;
-const point2=(key,text,wait,where,alive)=>{const e=$("hint");
+const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let turn=0;
+const point2=(key,wait,where,alive)=>{const e=$("hint");
   if(app)return;try{if(localStorage.getItem(key))return;localStorage.setItem("jb-try","1");localStorage.removeItem("jb-try")}catch(x){return}
   const me=++turn;e.classList.remove("on");body.classList.add("hinting");let ms=0,last=0;
   const bye=()=>{e.classList.remove("on");setTimeout(()=>{if(me===turn){e.hidden=true;body.classList.remove("hinting")}},450)};
@@ -727,13 +725,13 @@ const point2=(key,text,wait,where,alive)=>{const e=$("hint");
     if(body.classList.contains("intro")||document.hidden)return requestAnimationFrame(step);
     ms+=dt;if(ms>wait+9500)return bye();
     const p=where();if(p)e.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
-    if(ms>wait){if(e.hidden||!e.classList.contains("on")){e.querySelector("b").textContent=text;e.classList.toggle("ring",!text);try{localStorage.setItem(key,"1")}catch(x){}}if(e.hidden){e.hidden=false;void e.offsetWidth}e.classList.toggle("on",!!p)}
+    if(ms>wait){if(e.hidden||!e.classList.contains("on")){try{localStorage.setItem(key,"1")}catch(x){}}if(e.hidden){e.hidden=false;void e.offsetWidth}e.classList.toggle("on",!!p)}
     requestAnimationFrame(step)};
   requestAnimationFrame(step)};
 const home=()=>body.classList.contains("home");
-const hint=()=>{const k=crew.findIndex(p=>p.name==="John Burke");if(k>=0)point2("jb-hint",verb+" to zoom",700,()=>room.spot(k,1.500),()=>cur<0&&home())};
+const hint=()=>{const k=crew.findIndex(p=>p.name==="John Burke");if(k>=0)point2("jb-hint",700,()=>room.spot(k,1.500),()=>cur<0&&home())};
 const hint2=i=>{const c=crew[i].shelves[3];if(!c.length)return;const o=c[c.length-1>>1];
-  point2("jb-hint2","",1300,()=>{const r=$("lstage").getBoundingClientRect(),q=room.where(o.key);return[q[0]-r.left,q[1]-r.top]},()=>cur===i&&!room.near&&home())};
+  point2("jb-hint2",1300,()=>{const r=$("lstage").getBoundingClientRect(),q=room.where(o.key);return[q[0]-r.left,q[1]-r.top]},()=>cur===i&&!room.near&&home())};
 const enter=async()=>{if(loading||!body.classList.contains("home"))return;loading=true;let intro=!matchMedia("(prefers-reduced-motion:reduce)").matches;try{if(sessionStorage.getItem("jb-in"))intro=false;sessionStorage.setItem("jb-in","1")}catch(e){}
   if(intro)body.classList.add("intro");
   try{const m=await import("./locker.js");room=await m.start({stage:$("lstage"),players:crew.map(p=>({...p,pic:SIGNS[p.name]&&"heads/"+SIGNS[p.name]})),intro,onReady:()=>body.classList.remove("intro"),onOpen:panel,onPoint:say,onName:page,panes,foot:()=>innerWidth<=700?$("lstage").getBoundingClientRect().bottom-$("nav").getBoundingClientRect().top:0});body.classList.add("lit");$("lwait").remove();window.lockers=room;hint();if(cur>=0)room.open(cur)}
