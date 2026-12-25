@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   actions: write
+  pages: write
 concurrency:
   group: scores
   cancel-in-progress: false
@@ -21,6 +22,8 @@ jobs:
           git config user.name "Jones Bowl scores"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python -u scripts/scores.py ${{ github.event_name != 'schedule' && '--now' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Keep going while games are on
         run: if [ -f /tmp/more ]; then gh workflow run scores.yml; fi
         env:

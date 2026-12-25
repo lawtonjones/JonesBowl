@@ -543,6 +543,7 @@ u.vh7.nf{bottom:96px;width:66px;height:66px;font-size:24px;border-radius:50%}
 @media(prefers-reduced-motion:reduce){.mo7,.st7 i,.st7 s,.mo7>div{transition:none}}
 .br:not(.tot) .mt .st7 .ln,.br:not(.tot) .mt .mo7 .ln{white-space:nowrap}.op7 .st7 .ln s{display:none}
 .mt .na7{color:var(--muted)!important;padding:3px 0 5px}
+.box>.br.tot:first-child{margin-top:-4px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}.br.tot+.br{border-top:1px solid rgba(255,255,255,.09)}
 /* links between pages: nothing looks different, they only answer a tap */
 [data-go]{cursor:pointer;-webkit-tap-highlight-color:transparent}.rr s,.pst s{text-decoration:none}[data-go]:focus:not(:focus-visible){outline:none}
 .pod img[data-go],.cupm[data-go]{pointer-events:auto}
@@ -683,6 +684,10 @@ function jersey(p,o,side){var s=D.seasons[o.sn],t=/ · /.test(p[1])?p[1].split("
  else{var N=NUMS[s.year]||{},r=N[p[0]+"@"+s.teams.indexOf(side==="l"?o.a:o.b)]||N[p[0]];if(r){var q=r.filter(function(x){return x[1]===t}).pop()||r.filter(function(x){return x[0]<=o.wk}).pop()||r[0];if(!t)t=q[1];if(n==null||n==="")n=q[2]}}
  c=NFLC[OLDT[t]||t];return c&&n!=null&&n!==""?'<em class="jn7" style="background:#'+c[0]+";--rg:#"+c[1]+'">'+n+"</em>":""}
 /* live points: when a score changes, its digits roll up for a gain and down for a loss, with an arrow beside them */
+function renamed(N){var s=D.seasons[Object.keys(D.seasons).pop()],m={},any=false;if(!s.inProgress||N.length!==s.teams.length)return;s.teams.forEach(function(t,i){if(t!==N[i]){m[t]=N[i];any=true}});if(!any)return;
+ function r(t){return m.hasOwnProperty(t)?m[t]:t}function keys(o){var q={};Object.keys(o).forEach(function(k){q[r(k)]=o[k]});return q}
+ s.teams=N.slice();s.mgr=keys(s.mgr);if(s.pa)s.pa=keys(s.pa);s.standings.forEach(function(x){x[0]=r(x[0])});D.live.games.forEach(function(g){g[0]=r(g[0]);g[4]=r(g[4])});
+ (D.live.box||[]).forEach(function(b){b[0]=r(b[0]);b[1]=r(b[1])});if(OPEN&&OPEN.live){OPEN.a=r(OPEN.a);OPEN.b=r(OPEN.b)}S.team=null;RND={};delete D._g;delete D._h;delete D._p;delete D._s;seasons.k=null;var y=$("sStory");if(y)y.dataset.k=""}
 function livePts(){var P={};if(D.live)(D.live.box||[]).forEach(function(b){[0,1].forEach(function(k){var T=0;b[2].forEach(function(r){var p=r[k+1];if(p){T+=p[2]||0;P[b[k]+"|"+p[0]]=p[2]}});b[3+k].forEach(function(p){if(p)P[b[k]+"|"+p[0]]=p[2]});P[b[k]]=T})});return P}
 function chg(was,now){var C={};Object.keys(now).forEach(function(k){if(!(k in was)||now[k]==null)return;var a=was[k]||0,d=Math.round((now[k]-a)*100)/100;if(Math.abs(d)>=.01)C[k]=[a,now[k],d]});return C}
 function bump(el,c){var n=el&&el.querySelector(".pv7");if(!n||!c)return;var up=c[2]>0,A=f(c[0]),B=f(c[1]),lh=parseFloat(getComputedStyle(n).lineHeight)||n.offsetHeight;while(A.length<B.length)A=" "+A;A=A.slice(-B.length);
@@ -716,15 +721,13 @@ function boxHtml(b,o){
   return'<div class="pl '+k+'"><div class="nr7">'+jersey(p,o,k)+'<b>'+nm(p[0],p[1])+'</b></div><span>'+esc(p[1])+inj+'</span></div><div class="mt '+k+'"><span>'+esc(g)+'</span>'+(p[4]?stat7(p,(k==="l"?o.a:o.b)+"|"+p[0]):o.live?'<span class="ln na7">–</span>':"")+'</div><div class="pt '+k+(hi?" hi":"")+'"'+(o.live?' data-pk="'+esc((k==="l"?o.a:o.b)+"|"+p[0])+'"':"")+'><b class="pv7">'+(p[2]==null?"–":f(p[2]))+'</b>'+(p[3]==null?"":'<span>'+f(p[3])+'</span>')+'</div>'}
  function row(s,x,y){var a=x&&x[2],c=y&&y[2];return'<div class="br">'+pl(x,"l",a!=null&&a>(c||0))+'<div class="po">'+esc(s)+'</div>'+pl(y,"r",c!=null&&c>(a||0))+'</div>'}
  function sum(R,k,c){return R.reduce(function(t,r){return t+(r[k]&&r[k][c]||0)},0)}
- var h='<div class="card box">'+b[2].map(function(r){return row(r[0]==="W/R/T"?"FLX":r[0],r[1],r[2])}).join("");
- var pa=sum(b[2],1,3),pb=sum(b[2],2,3);
- if(pa||pb)h+='<div class="br tot"><div class="pt r">'+f(pa)+'</div><div class="po">Projected</div><div class="pt l">'+f(pb)+'</div></div>';
+ function pj(k){return sum(b[2],k,3)}var h='<div class="card box">'+(pj(1)||pj(2)?'<div class="br tot"><div class="pt r">'+f(pj(1))+'</div><div class="po">Projected</div><div class="pt l">'+f(pj(2))+'</div></div>':"")+b[2].map(function(r){return row(r[0]==="W/R/T"?"FLX":r[0],r[1],r[2])}).join("");
  h+="</div>";
  var n=Math.max(b[3].length,b[4].length);
  if(n){h+='<details class="bn"><summary>Bench</summary><div class="card box">';for(var q=0;q<n;q++)h+=(b[3][q]||b[4][q])?row("BN",b[3][q],b[4][q]).replace(/<b class="no">Empty<\/b>/g,"").replace(/<b class="pv7">–<\/b>(?=<\/div>)/g,function(m){return b[3][q]&&b[4][q]?m:""}):"";h+="</div></details>"}
  return h;
 }
-function setLive(L){if(!L||!D.live||L.week!==D.live.week)return;D.live.box=L.box;D.live.asOf=L.asOf;
+function setLive(L){if(L&&L.teams)renamed(L.teams);if(!L||!D.live||L.week!==D.live.week)return;D.live.box=L.box;D.live.asOf=L.asOf;
  D.live.games.forEach(function(g){L.box.forEach(function(b){var k=b[0]===g[0]&&b[1]===g[4]?1:b[1]===g[0]&&b[0]===g[4]?2:0;if(!k)return;function s(c){return b[2].reduce(function(t,r){return t+(r[c]&&r[c][2]||0)},0)}g[2]=s(k);g[6]=s(3-k)})})}
 /* scores are refreshed on their own branch every few minutes during games; look for news once a minute while the page is open */
 var LIVE_URL="https://raw.githubusercontent.com/lawtonjones/JonesBowl/live/live.json";
@@ -951,7 +954,7 @@ function recordSets(){
   {k:"Longest win streak",unit:"wins",rows:streaks().map(function(k){return{v:k.len,t:String(k.len),who:p(k.sn,k.team),sub:team(k.sn,k.team),when:k.y+" · Weeks "+k.from+"–"+k.to,more:k.title?"Won the title":k.ip&&k.to===D.seasons[k.sn].weeks.length?"Active":""}}).sort(up),note:"Streaks run within a single season and include playoff games."},
   {k:"Closest game",rows:mg.slice().sort(dn)},
   {k:"Biggest blowout",rows:mg.slice().sort(up)},
-  {k:"Best player game",rows:(D.topPlayers||[]).map(function(x){var s=D.seasons[x[0]],t=s.teams[x[2]]||"";return{v:x[5],t:f(x[5]),who:x[3],pos:x[4],sub:p(x[0],t)+"’s "+x[4],by:p(x[0],t),team:t,g:(function(){var i=s.teams.indexOf(t),w=(s.weeks[x[1]-1]||[]).filter(function(q){return q[0]===i||q[1]===i})[0];return w&&{sn:x[0],wk:x[1],a:s.teams[w[0]],b:s.teams[w[1]]}})(),when:s.year+" · Week "+x[1]}}).sort(up),note:"2026 is counted through Week 10."},
+  {k:"Best player game",rows:(D.topPlayers||[]).map(function(x){var s=D.seasons[x[0]],t=s.teams[x[2]]||"";return{v:x[5],t:f(x[5]),who:x[3],pos:x[4],sub:p(x[0],t)+"’s "+x[4],by:p(x[0],t),team:t,g:(function(){var i=s.teams.indexOf(t),w=(s.weeks[x[1]-1]||[]).filter(function(q){return q[0]===i||q[1]===i})[0];return w&&{sn:x[0],wk:x[1],a:s.teams[w[0]],b:s.teams[w[1]]}})(),when:s.year+" · Week "+x[1]}}).sort(up)},
   {k:"Lowest score",rows:sc.map(one).sort(dn)}];
  out.forEach(function(r){r.rows=r.rows.filter(on).slice(0,10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=!i?1:r.rows[i-1].n+(x.v===r.rows[i-1].v?0:1)})});
  return out.filter(function(r){return r.rows.length});

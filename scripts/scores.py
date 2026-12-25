@@ -152,6 +152,78 @@ def site_name(teams, name):
     return next((t for t in teams if norm(t) == norm(name)), None)
 
 
+def push_main(msg):
+    """save the site's data, then ask GitHub to rebuild the site: it doesn't do that by itself for changes made by a job"""
+    sh("git", "add", "data.json", "live.json", "box")
+    if not sh("git", "status", "--porcelain", "--untracked-files=no"):
+        return
+    sh("git", "commit", "-m", msg)
+    for k in range(4):
+        try:
+            sh("git", "push", "origin", "HEAD:main")
+            break
+        except subprocess.CalledProcessError:
+            if k == 3:
+                raise
+            time.sleep(5)
+            sh("git", "pull", "--rebase", "origin", "main")      # something else was saved in the meantime
+    for k in range(4):
+        try:
+            sh("gh", "api", "-X", "POST", "repos/%s/pages/builds" % os.environ["GITHUB_REPOSITORY"])
+            print("site rebuild requested")
+            return
+        except (subprocess.CalledProcessError, KeyError, FileNotFoundError) as e:
+            print("rebuild request failed", getattr(e, "stderr", e))
+            time.sleep(10)
+
+
+def all_teams():
+    """(Yahoo's team number, current name) for the whole league"""
+    return [(str(x["team"]["team_id"]), x["team"]["name"]) for x in api("league/nfl.l.%s/standings" % LEAGUE)["league"]["standings"]["teams"]]
+
+
+def sync_names(D, pairs):
+    """Teams are known by Yahoo's team number, which never changes. If one has a new name, use it everywhere this season."""
+    S = D["seasons"][SEASON]
+    T = S["teams"]
+    if "ids" not in S:
+        ids = {i: site_name(T, n) for i, n in pairs}
+        if len(ids) != len(T) or None in ids.values() or len(set(ids.values())) != len(T):
+            print("team numbers not saved: names don't line up", ids)
+            return False
+        S["ids"] = {i: T.index(n) for i, n in ids.items()}
+        return True
+    new = {T[S["ids"][i]]: n.strip() for i, n in pairs if i in S["ids"] and norm(n) != norm(T[S["ids"][i]])}
+    after = [new.get(t, t) for t in T]
+    if not new or len(set(after)) != len(T) or not all(after):
+        return False
+    print("renamed:", new)
+    r = lambda t: new.get(t, t)
+    S["teams"] = after
+    S["mgr"] = {r(k): v for k, v in S["mgr"].items()}
+    S["standings"] = [[r(x[0])] + x[1:] for x in S["standings"]]
+    S.pop("pa", None)
+    for g in D.get("live", {}).get("games", []):
+        g[0], g[4] = r(g[0]), r(g[4])
+    return True
+
+
+def team_of(S, t):
+    """site name of a matchup side from board()"""
+    return S["teams"][S["ids"][t[0]]] if t[0] in S.get("ids", {}) else site_name(S["teams"], t[1])
+
+
+def top_players(D, week, filed):
+    """keep the list of the best single-player games current (starters only, like the rest of the list)"""
+    top = [x for x in D.get("topPlayers", []) if not (x[0] == SEASON and x[1] == week)]
+    for i, j, rows, _, _ in filed:
+        for r in rows:
+            for t, p in ((i, r[1]), (j, r[2])):
+                if p and p[2] and r[0] != "ADJ":
+                    top.append([SEASON, week, t, p[0], p[1].split(" \u00b7 ")[-1], p[2]])
+    D["topPlayers"] = sorted(top, key=lambda x: -x[5])[:40]
+
+
 def update(D, rules, dry=False):
     """One pass over this week.  Returns (live.json contents, week is over)"""
     L, S = D["live"], D["seasons"][SEASON]
@@ -160,8 +232,12 @@ def update(D, rules, dry=False):
     red = json.loads(get("https://pub-api.fantasysports.yahoo.com/fantasy/v3/redzone/nfl?league_id=%s&format=json" % LEAGUE))["service"]["leagues"][LEAGUE]
     proj = {str(p["id"]): float(p.get("projectedPoints") or 0) for t in red["teams"].values() for p in t["players"]} if red["weekInfo"]["week"] == week else {}
     out, done = [], True
-    for m in board(week):
-        names = [site_name(S["teams"], t[1]) for t in m["t"]]
+    now_on = board(week)
+    if sync_names(D, [(t[0], t[1]) for m in now_on for t in m["t"]]) and not dry:
+        save("data.json", D)
+        push_main("Team name change")
+    for m in now_on:
+        names = [team_of(S, t) for t in m["t"]]
         if not any({g[0], g[4]} == set(names) for g in L["games"]):
             continue
         done = done and m["done"]
@@ -172,7 +248,7 @@ def update(D, rules, dry=False):
     if len(out) != len(L["games"]):
         raise SystemExit("matched %d of %d games; leaving the site as it is" % (len(out), len(L["games"])))
     now = datetime.now(ET)
-    return {"week": week, "asOf": now.strftime("%b ") + str(now.day) + ", " + now.strftime("%I:%M %p").lstrip("0"), "box": out}, done, gs
+    return {"week": week, "asOf": now.strftime("%b ") + str(now.day) + ", " + now.strftime("%I:%M %p").lstrip("0"), "teams": S["teams"], "box": out}, done, gs
 
 
 def close_week(D, live, rules):
@@ -182,7 +258,7 @@ def close_week(D, live, rules):
     last = {b[0] + "|" + b[1]: b for b in live["box"]}
     played, filed = [], []
     for m in board(week):
-        names = [site_name(T, t[1]) for t in m["t"]]
+        names = [team_of(S, t) for t in m["t"]]
         b = last.get("|".join(names))
         if not b:
             continue
@@ -204,10 +280,10 @@ def close_week(D, live, rules):
     if "Final" in by:
         S["podium"] = [T[win(by["Final"][0])[0]], T[win(by["Final"][0])[1]], T[win(by["Third place"][0])[0]]]
         S.pop("inProgress", None)
-        rank = {site_name(T, x["team"]["name"]): int(x["team"]["team_standings"]["rank"] or 99) for x in api("league/nfl.l.%s/standings" % LEAGUE)["league"]["standings"]["teams"]}
+        rank = {team_of(S, (str(x["team"]["team_id"]), x["team"]["name"])): int(x["team"]["team_standings"]["rank"] or 99) for x in api("league/nfl.l.%s/standings" % LEAGUE)["league"]["standings"]["teams"]}
         S["standings"].sort(key=lambda r: rank.get(r[0], 99))
     else:
-        nxt = [[site_name(T, t[1]) for t in m["t"]] + [m["from"], m["to"]] for m in board(week + 1)]
+        nxt = [[team_of(S, t) for t in m["t"]] + [m["from"], m["to"]] for m in board(week + 1)]
         tops = {T[win(g)[0]] for g in by["Semifinal"]}
         lows = {T[win(g)[1]] for g in by["Semifinal"]}
         if not any(set(n[:2]) == tops for n in nxt):
@@ -224,6 +300,7 @@ def close_week(D, live, rules):
     B = load(p)
     B[str(week)] = filed
     save(p, B)
+    top_players(D, week, filed)
     save("data.json", D)
     return True
 
@@ -235,6 +312,15 @@ def publish(live):
     tree = sh("git", "mktree", input="".join("100644 blob %s\t%s\n" % (blob, n) for n in ["live.json"] + ["l%d.json" % i for i in range(12)]))   # GitHub caches each file for 5 minutes; the site reads a different copy every 30 seconds
     commit = sh("git", "commit-tree", tree, "-m", "Scores " + live["asOf"])
     sh("git", "push", "-f", "origin", commit + ":refs/heads/live")
+
+
+def quiet_for():
+    """hours since the scores were last read"""
+    try:
+        sh("git", "fetch", "-q", "--depth", "1", "origin", "live")
+        return (time.time() - int(sh("git", "log", "-1", "--format=%ct", "FETCH_HEAD"))) / 3600
+    except (subprocess.CalledProcessError, ValueError):
+        return 99
 
 
 def main():
@@ -249,21 +335,22 @@ def main():
         gs = games()
         now = time.time()
         on = [g for g in gs.values() if g["state"] not in ("S", "F") or (g["state"] == "S" and -7200 < g["start"] - now < 1200)]
-        hour = datetime.now(ET)
-        check = force or (hour.minute < 15 and hour.hour in (3, 6, 9, 12, 15, 18))      # quiet times: a look now and then for lineup changes and finals
+        check = force or quiet_for() > 2.5      # quiet times: a look every few hours for lineup changes and finals, whenever GitHub starts this
         if not on and not check:
             print("no games on")
             return
-        rules = rules or scoring()
+        if rules is None:
+            rules = scoring()
+            if sync_names(D, all_teams()):
+                save("data.json", D)
+                push_main("Team names checked")
         live, done, gs = update(D, rules)
         for b in live["box"]:
             print(b[0], round(sum((r[1][2] or 0) for r in b[2] if r[1]), 2), "-", round(sum((r[2][2] or 0) for r in b[2] if r[2]), 2), b[1])
         publish(live)
         if done and close_week(D, live, rules):
             save("live.json", live)
-            sh("git", "add", "-A")
-            sh("git", "commit", "-m", "Week %d is final" % live["week"])
-            sh("git", "push", "origin", "HEAD:main")
+            push_main("Week %d is final" % live["week"])
             print("week filed")
             return
         force = False
