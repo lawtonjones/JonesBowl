@@ -364,6 +364,57 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 :is(#t-records,#t-players) .big,:is(#t-records,#t-players) .sub{background:none;box-shadow:none;border:0;padding:0;text-align:center!important}:is(#t-records,#t-players) .big::before,:is(#t-records,#t-players) .sub::before{display:none}:is(#t-records,#t-players) .big{display:block;transform:none;width:auto;font-size:clamp(68px,9vw,104px)!important;line-height:.95;padding-top:12px}:is(#t-records,#t-players) .sub{font-size:20px;color:#c3ccd8;padding-top:6px}@media(min-width:961px){.rc.ttl strong{font-size:min(168px,14vw)}}@media(min-width:701px) and (max-width:960px){.big1 strong{font-size:26vw}}
 #t-records .wall{margin-top:26px}
 @media(prefers-reduced-transparency:reduce){.rc{background:#1b2027}:is(#t-records,#t-players) .sub{background:none}}
+/* record wall: faces, trophies, bars and footballs */
+.rc{overflow:hidden;isolation:isolate}
+.rc::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0),rgba(255,255,255,.2),transparent 70%)}
+.wall.lt .rc::after{opacity:1}
+.rc small{position:relative;text-shadow:0 1px 6px rgba(0,0,0,.55)}.rc>b,.rc>.wh,.rc .hx>b,.rc .hx>.wh{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.rc strong{white-space:nowrap}.rc .n{display:inline-block;color:inherit;font-size:inherit;line-height:inherit;margin:0;max-width:none}
+.rc strong .n{color:transparent}
+.rf{position:absolute;z-index:-1;left:-8px;top:30px;height:152px;width:auto;pointer-events:none;-webkit-mask:linear-gradient(#000 58%,transparent 92%);mask:linear-gradient(#000 58%,transparent 92%)}
+.rc:not(.big1):not(.bk){min-height:352px}.rc.bk{min-height:60px}
+/* centrepiece: polished metal */
+.big1{display:grid;grid-template:"f l" auto "f x" 1fr/minmax(0,.8fr) minmax(0,1.200fr);justify-items:center;align-items:center;min-height:330px;padding-bottom:20px;background:radial-gradient(80% 120% at 26% 20%,rgba(255,255,255,.34),transparent 62%),var(--gl)}
+.big1 small{grid-area:l;margin:0}.big1 .rf{position:relative;left:auto;top:auto;grid-area:1/1/3/2;justify-self:center;align-self:center;height:292px;margin:-26px 0 0;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+.hx{grid-area:x;display:flex;flex-direction:column;align-items:center;max-width:100%}
+.big1 strong{font-size:min(148px,11.500vw);background:
+ linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 170% 0/260% 100% no-repeat,
+ linear-gradient(180deg,#fff 6%,#dfe5ed 26%,#8b96a5 45%,#4f5967 50%,#aab4c1 54%,#eef2f7 72%,#8f9aa9 92%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 rgba(255,255,255,.35)) drop-shadow(0 2px 0 #59636f) drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.mv .big1.in strong{animation:shine 6s 1.600s ease-in-out infinite}
+@keyframes shine{0%{background-position:170% 0,0 0}28%,100%{background-position:-70% 0,0 0}}
+/* championship trophies: his picture on top, the number beside them */
+.rc.ttl .rf{left:50%;right:auto;top:26px;height:190px;margin-left:-88px;z-index:-1;-webkit-mask:linear-gradient(#000 62%,transparent 96%);mask:linear-gradient(#000 62%,transparent 96%)}
+.tw{position:relative;display:flex;align-items:flex-end;gap:12px;width:100%;margin:auto 0 10px;padding-top:150px}.rc.ttl strong{flex:none;font-size:118px!important;line-height:.8;margin:0 0 5px}
+.cups{flex:1;min-width:0;display:flex;align-items:flex-end;max-width:300px}.cups i{flex:1 1 0;min-width:0;display:block}.cups i:last-child{flex:none}.cups img{display:block;height:124px;width:auto;max-width:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
+/* two scores against each other */
+.duel{width:100%;margin:0 0 12px}.duel div{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:center}.duel div+div{margin-top:7px}
+.duel .fc{width:42px;height:42px;font-size:15px}.duel q{quotes:none;display:block;height:14px}.duel u{display:block;height:100%;width:var(--w);border-radius:3px 7px 7px 3px;background:linear-gradient(#a4aebb,#5e6875);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}.duel .w u{background:linear-gradient(#fff,#b9c4d2);box-shadow:0 0 12px rgba(215,228,250,.35)}
+.duel s{text-decoration:none;font:700 21px/1 var(--d);font-variant-numeric:tabular-nums;color:#c3ccd8;min-width:44px;text-align:right}.duel .w s{color:#fff}
+@media(min-width:961px){.duel .fc{width:58px;height:58px}.duel div{grid-template-columns:58px minmax(0,1fr) auto}.duel div+div{margin-top:12px}.duel q{height:18px}.duel s{font-size:24px}.dl strong{font-size:78px}}
+/* win streak: the number stands to the right of his picture */
+.sr1{display:flex;align-items:center;width:100%;margin:auto 0 12px}.sk .sr1 .rf{position:relative;left:auto;top:auto;flex:none;height:168px;margin:0 -12px 0 -18px}.sk strong{font-size:76px;margin:0}
+/* a football for every win */
+.balls{display:grid;grid-template-columns:repeat(6,auto);gap:6px 6px;margin:2px 0 12px}.balls i{display:block}.balls svg{display:block;width:32px;height:20px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.mv .cups i,.mv .balls i{opacity:0;transform:translateY(16px)}.mv .in .cups i,.mv .in .balls i{opacity:1;transform:none;transition:opacity .35s calc(var(--i)*110ms + .2s),transform .5s calc(var(--i)*110ms + .2s) cubic-bezier(.2,1.500,.4,1)}.mv .in .balls i{transition-delay:calc(var(--i)*75ms)}
+.mv .duel u{width:0}.mv .in .duel u{width:var(--w);transition:width 1.500s cubic-bezier(.2,.8,.2,1)}
+.mv .rf{opacity:0;transform:translateY(14px)}.mv .in .rf{opacity:1;transform:none;transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+/* broken this week */
+.rc mark{display:none}.rc.nu mark{display:block;position:absolute;z-index:2;top:15px;right:16px;padding:5px 12px 6px;border-radius:99px;background:#fff;color:#0a0c0f;font:700 15px/1 "Saira Condensed",sans-serif}
+.rc.nu{overflow:visible;box-shadow:inset 0 0 34px rgba(255,255,255,.22),0 0 0 1.500px rgba(255,255,255,.75),0 0 38px rgba(214,228,255,.5)}.mv .rc.nu{animation:glow 2.600s ease-in-out infinite}@keyframes glow{50%{box-shadow:inset 0 0 44px rgba(255,255,255,.34),0 0 0 1.500px #fff,0 0 66px rgba(214,228,255,.8)}}
+/* podium */
+.pod{display:grid;grid-template-columns:1fr 1.120fr 1fr;align-items:end;gap:8px;padding:20px 20px 0;margin-bottom:12px;overflow:hidden;font-family:"Saira Condensed",system-ui,sans-serif}
+.pst{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}.pfs{display:flex;justify-content:center;align-items:flex-end;margin-bottom:-14px}.pst .pf{height:clamp(104px,15vw,190px);width:auto;-webkit-mask:linear-gradient(#000 74%,transparent 97%);mask:linear-gradient(#000 74%,transparent 97%)}.pst.o1 .pf{height:clamp(124px,18vw,226px)}
+.pst section{position:relative;z-index:2;width:100%;padding:16px 8px 18px;border-radius:12px 12px 0 0;color:#0b0d11;min-height:150px;background:var(--mt);box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.16),0 -10px 34px rgba(0,0,0,.35)}
+.pst.s1 section{--mt:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.4) 45%,transparent 56%),linear-gradient(#ffe08a,#e0a82e 55%,#a8720f)}.pst.s2 section{--mt:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.5) 45%,transparent 56%),linear-gradient(#f4f6f9,#b7bfca 55%,#7f8996)}.pst.s3 section{--mt:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.3) 45%,transparent 56%),linear-gradient(#eab189,#bd7443 55%,#7f4520)}
+.pst section i{display:block;position:static;width:auto;margin:0!important;padding:0!important;letter-spacing:0;text-align:center;font:800 24px/1 var(--d);font-style:normal;opacity:.72}.pst strong{display:block;font:800 clamp(34px,4.600vw,60px)/1 var(--d);margin:4px 0 6px;font-variant-numeric:tabular-nums}.pst strong small{font:600 15px/1 "Saira Condensed",sans-serif;margin-left:5px;opacity:.75}.pst p{margin:0}.pst p+p{margin-top:9px;padding-top:9px;border-top:1px solid rgba(0,0,0,.18)}.pst.g2 .pf{height:clamp(92px,13vw,170px)}.pst.g3 .pf,.pst.g4 .pf{height:clamp(84px,11.500vw,156px)}.pfs .pf+.pf{margin-left:calc(-1*clamp(38px,4.600vw,62px))}.pfs .pf:nth-child(2){position:relative;z-index:1}.pst b{display:block;font-size:clamp(16px,1.700vw,21px);line-height:1.120}.pst span{display:block;margin-top:4px;font-size:15px;line-height:1.250;font-weight:500;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.pst{animation:rise .7s both cubic-bezier(.2,.8,.2,1)}.pst.o2{animation-delay:.05s}.pst.o0{animation-delay:.2s}.pst.o1{animation-delay:.4s}@keyframes rise{from{transform:translateY(60px);opacity:0}}}
+@media(min-width:701px) and (max-width:960px){.big1 strong{font-size:20vw}.big1{min-height:320px}}
+@media(max-width:700px){.big1{display:flex;padding-top:15px}.big1 .rf{order:1;align-self:center;height:226px;margin:-22px 0 -42px;-webkit-mask:linear-gradient(#000 66%,transparent 94%);mask:linear-gradient(#000 66%,transparent 94%)}.big1 .hx{order:2}.big1 strong{font-size:39vw!important;margin:0 0 14px}
+ .rc:not(.big1):not(.bk){min-height:236px}.rf{height:130px;left:-10px;top:28px}.rc:not(.big1):not(.bk):nth-child(n){min-height:318px}.rc:not(.big1):nth-child(-n+3){min-height:0}.rc.ttl strong{font-size:84px!important}.rc.ttl .rf{height:142px;margin-left:-66px;top:28px}.tw{gap:7px;padding-top:112px}.cups img{height:86px}.duel .fc{width:34px;height:34px}.duel div{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}.duel s{font-size:18px;min-width:38px}.duel q{height:11px}.dl strong{margin-bottom:10px}.balls{gap:5px 3px}.balls svg{width:22px;height:14px}
+ .sk .sr1 .rf{height:128px;margin:0 -10px 0 -24px}.sr1{margin-bottom:8px}.sk strong{font-size:60px;line-height:.9}.sk strong em{display:block;font-size:23px;margin-top:4px}
+ .pod{padding:14px 8px 0;gap:5px}.pst section{padding:13px 4px 14px}.pst span{font-size:14px}.rc.nu mark{font-size:14px;top:13px;right:12px}}
+@media(max-width:350px){.balls{gap:5px 2px}.balls svg{width:16px;height:11px}.cups img{height:74px}.rc.ttl strong{font-size:70px!important}}
+@media(max-width:375px){.sk .sr1 .rf{height:104px;margin:0 -10px 0 -20px}.sk strong{font-size:48px}.sk strong em{font-size:20px}}
 /* box score */
 .bx{margin-top:22px}.box{padding:4px 0;font-family:"Saira Condensed",system-ui,sans-serif}
 .br{display:grid;grid-template-columns:minmax(0,1fr) 62px 48px 62px minmax(0,1fr);align-items:center;min-height:64px;padding:9px 18px}.br+.br{border-top:1px solid rgba(255,255,255,.09)}
@@ -645,46 +696,83 @@ function gl(g){return"Jones Bowl "+g.sn+" · "+g.y+" · Wk "+g.w}
 function recordSets(){
  // 2010 week 9: 150 of Gator's 280 points were added by hand in Yahoo, so that game does not count towards records
  var G=allGames().filter(function(g){return!(g.sn==="II"&&g.w===9&&(g.a==="Gator"||g.b==="Gator"))});
+ var act={};pdata().forEach(function(o){if(o.active)act[o.name]=1});function on(x){return act[x.by||x.who]&&(!x.over||act[x.over])}
  function wk(g){return g.y+" · Week "+g.w}
  function p(sn,t){var m=mgr(sn,t);return m==="Unknown"?t:m}
  function team(sn,t){return mgr(sn,t)==="Unknown"?"":t}
  var sc=G.flatMap(function(g){return[{g:g,t:g.a,s:g.sa,o:g.b,os:g.sb},{g:g,t:g.b,s:g.sb,o:g.a,os:g.sa}]}).filter(function(x){return x.s>0});
  function one(x){return{v:x.s,t:f(x.s),who:p(x.g.sn,x.t),sub:team(x.g.sn,x.t),when:wk(x.g),more:"vs "+p(x.g.sn,x.o)+", "+f(x.os)}}
  var mg=G.filter(function(g){return g.sa!==g.sb&&g.sa>0&&g.sb>0}).map(function(g){var w=g.sa>g.sb,a=w?g.a:g.b,b=w?g.b:g.a;
-  return{v:Math.abs(g.sa-g.sb),t:f(Math.abs(g.sa-g.sb)),who:p(g.sn,a),over:p(g.sn,b),sub:a+" "+f(Math.max(g.sa,g.sb))+", "+b+" "+f(Math.min(g.sa,g.sb)),when:wk(g)}});
+  return{v:Math.abs(g.sa-g.sb),t:f(Math.abs(g.sa-g.sb)),who:p(g.sn,a),over:p(g.sn,b),sub:a+" "+f(Math.max(g.sa,g.sb))+", "+b+" "+f(Math.min(g.sa,g.sb)),hi:Math.max(g.sa,g.sb),lo:Math.min(g.sa,g.sb),when:wk(g)}});
  var m={};ROM.forEach(function(sn){var s=D.seasons[sn];if(s.podium){var x=mgr(sn,s.podium[0]);(m[x]=m[x]||[]).push(s.year)}});
  function up(a,b){return b.v-a.v}function dn(a,b){return a.v-b.v}
  var out=[
   {k:"Highest score",rows:sc.map(one).sort(up)},
   {k:"Most titles",rows:Object.keys(m).map(function(k){return{v:m[k].length,t:String(m[k].length),who:k,sub:m[k].join(", "),when:""}}).sort(up)},
-  {k:"Biggest blowout",rows:mg.slice().sort(up)},
-  {k:"Closest game",rows:mg.slice().sort(dn)},
   {k:"Longest win streak",unit:"wins",rows:streaks().map(function(k){return{v:k.len,t:String(k.len),who:p(k.sn,k.team),sub:team(k.sn,k.team),when:k.y+" · Weeks "+k.from+"–"+k.to,more:k.title?"Won the title":k.ip&&k.to===D.seasons[k.sn].weeks.length?"Active":""}}).sort(up),note:"Streaks run within a single season and include playoff games."},
+  {k:"Closest game",rows:mg.slice().sort(dn)},
+  {k:"Biggest blowout",rows:mg.slice().sort(up)},
   {k:"Best player game",rows:(D.topPlayers||[]).map(function(x){var s=D.seasons[x[0]],t=s.teams[x[2]]||"";return{v:x[5],t:f(x[5]),who:x[3],pos:x[4],sub:p(x[0],t)+"’s "+x[4],by:p(x[0],t),team:t,when:s.year+" · Week "+x[1]}}).sort(up),note:"2026 is counted through Week 10."},
   {k:"Lowest score",rows:sc.map(one).sort(dn)}];
- out.forEach(function(r){r.rows=r.rows.slice(0,10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=i&&x.v===r.rows[i-1].v?r.rows[i-1].n:i+1})});
+ out.forEach(function(r){r.rows=r.rows.filter(on).slice(0,10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=!i?1:r.rows[i-1].n+(x.v===r.rows[i-1].v?0:1)})});
  return out.filter(function(r){return r.rows.length});
 }
 function recordList(r){
- var top=Math.max.apply(null,r.rows.map(function(x){return x.v}));
+ var top=r.top||Math.max.apply(null,r.rows.map(function(x){return x.v}));
  return'<div class="card rl">'+r.rows.map(function(x){return'<div class="rr'+(x.n===1?" one":"")+'"><i>'+x.n+'</i><div><b>'+esc(x.who)+(x.over?' <em>over</em> '+esc(x.over):"")+'</b><span>'+esc([x.sub,x.more].filter(Boolean).join(" · "))+(x.when?'</span><span>'+esc(x.when):"")+'</span></div><strong>'+esc(x.t)+(r.unit?"<small>"+r.unit+"</small>":"")+'</strong><q><u style="width:'+(x.v/top*100).toFixed(2)+'%"></u></q></div>'}).join("")+"</div>"+(r.note?'<div class="note">'+r.note+"</div>":"");
 }
 function yahooBook(){
  return D.records.map(function(cat){var t='<div class="card scroll" style="margin-bottom:12px"><table><tr><th>'+esc(cat[0])+"</th><th>This season</th><th>All-time</th></tr>";cat[1].forEach(function(r){t+="<tr><td><b>"+esc(r[0])+'</b></td><td style="white-space:normal">'+(esc(r[1])||"—")+'</td><td style="white-space:normal">'+(esc(r[2])||"—")+"</td></tr>"});return t+"</table></div>"}).join("")+'<div class="note">Copied from the league’s Yahoo Record Book in November 2026, after Week 10.</div>';
 }
+var CALM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function face(n,c){return SIGNS[n]?'<img class="'+c+'" src="heads/'+SIGNS[n]+'" alt="">':""}
+var BALL='<svg viewBox="0 0 48 30" aria-hidden="true"><use href="#fb"/></svg>',BALLDEF='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="fbg" cx=".42" cy=".28" r=".75"><stop offset="0" stop-color="#b5683f"/><stop offset=".45" stop-color="#7d3d1f"/><stop offset="1" stop-color="#32150a"/></radialGradient></defs><symbol id="fb" viewBox="0 0 48 30"><path d="M1 15C9 4 17 1.500 24 1.500S39 4 47 15C39 26 31 28.500 24 28.500S9 26 1 15z" fill="url(#fbg)"/><path d="M2 15.500c14 3.500 30 3.500 44 0" fill="none" stroke="#241007" stroke-width=".8" opacity=".7"/><path d="M11 5.500c2.600 5.500 2.600 13.500 0 19M37 5.500c-2.600 5.500-2.600 13.500 0 19" fill="none" stroke="#f1eee8" stroke-width="2"/><path d="M17.500 9.200h13M19.500 7v4.400M22.500 7v4.400M25.500 7v4.400M28.500 7v4.400" fill="none" stroke="#f6f3ed" stroke-width="1.300" stroke-linecap="round"/></symbol></svg>';
+/* a record is new until the league plays another week */
+function isNew(r,x){var sn=ROM[ROM.length-1],s=D.seasons[sn],w=0;s.weeks.forEach(function(k,i){if(k.some(function(g){return g[2]>0||g[3]>0}))w=i+1});
+ if(r.rows.filter(function(y){return y.n===1}).length>1)return false;
+ if(r.k==="Most titles")return!s.inProgress&&s.podium&&mgr(sn,s.podium[0])===x.who;
+ return x.when===s.year+" · Week "+w||new RegExp("^"+s.year+" · Weeks \\d+–"+w+"$").test(x.when)}
+function art(r,x){
+ if(r.k==="Most titles")return'<div class="cups">'+x.sub.split(", ").map(function(y,i){return'<i style="--i:'+i+'"><img src="cup.webp" alt=""></i>'}).join("")+"</div>";
+ if(x.hi)return'<div class="duel">'+[[x.who,x.hi,1],[x.over,x.lo,0]].map(function(q){return'<div class="'+(q[2]?"w":"")+'">'+pic(q[0])+'<q><u style="--w:'+(q[1]/x.hi*100).toFixed(2)+'%"></u></q><s>'+f(q[1])+"</s></div>"}).join("")+"</div>";
+ if(r.unit==="wins"){var h="";for(var i=0;i<x.v;i++)h+='<i style="--i:'+i+'">'+BALL+"</i>";return'<div class="balls">'+h+"</div>"}
+ return""}
+/* first, second and third on gold, silver and bronze steps; people who tie stand together. everyone else is in the list below */
+function podium(r){
+ var g=[1,2,3].map(function(n){return r.rows.filter(function(x){return x.n===n})}),rest=r.rows.filter(function(x){return x.n>3}),o=[g[1],g[0],g[2]];
+ return'<div class="card pod" style="grid-template-columns:'+o.map(function(q,i){return(i===1?1.12:1)+(q.length>1?.28*Math.min(3,q.length-1):0)+"fr"}).join(" ")+'">'+o.map(function(q,i){return q.length?'<div class="pst s'+q[0].n+' o'+i+' g'+Math.min(4,q.length)+'"><div class="pfs">'+q.map(function(x){return face(x.by||x.who,"pf")||pic(x.who," pf0")}).join("")+'</div><section><i>'+q[0].n+"</i><strong>"+esc(q[0].t)+(q.length>1?"<small>each</small>":"")+"</strong>"+q.map(function(x){return"<p><b>"+esc(x.who)+"</b><span>"+(x.over?"over "+esc(x.over)+"<br>":x.by?esc(x.sub)+"<br>":"")+esc((x.when||x.sub).replace(" · Week"," · Wk"))+"</span></p>"}).join("")+"</section></div>":""}).join("")+"</div>"
+  +(rest.length?recordList(Object.assign({},r,{rows:rest,top:Math.max.apply(null,r.rows.map(function(x){return x.v}))})):r.note?'<div class="note">'+r.note+"</div>":"")}
+/* gold stands highest; bronze is only a touch shorter than silver, however much is written on them */
+function steps(w){var s=[1,2,3].map(function(n){return w.querySelector(".pst.s"+n+" section")});s.forEach(function(x){if(x)x.style.minHeight=""});
+ var h=s.map(function(x){return x?x.offsetHeight:0}),b=Math.max(h[1],h[2]?h[2]+14:0),H=[Math.max(h[0],b?b+34:0),b,b-14];s.forEach(function(x,i){if(x)x.style.minHeight=H[i]+"px"})}
 function records(){
  var R=recordSets(),el=$("rBody");
- el.innerHTML='<div class="wall">'+R.map(function(r,i){var x=r.rows[0],tied=r.rows.filter(function(y){return y.n===1}).length-1;
-  return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+'" data-r="'+i+'" aria-expanded="false"><small>'+r.k+'</small><strong>'+esc(x.t)+(r.unit?" <em>"+r.unit+"</em>":"")+'</strong><b>'+esc(x.who)+(x.over?' <em>over</em> '+esc(x.over):"")+(tied>0?" <em>and "+tied+" more</em>":"")+'</b><span>'+esc(x.over?x.when:x.when?(x.sub?x.sub+" · ":"")+x.when:x.sub)+"</span></button>"}).join("")+
+ el.innerHTML=BALLDEF+'<div class="wall'+(CALM?"":" mv")+'">'+R.map(function(r,i){var x=r.rows[0],tied=r.rows.filter(function(y){return y.n===1}).length-1,who=x.by||x.who,duel=!!x.hi;
+  return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+(duel?" dl":SIGNS[who]?" hf":"")+(/Garrett|Lawton|Samer|Ramzi|Joey/.test(who)&&!duel?" jy":"")+(r.unit==="wins"?" sk":"")+(isNew(r,x)?" nu":"")+'" data-r="'+i+'" aria-expanded="false">'+(duel||r.unit==="wins"?"":face(who,"rf"))+'<small>'+r.k+'</small><mark>New record</mark>'
+   +(i?"":'<div class="hx">')+(r.k==="Most titles"?'<div class="tw">':r.unit==="wins"?'<div class="sr1">'+face(who,"rf"):"")+'<strong data-t="'+esc(x.t)+'"><span class="n">'+esc(x.t)+"</span>"+(r.unit?" <em>"+r.unit+"</em>":"")+'</strong>'+(r.unit==="wins"?"</div>":"")+art(r,x)+(r.k==="Most titles"?"</div>":"")+'<b>'+esc(x.who)+(x.over?' <em>over</em> '+esc(x.over):"")+(tied>0?" <em>and "+tied+" more</em>":"")+'</b><span class="wh">'+esc(x.over?x.when:x.when?(x.sub?x.sub+" · ":"")+x.when:x.sub)+"</span>"+(i?"":"</div>")+"</button>"}).join("")+
   '<button class="rc bk" data-r="y" aria-expanded="false"><b>Yahoo Record Book</b></button></div>';
- var wall=el.firstChild,cards=[].slice.call(wall.children);
- function place(){var o=wall.querySelector(".rp"),c=wall.querySelector(".rc.on");if(!o||!c)return;o.remove();var y=c.offsetTop,last=c;cards.forEach(function(k){if(Math.abs(k.offsetTop-y)<4)last=k});last.after(o);o.style.setProperty("--x",c.offsetLeft+c.offsetWidth/2+"px")}
+ var wall=el.querySelector(".wall"),cards=[].slice.call(wall.children);
+ function place(){var o=wall.querySelector(".rp"),c=wall.querySelector(".rc.on");if(!o||!c)return;o.remove();var y=c.offsetTop,last=c;cards.forEach(function(k){if(Math.abs(k.offsetTop-y)<4)last=k});last.after(o);o.style.setProperty("--x",c.offsetLeft+c.offsetWidth/2+"px");steps(wall)}
  function open(k,quiet){var old=wall.querySelector(".rp");if(old)old.remove();cards.forEach(function(c){c.classList.remove("on");c.setAttribute("aria-expanded","false")});
   if(S.rCat===k&&!quiet){S.rCat=null;return}S.rCat=k;var c=wall.querySelector('[data-r="'+k+'"]');if(!c){S.rCat=null;return}c.classList.add("on");c.setAttribute("aria-expanded","true");
-  var d=document.createElement("div");d.className="rp";d.innerHTML=k==="y"?yahooBook():recordList(R[+k]);wall.appendChild(d);place();
-  if(!quiet){var b=c.getBoundingClientRect(),t=innerWidth<=700?34:92;scrollTo({top:scrollY+b.top-t,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}
+  var d=document.createElement("div");d.className="rp";d.innerHTML=k==="y"?yahooBook():podium(R[+k]);wall.appendChild(d);place();
+  if(!quiet){var b=c.getBoundingClientRect(),t=innerWidth<=700?34:92;scrollTo({top:scrollY+b.top-t,behavior:CALM?"auto":"smooth"})}}
  cards.forEach(function(c){c.onclick=function(){open(c.dataset.r)}});
  records.place=place;if(S.rCat!=null)open(S.rCat,true);
+ if(CALM)return;
+ /* numbers count up the first time a box comes into view; the closest game takes its time */
+ function count(c,at){if(c.classList.contains("in"))return;c.classList.add("in");var s=c.querySelector("strong");if(!s)return;var n=s.querySelector(".n"),t=s.dataset.t,v=parseFloat(t.replace(/,/g,"")),d=(t.split(".")[1]||"").length,ms=v<1?2600:v<20&&!d?900:1500,t0=at;n.textContent=t;n.style.minWidth=n.offsetWidth+"px";
+  (function step(now){if(!document.contains(n))return;if(t0==null)t0=now;var k=Math.min(1,(now-t0)/ms),e=v<1?k:1-Math.pow(1-k,4);n.textContent=k<1?(Math.floor(v*e*Math.pow(10,d)*.9999)/Math.pow(10,d)).toFixed(d):t;if(k===1)n.style.minWidth="";if(k<1)requestAnimationFrame(step)})(performance.now())}
+ cards.forEach(function(c){var n=c.querySelector(".n");if(n){n.textContent=(0).toFixed((n.textContent.split(".")[1]||"").length)}});
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);
+  /* highest score and biggest blowout share one clock, so they land together whenever both are on screen */
+  var k=R[+e.target.dataset.r]||{};var both=cards.filter(function(c){var q=R[+c.dataset.r],b=c.getBoundingClientRect();return q&&(q.k==="Highest score"||q.k==="Biggest blowout")&&b.top<innerHeight-60&&b.bottom>60}).length>1;
+  if(both&&(k.k==="Highest score"||k.k==="Biggest blowout")){var now=performance.now();cards.forEach(function(c){var q=R[+c.dataset.r];if(q&&(q.k==="Highest score"||q.k==="Biggest blowout"))count(c,now)});return}
+  setTimeout(count,120*(cards.indexOf(e.target)%4),e.target)}})},{threshold:.35});cards.forEach(function(c){io.observe(c)});
+ /* the glass catches the light: from the mouse on a computer, from scrolling on a phone */
+ wall.onpointermove=function(e){if(e.pointerType!=="mouse")return;cards.forEach(function(c){var b=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-b.left+"px");c.style.setProperty("--my",e.clientY-b.top+"px")});wall.classList.add("lt")};
+ wall.onpointerleave=function(){wall.classList.remove("lt")};
+ if(!records.sc){records.sc=1;var q=0;addEventListener("scroll",function(){if(q||innerWidth>700)return;q=requestAnimationFrame(function(){q=0;[].forEach.call(document.querySelectorAll("#t-records .rc"),function(c){var b=c.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight){c.style.setProperty("--mx",(b.width*(1.2-1.4*(b.top+b.height/2)/innerHeight)).toFixed(0)+"px");c.style.setProperty("--my","0px")}});document.querySelector("#t-records .wall").classList.add("lt")})},{passive:true})}
 }
 addEventListener("resize",function(){if(records.place&&document.contains($("rBody")))records.place()});
 
