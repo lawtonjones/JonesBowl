@@ -50,7 +50,7 @@ function arcText(x, text, r, mid, size, flip) {
 }
 function emblem(x, s, ink, bg) {                    // round JONES BOWL mark, centred on 0,0
   x.strokeStyle = ink; x.fillStyle = ink; x.lineWidth = s * .035; x.beginPath(); x.arc(0, 0, s * .95, 0, 7); x.stroke(); x.lineWidth = s * .018; x.beginPath(); x.arc(0, 0, s * .6, 0, 7); x.stroke();
-  arcText(x, "JONES BOWL", s * .775, 0, s * .29); arcText(x, "SINCE 2009", s * .775, Math.PI, s * .22, true); ball(x, 0, 0, s * .5, ink, bg);
+  arcText(x, "JONES BOWL", s * .775, 0, s * .29); arcText(x, "EST. 2009", s * .775, Math.PI, s * .22, true); ball(x, 0, 0, s * .5, ink, bg);
 }
 
 /* ---------- trophies.  Each returns { material name: geometry }, standing on y = 0 and facing +z ---------- */
