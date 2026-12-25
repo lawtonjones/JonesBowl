@@ -80,15 +80,16 @@ const SIZE = { champion: .41, runner: .27, third: .27, scoring: .22, record: .23
 
 /* ---------- liquid glass: the trophy label is a lens that blurs, bends and tints the room behind it ---------- */
 const GLASS = {
-  uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, box: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 1, 1)) }, rad: { value: [0, 0, 0, 0] }, px: { value: 1 }, amts: { value: [0, 0, 0, 0] }, solid: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, box: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 1, 1)) }, rad: { value: [0, 0, 0, 0] }, px: { value: 1 }, amts: { value: [0, 0, 0, 0] }, solid: { value: 0 }, fade: { value: 0 } },
   vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
   fragmentShader: `
-uniform sampler2D tDiffuse; uniform vec2 res; uniform vec4 box[4]; uniform float rad[4],amts[4],px,solid; varying vec2 vUv;
+uniform sampler2D tDiffuse; uniform vec2 res; uniform vec4 box[4]; uniform float rad[4],amts[4],px,solid,fade; varying vec2 vUv;
 float sd(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
-vec3 tap(vec2 p){ return texture2D(tDiffuse,clamp(p/res,0.,1.)).rgb; }
+vec3 foot(vec3 c,float y){ if(fade<=0.) return c; float k=clamp(y/fade,0.,1.); return mix(vec3(.039,.047,.059),c,smoothstep(.12,1.,k)); }   // the room melts into the page at the bottom
+vec3 tap(vec2 p){ return foot(texture2D(tDiffuse,clamp(p/res,0.,1.)).rgb,p.y); }
 vec3 soft(vec2 p,float r){ vec3 c=vec3(0.); float n=0.; for(int i=0;i<36;i++){ float f=(float(i)+.5)/36., a=float(i)*2.39996, w=exp(-2.*f); c+=tap(p+vec2(cos(a),sin(a))*sqrt(f)*r)*w; n+=w; } return c/n; }
 void main(){
-  vec2 p=vUv*res, q=vec2(0.), b=vec2(1.); vec3 base=texture2D(tDiffuse,vUv).rgb; float amt=0., near=1e6, r=1.;
+  vec2 p=vUv*res, q=vec2(0.), b=vec2(1.); vec3 base=foot(texture2D(tDiffuse,vUv).rgb,p.y); float amt=0., near=1e6, r=1.;
   for(int i=0;i<4;i++){ if(amts[i]<=0.) continue; vec2 bi=box[i].zw*(.94+.06*amts[i]), qi=p-box[i].xy; float ri=min(rad[i]*px,min(bi.x,bi.y)), di=sd(qi,bi,ri); if(di<near){ near=di; q=qi; b=bi; r=ri; amt=amts[i]; } }
   float d=near;
   if(d>34.*px||amt<=0.){ gl_FragColor=vec4(base,1.); return; }
@@ -230,7 +231,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   let pos = 0, goal = 0, rate = 5, yawGoal = 0;       // pos: which locker the camera faces, as a decimal, so it can glide along the whole row
   let pull = 0, pullTo = 0;                           // how far a pinch or scroll has pulled towards the next zoom level
   const spin = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const roomView = o => { const a = stage.clientWidth / stage.clientHeight; o.eye.copy(HOME); o.yaw = yaw; o.pitch = a < .9 ? .02 : .05; o.fov = base; return o; };
+  const roomView = o => { const a = stage.clientWidth / stage.clientHeight; o.eye.copy(HOME); o.yaw = yaw; o.pitch = a < .9 ? .02 : .05; const b = foot(); if (b) o.eye.z = 6.15; if (b) o.pitch = clamp(Math.atan((1 - 2 * (b + 34) / stage.clientHeight) * Math.tan(base * Math.PI / 360)) - Math.atan(1.75 / (o.eye.z - .5)), .02, .2); o.fov = base; return o; };      // phones: the floor logo sits just above the menu
   const lockerDist = () => { const th = Math.tan(20 * Math.PI / 180), a = stage.clientWidth / stage.clientHeight; return Math.max(3.05 / (2 * th), (W + .1) / (2 * th * a)) + .1; };
   // phones: a menu covers the foot of the screen, so frame the locker in the space above it, JONES BOWL sign included
   const frame = () => { let d = lockerDist(); const H = stage.clientHeight, b = foot(); if (!b) return [1.68, d]; const th = 2 * Math.tan(20 * Math.PI / 180), f = (b + 16) / H; let y = 1.68; for (let k = 0; k < 40; k++) { y = .19 + th * (d - .2835) * (.5 - f); if ((3.02 - y) / (th * d) < .5 - 64 / H) break; d += .06; } return [y, d]; };
@@ -262,12 +263,13 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   function point(o) { if (o === hover) return; hover = o; dirty = 3; if (o) shine.position.set(o.x, o.y + o.h + .06, o.z + .3).applyMatrix4(seats[o.i]); shine.intensity = o ? .55 : 0; if (!o) onPoint(null); }
   function place() { const o = hover || item; if (!o) { onPoint(null); return null; } const w = stage.clientWidth, h = stage.clientHeight; v.copy(o.pos).project(cam); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; return onPoint(o, x, y, o.h * h / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(.1, cam.position.distanceTo(o.pos)))); }
   // panes: the trophy label plus any glass bars the page asks for; rectangles in stage pixels
+  let fadeNow = foot() ? 165 : 0;
   function lens(tipBox, dt) {
     const u = glass.uniforms, H = stage.clientHeight, list = [tipBox, ...(enter >= 1 ? panes() : [])]; let any = false;
     u.res.value.set(stage.clientWidth * ratio, H * ratio); u.px.value = ratio;
     for (let i = 0; i < 4; i++) { const b = list[i]; if (!b) { u.amts.value[i] = 0; continue; } any = true; u.rad.value[i] = b.r || 24; u.box.value[i].set((b.x + b.w / 2) * ratio, (H - b.y - b.h / 2) * ratio, b.w / 2 * ratio, b.h / 2 * ratio);
       u.amts.value[i] = calm ? 1 : Math.min(1, u.amts.value[i] + Math.max(dt, .016) * 7); if (u.amts.value[i] < 1) dirty = Math.max(dirty, 2); }
-    glass.enabled = any;
+    const f = foot() ? (open < 0 ? 165 : 96) : 0; fadeNow += (f - fadeNow) * (calm || !dt ? 1 : 1 - Math.exp(-dt * 5)); u.fade.value = fadeNow * ratio; glass.enabled = any || fadeNow > 1;
   }
   // entrance: the room lights come up together while the camera glides in
   function skip() { if (enter >= 1) return false; enter = 1; gl.toneMappingExposure = 1; dirty = 3; onReady(); return true; }

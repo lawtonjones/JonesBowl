@@ -242,6 +242,8 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 .home.lit nav b,.home.lit .tabs{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}}
 @media(min-width:701px) and (max-width:900px){nav,.slim nav,.home nav,.home.opened nav{justify-content:center!important}}
 @media(prefers-reduced-transparency:reduce){nav b,.tabs{background:#1b2027}}
+/* phones: the same fade at the foot of the page as at the top */
+@media(max-width:700px){html:has(body:not(.home))::after{content:"";position:fixed;z-index:15;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(10,12,15,0),rgba(10,12,15,.16) 24%,rgba(10,12,15,.5) 54%,rgba(10,12,15,.86) 82%,var(--bg));pointer-events:none}}
 /* record wall */
 .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;position:relative}
 .rc{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:196px;padding:18px 20px;border:0;border-radius:26px;text-align:left;color:#fff;cursor:pointer;background:var(--gl);box-shadow:inset 0 0 26px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.26);font-family:"Saira Condensed",system-ui,sans-serif;transition:background .2s}
@@ -372,6 +374,18 @@ function boxHtml(b,o){
 }
 function setLive(L){if(!L||!D.live||L.week!==D.live.week)return;D.live.box=L.box;D.live.asOf=L.asOf;
  D.live.games.forEach(function(g){L.box.forEach(function(b){var k=b[0]===g[0]&&b[1]===g[4]?1:b[1]===g[0]&&b[0]===g[4]?2:0;if(!k)return;function s(c){return b[2].reduce(function(t,r){return t+(r[c]&&r[c][2]||0)},0)}g[2]=s(k);g[6]=s(3-k)})})}
+/* scores are refreshed on their own branch every few minutes during games; look for news once a minute while the page is open */
+var LIVE_URL="https://raw.githubusercontent.com/lawtonjones/JonesBowl/live/live.json";
+function refresh(){
+ if(!LIVE_URL||document.hidden)return;
+ fetch(LIVE_URL+"?t="+Math.floor(Date.now()/60000)).then(function(r){return r.json()}).then(function(L){
+  if(L.week!==D.live.week||L.asOf===D.live.asOf)return;setLive(L);
+  if(document.querySelector("#t-seasons.on")){var y=scrollY;seasons();scrollTo(0,y)}
+  if(OPEN&&OPEN.live){var o=OPEN,ov=$("ov"),sh=$("sheet"),a=ov.scrollTop,b=sh.scrollTop,bn=!!sh.querySelector(".bn[open]");D.live.games.forEach(function(g){if(g[0]===o.a&&g[4]===o.b){o.sa=g[2];o.sb=g[6]}else if(g[4]===o.a&&g[0]===o.b){o.sa=g[6];o.sb=g[2]}});
+   openMatchup(o,true);boxFor(o).then(function(){setTimeout(function(){var d=sh.querySelector(".bn");if(d&&bn)d.open=true;ov.scrollTop=a;sh.scrollTop=b},0)})}
+ }).catch(function(){});
+}
+setInterval(refresh,60000);document.addEventListener("visibilitychange",refresh);
 function openMatchup(o){
  var ma=mgr(o.sn,o.a),mb=mgr(o.sn,o.b),s=D.seasons[o.sn],h="";
  var aw=o.sa>o.sb,bw=o.sb>o.sa;
@@ -413,6 +427,7 @@ function tree(sn){
  function find(w,t){var k=s.weeks[w]||[];for(var i=0;i<k.length;i++)if(k[i][0]===t||k[i][1]===t){used[w+1+"-"+k[i][0]]=1;return{w:w+1,t:[k[i][0],k[i][1]],p:[k[i][2],k[i][3]]}}return null}
  var fin,semi;
  if(s.podium){fin=find(ps+2,T.indexOf(s.podium[0]));fin.win=T.indexOf(s.podium[0]);semi=fin.t.map(function(t){var g=find(ps+1,t);g.win=t;return g})}
+ else if(L.games[0][8]==="Final"){var lf=L.games[0];fin={w:L.week,live:1,t:[T.indexOf(lf[0]),T.indexOf(lf[4])],p:[lf[2],lf[6]],win:-1};semi=fin.t.map(function(t){var g=find(ps+1,t);g.win=t;return g})}
  else{fin=null;semi=L.games.filter(function(g){return g[8]==="Semifinal"}).map(function(g){return{w:L.week,live:1,t:[T.indexOf(g[0]),T.indexOf(g[4])],p:[g[2],g[6]],win:-1}})}
  var sd={},ord=table(sn,ps);ord.forEach(function(r,i){sd[T.indexOf(r.t)]=i+1});
  if(!s.weeks[ps].every(function(g){return sd[g[0]]+sd[g[1]]===9}))sd=null;            // only show seeds where the pairings confirm them
@@ -436,7 +451,7 @@ function seasons(){
  if(s.podium){var g=finalGame(sn),p=s.podium,x=g&&(g.a===p[0]?[g.sa,g.sb]:[g.sb,g.sa]);
   h='<div class="mk">'+mark+'</div><div class="win"><small>'+s.year+' champion</small><h1>'+esc(p[0])+"</h1><p>"+esc(who(sn,p[0]))+'</p></div><dl>'+[["Final",x?f(x[0])+" – "+f(x[1]):"","" ],["Runner-up",p[1],who(sn,p[1])],["Third",p[2],who(sn,p[2])]].map(function(r){return r[1]?"<div><dt>"+r[0]+"</dt><dd>"+esc(r[1])+"<small>"+esc(r[2])+"</small></dd></div>":""}).join("")+"</dl>"}
  else{var t=s.standings[0],hi=s.standings.slice().sort(function(a,b){return b[3]-a[3]})[0];
-  h='<div class="mk">'+mark+'</div><div class="win"><small>'+s.year+' season</small><h1>Semifinals</h1><p>'+esc(L.dates)+'</p></div><dl>'+[["Top seed",t[0],who(sn,t[0])+", "+t[1]+"–"+t[2]],["Most points",hi[0],who(sn,hi[0])+", "+f(hi[3])]].map(function(r){return"<div><dt>"+r[0]+"</dt><dd>"+esc(r[1])+"<small>"+esc(r[2])+"</small></dd></div>"}).join("")+"</dl>"}
+  h='<div class="mk">'+mark+'</div><div class="win"><small>'+s.year+' season</small><h1>'+(L.games[0][8]==="Final"?"Championship":"Semifinals")+'</h1><p>'+esc(L.dates)+'</p></div><dl>'+[["Top seed",t[0],who(sn,t[0])+", "+t[1]+"–"+t[2]],["Most points",hi[0],who(sn,hi[0])+", "+f(hi[3])]].map(function(r){return"<div><dt>"+r[0]+"</dt><dd>"+esc(r[1])+"<small>"+esc(r[2])+"</small></dd></div>"}).join("")+"</dl>"}
  $("sHero").className="hero2";$("sHero").innerHTML=h;
  weekView();
 }
@@ -450,9 +465,9 @@ function weekView(){
  if(!po){var wk=s.weeks[n-1],top=Math.max.apply(null,wk.map(function(g){return Math.max(g[2],g[3])}));
   h='<div class="gs"><h2>Week '+n+'</h2><div class="gcs">'+wk.map(function(g){return gameCard(sn,n,s.teams[g[0]],s.teams[g[1]],g[2],g[3],{top:top})}).join("")+"</div></div>"}
  else{var tr=tree(sn),used=tr.used,extra=[];
-  if(L)L.games.forEach(function(g){if(g[8]!=="Semifinal")extra.push(gameCard(sn,L.week,g[0],g[4],g[2],g[6],{live:1,label:"Week "+L.week}))});
+  if(L)L.games.forEach(function(g){if(g[8]!=="Semifinal"&&g[8]!=="Final")extra.push(gameCard(sn,L.week,g[0],g[4],g[2],g[6],{live:1,label:g[8]==="Third place"?g[8]:"Week "+L.week}))});
   s.weeks.slice(ps).forEach(function(wk,k){wk.forEach(function(g){var w=ps+k+1;if(!used[w+"-"+g[0]])extra.push(gameCard(sn,w,s.teams[g[0]],s.teams[g[1]],g[2],g[3],{label:s.podium&&w===s.weeks.length&&(s.teams[g[0]]===s.podium[2]||s.teams[g[1]]===s.podium[2])?"Third place":"Week "+w}))})});extra.sort(function(a,b){return b.indexOf("Third place")-a.indexOf("Third place")});
-  h='<div class="gs po">'+tr.html+(extra.length?"<details"+(S.cons?" open":"")+' id="cons"><summary>'+(s.podium?"Third place and consolation":"Consolation")+'</summary><div class="gcs">'+extra.join("")+"</div></details>":"")+"</div>"}
+  h='<div class="gs po">'+tr.html+(extra.length?"<details"+(S.cons?" open":"")+' id="cons"><summary>'+(s.podium||L.games[0][8]==="Final"?"Third place and consolation":"Consolation")+'</summary><div class="gcs">'+extra.join("")+"</div></details>":"")+"</div>"}
  // standings at that point; a team opens to its whole season
  var T=table(sn,n),prev={};if(!po&&n>1)table(sn,n-1).forEach(function(r,i){prev[r.t]=i});
  if(po){var by={};T.forEach(function(r){by[r.t]=r});T=s.standings.map(function(r){return by[r[0]]})}
@@ -604,7 +619,7 @@ function detail(o){
 }
 
 /* ---------- boot ---------- */
-Promise.all([fetch("data.json").then(function(r){return r.json()}),fetch("live.json").then(function(r){return r.json()}).catch(function(){})]).then(function(q){var j=q[0],LV=q[1];
+Promise.all([fetch("data.json").then(function(r){return r.json()}),fetch(LIVE_URL?LIVE_URL+"?t="+Math.floor(Date.now()/60000):"live.json").then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch("live.json").then(function(r){return r.json()}).catch(function(){})})]).then(function(q){var j=q[0],LV=q[1];
  D=j;setLive(LV);ROM=Object.keys(D.seasons);
  ROM.forEach(function(sn){var s=D.seasons[sn];if(s.pa)return;var ps=playoffStart(sn),pa={};s.teams.forEach(function(t){pa[t]=0});
   s.weeks.forEach(function(wk,i){if(i>=ps)return;wk.forEach(function(g){pa[s.teams[g[0]]]+=g[3];pa[s.teams[g[1]]]+=g[2]})});s.pa=pa});
