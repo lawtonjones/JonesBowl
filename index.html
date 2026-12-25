@@ -467,8 +467,11 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 .sl .fx{width:28px;height:28px;margin:-1px 0;font-size:12px}.sl>span{align-self:start;align-items:center;justify-content:flex-start!important}.sl em{margin-left:auto}.sl.out .fx{filter:grayscale(1) brightness(.6)}
 .cl{position:relative}.cupm{display:none}.cupm b,.cupm{pointer-events:none}
 .wn{position:absolute;left:16px;right:0;bottom:50%;display:flex;align-items:flex-end;justify-content:center;margin-bottom:46px}.wn .ct1{height:138px;width:auto;filter:drop-shadow(0 0 26px rgba(214,228,255,.35))}.tree{overflow-x:clip}.wn .wf{height:178px;width:auto;margin:0 -26px -4px -50px;-webkit-mask:linear-gradient(#000 74%,transparent 99%);mask:linear-gradient(#000 74%,transparent 99%)}.wn .wf.nf{width:90px;height:90px;margin:0 0 30px 10px;font-size:32px}.wn.no,.cupm.no{opacity:.3}
-.tree.hold .sl,.tree.hold .wn,.tree.hold .cupm{opacity:0}.run .sl{animation:sli .5s var(--ds) both}.c0{--ds:0s;--dl:.6s}.c1{--ds:.3s;--dl:1.150s}.c2{--ds:.6s;--dl:1.700s}.c3{--ds:.9s;--dl:2.250s}@keyframes sli{from{opacity:0}}
-.run .cl .sl.cp::after{transform-origin:left;animation:ln .5s var(--dl) both ease-out}.run .cl .sl.cp::before{animation:lv .3s calc(var(--dl) + .4s) both}@keyframes ln{from{transform:scaleX(0)}}@keyframes lv{from{opacity:0}}.run :is(.wn,.cupm):not(.no){animation:rs .7s 2.100s both cubic-bezier(.2,1.300,.4,1)}@keyframes rs{from{opacity:0;translate:0 18px}}
+/* the whole bracket is always there; scrolling to it counts the scores up, lights the champion's path and lifts the trophy */
+.c0{--dl:.3s}.c1{--dl:.85s}.c2{--dl:1.400s}.c3{--dl:1.950s}
+:is(.hold,.run) .cl .sl.cp::after{background:linear-gradient(#fff,#fff) 0 0/0 100% no-repeat,var(--ln);box-shadow:none}.hold .cl .sl.cp::before{background:var(--ln);box-shadow:none}
+.run .cl .sl.cp::after{animation:ln .5s var(--dl) forwards ease-out}@keyframes ln{to{background-size:100% 100%,auto;box-shadow:0 0 12px rgba(200,218,255,.75)}}.run .cl .sl.cp::before{animation:lv .3s calc(var(--dl) + .4s) backwards}@keyframes lv{from{background:var(--ln);box-shadow:none}}
+.run :is(.wn,.cupm):not(.no){animation:rs .9s 2.200s ease-in-out}@keyframes rs{45%{scale:1.070;filter:drop-shadow(0 0 20px rgba(214,228,255,.55))}}
 /* standings */
 .tn{display:flex;align-items:center;gap:11px}.tn>div{min-width:0;flex:1}.tn .fx{width:42px;height:42px}.tn q{quotes:none;display:block;height:5px;margin-top:6px;border-radius:3px;background:rgba(255,255,255,.09)}.tn s{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7d8999,#e6ecf5)}.mv2 .tn s{animation:gw 1.500s both cubic-bezier(.2,.8,.2,1)}@keyframes gw{from{width:0}}
 .mdl{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font:800 17px/1 var(--d);color:#0b0d11;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.4)}.m1.mdl{background:linear-gradient(#ffe08a,#c98f1f)}.m2.mdl{background:linear-gradient(#f6f8fb,#929dab)}.m3.mdl{background:linear-gradient(#eab189,#93552a)}
@@ -671,11 +674,12 @@ var BEST={"2009": [6, 8, "Tom Brady", 68.0], "2010": [10, 9, "Michael Vick", 74.
 function ini(t){return esc(t.replace(/[^A-Za-z0-9 ]/g,"").split(" ").map(function(w){return w[0]||""}).join("").slice(0,2).toUpperCase())}
 function fx(sn,t,c){var n=who(sn,t);return'<u class="fx '+(c||"")+'">'+(SIGNS[n]?'<img src="heads/'+SIGNS[n]+'" alt="">':ini(n||t))+"</u>"}
 function bigf(sn,t,c){var n=who(sn,t);return SIGNS[n]?'<img class="'+c+'" src="heads/'+SIGNS[n]+'" alt="">':'<u class="fx '+c+' nf">'+ini(n||t)+"</u>"}
-/* the bracket waits until you scroll to it, then fills in round by round */
+/* the bracket is always there; its animations wait until you scroll to it */
 function drawTree(t,key){var L=[].slice.call(t.querySelectorAll("[data-c]")),q=rested(key);L.forEach(function(n){n.dataset.w=n.dataset.c;n.removeAttribute("data-c");if(!q)n.textContent=(0).toFixed(2)});if(q)return;t.classList.add("hold");
- function look(){if(!document.contains(t))return off();var b=t.getBoundingClientRect();if(!b.height)return;var m=$("nav").getBoundingClientRect(),end=innerWidth<=700&&m.height?m.top-20:innerHeight;if(b.top>end-Math.min(250,b.height*.42)||b.bottom<60)return;
+ function look(){if(!document.contains(t))return off();var b=t.getBoundingClientRect();if(!b.height)return;var m=$("nav").getBoundingClientRect(),end=innerWidth<=700&&m.height?m.top-20:innerHeight;if(b.top>end-Math.min(190,b.height*.35)||b.bottom<60)return;
   off();played(key);t.classList.remove("hold");t.classList.add("run");var now=performance.now();L.forEach(function(n){tick(n,n.dataset.w,now)})}
- function off(){removeEventListener("scroll",look);removeEventListener("resize",look)}
+ var io=new IntersectionObserver(look,{threshold:[0,.1,.2,.35,.5,.75,1]});io.observe(t);
+ function off(){io.disconnect();removeEventListener("scroll",look);removeEventListener("resize",look)}
  addEventListener("scroll",look,{passive:true});addEventListener("resize",look);requestAnimationFrame(look)}
 function cu(x){return'<span data-c="'+f(x)+'">'+f(x)+"</span>"}
 function gameCard(sn,wk,a,b,sa,sb,o){o=o||{};var open=sa||sb,i=reg({sn:sn,wk:wk,a:a,b:b,sa:sa,sb:sb,live:!!o.live});
