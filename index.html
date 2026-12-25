@@ -467,11 +467,12 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 .sl .fx{width:28px;height:28px;margin:-1px 0;font-size:12px}.sl>span{align-self:start;align-items:center;justify-content:flex-start!important}.sl em{margin-left:auto}.sl.out .fx{filter:grayscale(1) brightness(.6)}
 .cl{position:relative}.cupm{display:none}.cupm b,.cupm{pointer-events:none}
 .wn{position:absolute;left:16px;right:0;bottom:50%;display:flex;align-items:flex-end;justify-content:center;margin-bottom:46px}.wn .ct1{height:138px;width:auto;filter:drop-shadow(0 0 26px rgba(214,228,255,.35))}.tree{overflow-x:clip}.wn .wf{height:178px;width:auto;margin:0 -26px -4px -50px;-webkit-mask:linear-gradient(#000 74%,transparent 99%);mask:linear-gradient(#000 74%,transparent 99%)}.wn .wf.nf{width:90px;height:90px;margin:0 0 30px 10px;font-size:32px}.wn.no,.cupm.no{opacity:.3}
-/* the whole bracket is always there; scrolling to it counts the scores up, lights the champion's path and lifts the trophy */
+/* the whole bracket is always there; scrolling to it counts the scores up, lights the champion's path and brings in the trophy */
 .c0{--dl:.3s}.c1{--dl:.85s}.c2{--dl:1.400s}.c3{--dl:1.950s}
 :is(.hold,.run) .cl .sl.cp::after{background:linear-gradient(#fff,#fff) 0 0/0 100% no-repeat,var(--ln);box-shadow:none}.hold .cl .sl.cp::before{background:var(--ln);box-shadow:none}
 .run .cl .sl.cp::after{animation:ln .5s var(--dl) forwards ease-out}@keyframes ln{to{background-size:100% 100%,auto;box-shadow:0 0 12px rgba(200,218,255,.75)}}.run .cl .sl.cp::before{animation:lv .3s calc(var(--dl) + .4s) backwards}@keyframes lv{from{background:var(--ln);box-shadow:none}}
-.run :is(.wn,.cupm):not(.no){animation:rs .9s 2.200s ease-in-out}@keyframes rs{45%{scale:1.070;filter:drop-shadow(0 0 20px rgba(214,228,255,.55))}}
+/* trophy and winner fade in while the path lights up, and are fully there as its last line finishes */
+.hold :is(.wn,.cupm):not(.no){opacity:0}.run :is(.wn,.cupm):not(.no){animation:rs 1.850s .6s both ease-in}@keyframes rs{from{opacity:0}}
 /* standings */
 .tn{display:flex;align-items:center;gap:11px}.tn>div{min-width:0;flex:1}.tn .fx{width:42px;height:42px}.tn q{quotes:none;display:block;height:5px;margin-top:6px;border-radius:3px;background:rgba(255,255,255,.09)}.tn s{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7d8999,#e6ecf5)}.mv2 .tn s{animation:gw 1.500s both cubic-bezier(.2,.8,.2,1)}@keyframes gw{from{width:0}}
 .mdl{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font:800 17px/1 var(--d);color:#0b0d11;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.4)}.m1.mdl{background:linear-gradient(#ffe08a,#c98f1f)}.m2.mdl{background:linear-gradient(#f6f8fb,#929dab)}.m3.mdl{background:linear-gradient(#eab189,#93552a)}
@@ -483,7 +484,7 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
  .hero2 dl{grid-auto-flow:row!important;grid-template-columns:1fr 1fr;text-align:left}.hero2 dl div:not(:has(.fx)){grid-column:1/-1;display:flex;justify-content:center;gap:10px;align-items:baseline}.hero2 dl div:not(:has(.fx)) dd{font-size:19px}
  .stry{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px 14px;padding:0 16px;gap:10px;scrollbar-width:none}.stry::-webkit-scrollbar{display:none}.sb{flex:0 0 196px;scroll-snap-align:center;min-height:154px;padding:13px 15px;border-radius:20px}
  .gcs{grid-template-columns:minmax(0,1fr)}.sl .fx{width:25px;height:25px}.sl small{display:none}
- .cupm{display:flex;align-items:flex-end;position:absolute;left:0;top:calc(50% + 24px);transform:translateY(-50%)}.cupm .ct1{flex:none;height:90px;width:auto;filter:drop-shadow(0 0 22px rgba(214,228,255,.4))}.cupm .wf{flex:none;height:116px;width:auto;margin:0 -18px -3px -32px;-webkit-mask:linear-gradient(#000 74%,transparent 99%);mask:linear-gradient(#000 74%,transparent 99%)}.cupm .wf.nf{width:54px;height:54px;margin:0 0 18px 6px;font-size:20px}.cupm.no{left:0;right:0;justify-content:center}
+ .run .cupm:not(.no){animation-duration:1.300s}.cupm{display:flex;align-items:flex-end;position:absolute;left:10px;top:calc(50% + 9px);transform:translateY(-50%)}.cupm .ct1{flex:none;height:88px;width:auto;filter:drop-shadow(0 0 22px rgba(214,228,255,.4))}.cupm .wf{flex:none;height:113px;width:auto;margin:0 -18px -3px -32px;-webkit-mask:linear-gradient(#000 74%,transparent 99%);mask:linear-gradient(#000 74%,transparent 99%)}.cupm .wf.nf{width:54px;height:54px;margin:0 0 18px 6px;font-size:20px}.cupm.no{left:0;right:0;justify-content:center}
  .tn{gap:9px}.tn .fx{width:38px;height:38px}.st th:first-child,.st td:first-child{width:40px}
 }
 @media(min-width:961px){.hero2{grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,246px);gap:24px}.ch1 h1{font-size:clamp(36px,4vw,54px)}.season.full .st .pa{display:none}.season.full .tn .fx{width:36px;height:36px}.sb b,.sb span{max-width:66%}}
@@ -495,7 +496,7 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 .season .gs.po{grid-area:auto;text-align:left}
 @media(min-width:1241px){.season.full{grid-template-columns:336px minmax(0,1fr);gap:26px}.season.full .gs.po{grid-area:1/2}.season.full .st{grid-area:1/1;min-width:0}.ch1 h1{font-size:44px}.ch1{gap:12px}}
 @media(min-width:1241px){.season.full{grid-template-columns:352px minmax(0,1fr);gap:22px}.season.full .tn b{overflow-wrap:anywhere;min-width:84px}.season.full .st th:first-child,.season.full .st td:first-child{width:42px}.season.full .tn{gap:9px}}
-@media(max-width:360px){.cupm .ct1{height:74px}.cupm .wf{height:96px;margin-left:-28px}}
+@media(max-width:360px){.cupm{left:4px}.cupm .ct1{height:70px}.cupm .wf{height:90px;margin-left:-27px}}
 /* season logo: the same polished metal as RECORD BOOK and PLAYERS. size and shape unchanged */
 .hero2 .num2 b,.hero2 .num2 small{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(180deg,#fff 10%,#dfe5ed 28%,#8b96a5 47%,#4f5967 52%,#aab4c1 56%,#eef2f7 74%,#8f9aa9 92%);filter:drop-shadow(0 1px 0 rgba(255,255,255,.35)) drop-shadow(0 2px 0 #59636f) drop-shadow(0 12px 16px rgba(0,0,0,.65))}
 .hero2 .num2 small{filter:drop-shadow(0 1px 0 #59636f) drop-shadow(0 5px 8px rgba(0,0,0,.6))}
