@@ -385,7 +385,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   });
   el.addEventListener("pointermove", e => {
     const t = touches.get(e.pointerId);
-    if (!t) { if (e.pointerType === "mouse" && enter >= 1) { const q = hit(e), o = pick(q), n = !o && named(q); point(o); plate(n ? open : null); el.style.cursor = o || n || which(q) !== open ? "pointer" : "grab"; } return; }
+    if (!t) { if (e.pointerType === "mouse" && enter >= 1) { const q = hit(e), o = open < 0 ? null : pick(q), n = !o && named(q); point(o); plate(n ? open : null); el.style.cursor = o || n || which(q) !== open ? "pointer" : "grab"; } return; }
     t.x = e.clientX; t.y = e.clientY;
     if (pinch && touches.size === 2) { const s = spread(), z = Math.log(s.d / pinch.d) * 1.1; if (!pinch.from) pinch.from = { x: s.x, y: s.y }; pinch.d = s.d; zoomBy(z, pinch.from.x, pinch.from.y); return; }
     if (!down) return; const mx = e.clientX - down.x, my = e.clientY - down.y, far = near ? Math.hypot(mx, my) : Math.abs(mx); if (!moved && far > 7) { moved = true; glideT = null; down.last = down.x + mx / far * 7; down.lastY = down.y + my / far * 7; el.style.cursor = "grabbing"; point(null); plate(null); }
