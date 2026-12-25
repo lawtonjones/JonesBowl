@@ -1,0 +1,22 @@
+name: Live scores
+on:
+  schedule:
+    - cron: '7,22,37,52 * * 1,9-12 *'
+  workflow_dispatch:
+  push:
+    paths: ['scripts/scores.py', '.github/workflows/scores.yml']
+permissions:
+  contents: write
+concurrency:
+  group: scores
+  cancel-in-progress: false
+jobs:
+  scores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "Jones Bowl scores"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -u scripts/scores.py ${{ github.event_name != 'schedule' && '--once' || '' }}
