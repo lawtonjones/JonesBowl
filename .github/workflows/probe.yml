@@ -1,0 +1,15 @@
+name: Probe
+on: {push: {branches: [probe]}}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd scripts && python - <<'P'
+          import json, scores as s
+          for t in (1, 2):
+              r = s.api("team/nfl.l.%s.t.%d/roster;week=16/players/stats;type=week;week=16" % (s.LEAGUE, t))["team"]["roster"]["players"]
+              if t == 1: print(sorted(r[0]["player"].keys()))
+              for p in r: p = p["player"]; print(p["name"]["full"], p["editorial_team_abbr"], p["display_position"], p.get("uniform_number"))
+          P
