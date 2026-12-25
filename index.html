@@ -528,6 +528,12 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 .br:not(.tot) .po{grid-area:1/3/3/4}.br:not(.tot) .pt.l{grid-area:1/2/3/3}.br:not(.tot) .pt.r{grid-area:1/4/3/5}.br:not(.tot) .mt.l{grid-area:2/1/3/2}.br:not(.tot) .mt.r{grid-area:2/5/3/6}.br:not(.tot) .mt span{text-wrap:pretty}
 /* quarter, clock and score stay on one line */
 .br .mt>span:first-child{white-space:nowrap}
+/* top of the pop-up: the picture stands behind the team name; names and scores line up at the bottom even if a name takes two lines */
+.vs:has(.vp7){margin-top:8px;align-items:stretch}.vs .vp7{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:172px}
+.vh7{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}img.vh7{bottom:52px;height:152px;width:auto;max-width:none;-webkit-mask:linear-gradient(#000 60%,transparent 89%);mask:linear-gradient(#000 60%,transparent 89%)}
+.vp7 b,.vp7 .sc{position:relative;z-index:1}.vp7 b{line-height:1.1;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.75)}
+u.vh7.nf{bottom:96px;width:66px;height:66px;font-size:24px;border-radius:50%}
+.vs:has(.vp7) .at{align-self:end;padding-bottom:16px}
 /* links between pages: nothing looks different, they only answer a tap */
 [data-go]{cursor:pointer;-webkit-tap-highlight-color:transparent}.rr s,.pst s{text-decoration:none}[data-go]:focus:not(:focus-visible){outline:none}
 .pod img[data-go],.cupm[data-go]{pointer-events:auto}
@@ -741,7 +747,7 @@ function openMatchup(o,q7,C7){
  var ma=mgr(o.sn,o.a),mb=mgr(o.sn,o.b),s=D.seasons[o.sn],h="";
  var aw=o.sa>o.sb,bw=o.sb>o.sa;
  h+='<button class="x" id="xx">×</button><div style="font-size:11px;letter-spacing:.2em;color:var(--gold)"><span class="hd7"><span class="tl7">JONES BOWL '+o.sn+' · '+(o.live?day7():wkd(s.year,o.wk))+' · '+rnd(o.sn,o.wk,o.a,o.b).toUpperCase()+'</span>'+(o.live&&(o.sa||o.sb)?'<span class="lv7">LIVE</span>':'')+'</span></div>';
- h+='<div class="vs"><div class="'+(aw?"w":"")+'"'+href(ma)+'><b>'+esc(o.a)+'</b><span>'+esc(ma)+(o.ra?" · "+o.ra:"")+'</span><div class="sc"'+(o.live?' data-pk="'+esc(o.a)+'"':'')+'><span class="pv7">'+(o.live&&!o.sa&&!o.sb?'–':f(o.sa))+'</span></div></div><div class="at">VS</div><div class="'+(bw?"w":"")+'"'+href(mb)+'><b>'+esc(o.b)+'</b><span>'+esc(mb)+(o.rb?" · "+o.rb:"")+'</span><div class="sc"'+(o.live?' data-pk="'+esc(o.b)+'"':'')+'><span class="pv7">'+(o.live&&!o.sa&&!o.sb?'–':f(o.sb))+'</span></div></div></div>';
+ h+='<div class="vs"><div class="'+(aw?"w":"")+' vp7"'+href(ma)+'>'+bigf(o.sn,o.a,"vh7")+'<b>'+esc(o.a)+'</b><div class="sc"'+(o.live?' data-pk="'+esc(o.a)+'"':'')+'><span class="pv7">'+(o.live&&!o.sa&&!o.sb?'–':f(o.sa))+'</span></div></div><div class="at">VS</div><div class="'+(bw?"w":"")+' vp7"'+href(mb)+'>'+bigf(o.sn,o.b,"vh7")+'<b>'+esc(o.b)+'</b><div class="sc"'+(o.live?' data-pk="'+esc(o.b)+'"':'')+'><span class="pv7">'+(o.live&&!o.sa&&!o.sb?'–':f(o.sb))+'</span></div></div></div>';
  if(o.rma!=null){h+='<h2>PLAYERS REMAINING</h2><div class="vs" style="margin-top:0"><div><div class="sc">'+o.rma+'</div><span>'+esc(o.a)+'</span></div><div class="at">LEFT</div><div><div class="sc">'+o.rmb+'</div><span>'+esc(o.b)+'</span></div></div><div class="note" style="text-align:center">Starters who are playing or have yet to play this week.</div>'}
  else if(o.sa!==o.sb&&!o.live)h+='<div class="note" style="text-align:center">Final margin '+f(Math.abs(o.sa-o.sb))+' · <b>'+esc(o.sa>o.sb?o.a:o.b)+'</b> wins</div>';
  h+='<div id="bx" class="bx"></div>';
