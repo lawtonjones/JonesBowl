@@ -258,6 +258,17 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 /* button rows run to the edge of the screen and fade out there, with room for the selected button's glow */
 .chips{--g:16px;margin-left:calc(var(--g)*-1)!important;margin-right:calc(var(--g)*-1)!important;padding:18px var(--g) 22px!important;margin-top:-18px!important;margin-bottom:-6px!important;scroll-padding:0 var(--g);-webkit-mask:linear-gradient(90deg,transparent,#000 var(--g),#000 calc(100% - var(--g)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--g),#000 calc(100% - var(--g)),transparent)}
 @media(min-width:1260px){.chips{--g:44px}}
+/* player boxes: on phones two to a row, headshot on top, then name, record, seasons and titles */
+.pgrid .sr em{font-style:normal}.pgrid .sr u{text-decoration:none}.pgrid i.ph{padding:0;overflow:hidden}.pgrid i.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+@media(max-width:700px){.pgrid{grid-template-columns:1fr 1fr;gap:12px}
+.pgrid .m{display:grid;column-gap:0;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;padding:0 0 12px;text-align:center;align-content:start;overflow:hidden}
+.pgrid .m i{position:static;grid-column:1/-1;width:100%;height:auto;aspect-ratio:1/.92;display:flex;align-items:center;justify-content:center;border:0;margin:0;font-size:64px;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.pgrid .m b{grid-column:1/-1;order:1;font-size:21px;line-height:1.1;margin:2px 0 0;padding:0 8px}
+.pgrid .m .sr{display:contents}.pgrid .sr u{display:none}
+.pgrid .m .sr em:last-child{grid-column:1/-1;order:2;font:600 19px/1.2 "Saira Condensed",system-ui,sans-serif;color:#dfe5ee;margin:3px 0 10px}
+.pgrid .m .sr em:first-child,.pgrid .m>span:last-child{order:3;font-size:15px;line-height:1.2;margin:0;white-space:nowrap;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.14)}
+.pgrid .m .sr em:first-child{color:var(--muted)}.pgrid .m>span:last-child{order:4}}
+@media(max-width:360px){.pgrid .m .sr em:first-child,.pgrid .m>span:last-child{font-size:14px}}
 /* record wall */
 .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;position:relative}
 .rc{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:196px;padding:18px 20px;border:0;border-radius:26px;text-align:left;color:#fff;cursor:pointer;background:var(--gl);box-shadow:inset 0 0 26px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.26);font-family:"Saira Condensed",system-ui,sans-serif;transition:background .2s}
@@ -322,6 +333,7 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 <footer>Jones Bowl · Yahoo Fantasy Football</footer>
 <script>
 var D=null, ROM=[];
+var HEADS={};      // player name: file in heads/
 var SHORT={home:"Locker room",seasons:"Seasons",records:"Records",players:"Players"};
 var ICONS={home:'<rect x="4" y="3" width="16" height="16.5" rx="2"/><path d="M12 3v16.5M6.8 7h2.4M14.8 7h2.4M9.6 12v2M14.4 12v2M6.5 19.5V21M17.5 19.5V21"/>',
 seasons:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M13.5 14H16M8 17h3"/>',
@@ -606,7 +618,7 @@ function players(){
  var P=pdata();
  if(S.pSel){var o=P.filter(function(x){return x.name===S.pSel})[0];if(o){detail(o);return}}
  $("pDetail").innerHTML="";
- function card(o){return'<button class="m'+(o.active?"":" r")+'" data-n="'+esc(o.name)+'"><i>'+esc(o.name.split(" ").map(function(w){return w[0]||""}).join("").slice(0,2).toUpperCase())+'</i><b>'+esc(o.name)+'</b><span>'+o.seasons.length+" season"+(o.seasons.length>1?"s":"")+" · "+o.w+"-"+o.l+(o.t?"-"+o.t:"")+"</span>"+(o.ti?'<span class="t">'+o.ti+"× champion</span>":"<span>No titles</span>")+"</button>"}
+ function card(o){return'<button class="m'+(o.active?"":" r")+'" data-n="'+esc(o.name)+'"><i'+(HEADS[o.name]?' class="ph"><img src="heads/'+HEADS[o.name]+'" alt="" loading="lazy">':'>'+esc(o.name.split(" ").map(function(w){return w[0]||""}).join("").slice(0,2).toUpperCase()))+'</i><b>'+esc(o.name)+'</b><span class="sr"><em>'+o.seasons.length+" season"+(o.seasons.length>1?"s":"")+"</em><u> · </u><em>"+o.w+"-"+o.l+(o.t?"-"+o.t:"")+"</em></span>"+(o.ti?'<span class="t">'+o.ti+"× champion</span>":"<span>No titles</span>")+"</button>"}
  var A=P.filter(function(x){return x.active}),R=P.filter(function(x){return!x.active});
  $("pList").innerHTML='<div class="big">PLAYERS</div><div class="sub">'+A.length+' ACTIVE · '+R.length+' RETIRED</div><h2>ACTIVE</h2><div class="pgrid">'+A.map(card).join("")+'</div><h2>RETIRED</h2><div class="pgrid">'+R.map(card).join("")+'</div>'+unclaimed();
  $("pList").style.display="";
