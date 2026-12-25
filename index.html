@@ -535,6 +535,14 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 u.vh7.nf{bottom:96px;width:66px;height:66px;font-size:24px;border-radius:50%}
 .vs:has(.vp7) .at{align-self:end;padding-bottom:16px}
 .vp7>b{white-space:nowrap;overflow-wrap:normal!important}
+/* top stat and its arrow */
+.st7{display:flex;align-items:center;gap:7px;width:100%;margin:0;padding:3px 0 5px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mt.r .st7{flex-direction:row-reverse;text-align:right}.st7 .ln{white-space:nowrap;min-width:0}.st7 .ln s{text-decoration:none;color:var(--muted);transition:opacity .25s}.op7 .st7 .ln s{opacity:0}
+.st7 i{flex:none;width:7px;height:7px;border:solid #c3ccd8;border-width:0 1.500px 1.500px 0;transform:translateY(-2px) rotate(45deg);transition:transform .3s}.op7 .st7 i{transform:translateY(2px) rotate(-135deg)}
+.mo7{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.3,.8,.3,1),opacity .25s}.op7 .mo7{grid-template-rows:1fr;opacity:1}.mo7>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .32s}.op7 .mo7>div{visibility:visible}.mo7 .ln{padding-bottom:2px}
+@media(prefers-reduced-motion:reduce){.mo7,.st7 i,.st7 s,.mo7>div{transition:none}}
+.br:not(.tot) .mt .st7 .ln,.br:not(.tot) .mt .mo7 .ln{white-space:nowrap}.op7 .st7 .ln s{display:none}
+.mt .na7{color:var(--muted)!important;padding:3px 0 5px}
 /* links between pages: nothing looks different, they only answer a tap */
 [data-go]{cursor:pointer;-webkit-tap-highlight-color:transparent}.rr s,.pst s{text-decoration:none}[data-go]:focus:not(:focus-visible){outline:none}
 .pod img[data-go],.cupm[data-go]{pointer-events:auto}
@@ -686,8 +694,12 @@ function bump(el,c){var n=el&&el.querySelector(".pv7");if(!n||!c)return;var up=c
  setTimeout(function(){var v=n.querySelector(".ro7");if(v)v.replaceWith(B)},ms+500);setTimeout(function(){var a=n.querySelector(".ar7");if(a)a.remove();n.classList.remove("cg7","cl7")},4700)}
 function bumpAll(root,C){[].forEach.call(root.querySelectorAll("[data-pk]"),function(el){bump(el,C[el.dataset.pk])})}
 /* long names get slightly smaller letters instead of a second line */
-function fit7(root){[].forEach.call(root.querySelectorAll(".tl7"),function(t){var l=.2,z=11;t.style.letterSpacing=t.style.fontSize="";while(t.scrollWidth>t.clientWidth&&z>8){if(l>.05)t.style.letterSpacing=(l-=.01)+"em";else t.style.fontSize=(z-=.25)+"px"}});[].forEach.call(root.querySelectorAll(".nr7 b,.mt>span:first-child,.vp7>b"),function(b){if(!b.clientWidth)return;b.style.fontSize="";var z=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth+1&&z>8)b.style.fontSize=(z-=.5)+"px"})}
+function fit7(root){[].forEach.call(root.querySelectorAll(".tl7"),function(t){var l=.2,z=11;t.style.letterSpacing=t.style.fontSize="";while(t.scrollWidth>t.clientWidth&&z>8){if(l>.05)t.style.letterSpacing=(l-=.01)+"em";else t.style.fontSize=(z-=.25)+"px"}});[].forEach.call(root.querySelectorAll(".nr7 b,.mt>span:first-child,.vp7>b,.st7 .ln"),function(b){if(!b.clientWidth)return;b.style.fontSize="";var z=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth+1&&z>8)b.style.fontSize=(z-=.5)+"px"})}
 addEventListener("resize",function(){if(OPEN)fit7($("sheet"))});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(OPEN)fit7($("sheet"))});
+/* a player's best stat, with the rest behind an arrow; what is open stays open while live scores refresh */
+var OPS={};function stat7(p,key){var L=p[4].split(", ").map(function(q){return q.replace(/ /g,"\u00a0")}),b=0;while(b<L.length-1&&/\u00a0(Int|Fum)/.test(L[b])&&!/DEF/.test(p[1]))b++;var top=L.splice(b,1)[0],on=!!OPS[key];
+ if(!L.length)return'<span class="ln">'+esc(top)+"</span>";
+ return'<div class="sx7'+(on?" op7":"")+'"><button class="st7" data-k="'+esc(key)+'" aria-expanded="'+on+'" aria-label="'+esc(p[0])+': all stats"><span class="ln">'+esc(top)+'<s>\u00a0…</s></span><i></i></button><div class="mo7"><div>'+L.map(function(q){return'<span class="ln">'+esc(q)+"</span>"}).join("")+"</div></div></div>"}
 var OPEN=null,BOX={};
 /* player-by-player box scores: one file per season, loaded when a matchup is opened; live.json holds the current week */
 function flip(b){return[b[1],b[0],b[2].map(function(r){return[r[0],r[2],r[1]]}),b[4],b[3]]}
@@ -701,7 +713,7 @@ function boxHtml(b,o){
  function nm(n,p){var w=n.split(" ");return/DEF/.test(p)||w.length<2?esc(n):'<span class="fn">'+esc(w[0])+'</span><span class="fi">'+esc(w[0].charAt(0))+'.</span> '+esc(w.slice(1).join(" "))}
  function pl(p,k,hi){if(!p)return'<div class="pl '+k+'"><b class="no">Empty</b></div><div class="pt '+k+'"><b>–</b></div>';
   var g=(p[5]||"").replace(/^Final /,""),inj=o.live&&p[6]?' <i>'+esc(p[6])+'</i>':"";
-  return'<div class="pl '+k+'"><div class="nr7">'+jersey(p,o,k)+'<b>'+nm(p[0],p[1])+'</b></div><span>'+esc(p[1])+inj+'</span></div><div class="mt '+k+'"><span>'+esc(g)+'</span>'+(p[4]?'<span class="ln">'+esc(p[4].split(", ").map(function(q){return q.replace(/ /g,"\u00a0")}).join(", "))+'</span>':"")+'</div><div class="pt '+k+(hi?" hi":"")+'"'+(o.live?' data-pk="'+esc((k==="l"?o.a:o.b)+"|"+p[0])+'"':"")+'><b class="pv7">'+(p[2]==null?"–":f(p[2]))+'</b>'+(p[3]==null?"":'<span>'+f(p[3])+'</span>')+'</div>'}
+  return'<div class="pl '+k+'"><div class="nr7">'+jersey(p,o,k)+'<b>'+nm(p[0],p[1])+'</b></div><span>'+esc(p[1])+inj+'</span></div><div class="mt '+k+'"><span>'+esc(g)+'</span>'+(p[4]?stat7(p,(k==="l"?o.a:o.b)+"|"+p[0]):o.live?'<span class="ln na7">–</span>':"")+'</div><div class="pt '+k+(hi?" hi":"")+'"'+(o.live?' data-pk="'+esc((k==="l"?o.a:o.b)+"|"+p[0])+'"':"")+'><b class="pv7">'+(p[2]==null?"–":f(p[2]))+'</b>'+(p[3]==null?"":'<span>'+f(p[3])+'</span>')+'</div>'}
  function row(s,x,y){var a=x&&x[2],c=y&&y[2];return'<div class="br">'+pl(x,"l",a!=null&&a>(c||0))+'<div class="po">'+esc(s)+'</div>'+pl(y,"r",c!=null&&c>(a||0))+'</div>'}
  function sum(R,k,c){return R.reduce(function(t,r){return t+(r[k]&&r[k][c]||0)},0)}
  var h='<div class="card box">'+b[2].map(function(r){return row(r[0]==="W/R/T"?"FLX":r[0],r[1],r[2])}).join("");
@@ -744,7 +756,7 @@ var WKD={"2009":[["2009-09-10","2009-09-14"],["2009-09-20","2009-09-21"],["2009-
 function wkd(y,w){var d=(WKD[y]||[])[w-1];if(!d)return y;var M="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" "),a=d[0].split("-"),b=d[1].split("-");
  return M[a[1]-1]+" "+ +a[2]+(d[0]===d[1]?"":"–"+(a[1]===b[1]?"":M[b[1]-1]+" ")+ +b[2])+", "+b[0]}
 function day7(){var d=D.live.asOf.split(",")[0],y=D.seasons[ROM[ROM.length-1]].year;return(d+", "+(/^Jan/.test(d)?y+1:y)).toUpperCase()}
-function openMatchup(o,q7,C7){
+function openMatchup(o,q7,C7){if(!q7)OPS={};
  var ma=mgr(o.sn,o.a),mb=mgr(o.sn,o.b),s=D.seasons[o.sn],h="";
  var aw=o.sa>o.sb,bw=o.sb>o.sa;
  h+='<button class="x" id="xx">×</button><div style="font-size:11px;letter-spacing:.2em;color:var(--gold)"><span class="hd7"><span class="tl7">JONES BOWL '+o.sn+' · '+(o.live?day7():wkd(s.year,o.wk))+' · '+rnd(o.sn,o.wk,o.a,o.b).toUpperCase()+'</span>'+(o.live&&(o.sa||o.sb)?'<span class="lv7">LIVE</span>':'')+'</span></div>';
@@ -767,7 +779,7 @@ function openMatchup(o,q7,C7){
 }
 function closeM(){if(!OPEN)return;var g=GK,b=MEM[HI-1];hideM();if(!g)return;GK=null;if(b&&b.h===BASE){keep();CLOSING=true;history.back()}else mark(BASE)}
 function hideM(){OPEN=null;try{sessionStorage.removeItem("jb-open")}catch(e){}$("ov").className="ov"}
-$("ov").addEventListener("click",function(e){if(e.target===$("ov"))closeM()});
+$("ov").addEventListener("click",function(e){if(e.target===$("ov"))closeM();var b=e.target.closest&&e.target.closest(".st7");if(!b)return;var on=b.parentNode.classList.toggle("op7");b.setAttribute("aria-expanded",on);if(on)OPS[b.dataset.k]=1;else delete OPS[b.dataset.k]});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeM()});
 function openGame(k){put(BASE+"/"+k)}
 document.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("[data-go],[data-m]");if(!el)return;var g=el.dataset.go;if(g)return/^g-/.test(g)?openGame(g):put(g);var o=MM[+el.dataset.m];if(o){var k=gk(o);k?openGame(k):openMatchup(o)}});
