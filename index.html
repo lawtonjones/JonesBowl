@@ -975,12 +975,12 @@ function recordSets(){
  out.push({k:"Most weekly highs",unit:"weeks",rows:Object.keys(wh).map(function(m){return{v:wh[m].n,t:String(wh[m].n),who:m,sub:"Latest: "+wh[m].l,when:""}}).sort(up),note:"Top score in the league that week, regular season."});
  var i1=out.findIndex(function(r){return r.k==="Most titles"}),i2=out.findIndex(function(r){return r.k==="Highest score"});
  if(D.duos)out.push({k:"Best duo",rows:D.duos.map(function(r){return{v:r[2],t:cz(r[2]),who:r[1],by:r[0],sub:"for "+r[0],when:cs(r,3)+" · "+cy(r,4),j:[r[6],r[7],r[1]],duo:1}})});if(i1>0){var tm=out[i1];out[i1]=out[i2];out[i2]=tm}
- out.forEach(function(r){r.rows=(r.all?r.rows:r.rows.filter(on)).slice(0,10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=!i?1:r.rows[i-1].n+(x.v===r.rows[i-1].v?0:1)})});
+ out.forEach(function(r){r.rows=(r.all?r.rows:r.rows.filter(on)).slice(0,10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=!i?1:r.rows[i-1].n+(x.v===r.rows[i-1].v?0:1)});r.rows.forEach(function(x){x.tie=r.rows.filter(function(y){return y.n===x.n}).length>1})});
  return out.filter(function(r){return r.rows.length});
 }
 function recordList(r){
  var top=r.top||Math.max.apply(null,r.rows.map(function(x){return x.v}));
- return'<div class="card rl">'+r.rows.map(function(x){return'<div class="rr'+(x.n===1?" one":"")+'"'+rgo(x)+'><i>'+x.n+'</i><div><b><s'+href(x.who)+'>'+esc(x.who)+'</s>'+(x.over?' <em>over</em> <s'+href(x.over)+'>'+esc(x.over)+'</s>':"")+'</b><span'+(x.by?href(x.by):"")+'>'+esc([x.sub,x.more].filter(Boolean).join(" · "))+(x.when?'</span><span>'+esc(x.when):"")+'</span></div><strong>'+esc(x.t)+(r.unit?"<small>"+r.unit+"</small>":"")+'</strong><q><u style="width:'+(x.v/top*100).toFixed(2)+'%"></u></q></div>'}).join("")+"</div>"+(r.note?'<div class="note">'+r.note+"</div>":"");
+ return'<div class="card rl">'+r.rows.map(function(x){return'<div class="rr'+(x.n===1?" one":"")+'"'+rgo(x)+'><i>'+(x.tie?"T":"")+x.n+'</i><div><b><s'+href(x.who)+'>'+esc(x.who)+'</s>'+(x.over?' <em>over</em> <s'+href(x.over)+'>'+esc(x.over)+'</s>':"")+'</b><span'+(x.by?href(x.by):"")+'>'+esc([x.sub,x.more].filter(Boolean).join(" · "))+(x.when?'</span><span>'+esc(x.when):"")+'</span></div><strong>'+esc(x.t)+(r.unit?"<small>"+r.unit+"</small>":"")+'</strong><q><u style="width:'+(x.v/top*100).toFixed(2)+'%"></u></q></div>'}).join("")+"</div>"+(r.note?'<div class="note">'+r.note+"</div>":"");
 }
 function yahooBook(){
  return D.records.map(function(cat){var t='<div class="card scroll" style="margin-bottom:12px"><table><tr><th>'+esc(cat[0])+"</th><th>This season</th><th>All-time</th></tr>";cat[1].forEach(function(r){t+="<tr><td><b>"+esc(r[0])+'</b></td><td style="white-space:normal">'+(esc(r[1])||"—")+'</td><td style="white-space:normal">'+(esc(r[2])||"—")+"</td></tr>"});return t+"</table></div>"}).join("")+'<div class="note">Copied from the league’s Yahoo Record Book in November 2026, after Week 10.</div>';
