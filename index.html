@@ -619,7 +619,7 @@ function players(){
  if(S.pSel){var o=P.filter(function(x){return x.name===S.pSel})[0];if(o){detail(o);return}}
  $("pDetail").innerHTML="";
  function card(o){return'<button class="m'+(o.active?"":" r")+'" data-n="'+esc(o.name)+'"><i'+(HEADS[o.name]?' class="ph'+(/\.w\./.test(HEADS[o.name])?" wd":"")+'"><img src="heads/'+HEADS[o.name]+'" alt="" loading="lazy">':'>'+esc(o.name.split(" ").map(function(w){return w[0]||""}).join("").slice(0,2).toUpperCase()))+'</i><b>'+esc(o.name)+'</b><span class="tm">'+esc(o.curTeam||o.seasons.slice().sort(function(a,b){return b.y-a.y})[0].team)+'</span><span class="sr"><em>'+o.seasons.length+" season"+(o.seasons.length>1?"s":"")+"</em><u> · </u>"+(o.ti?'<em class="t">'+o.ti+"× champion</em>":"<em>No titles</em>")+"</span></button>"}
- var A=P.filter(function(x){return x.active}),R=P.filter(function(x){return!x.active});
+ P=P.slice().sort(function(a,b){return a.name.localeCompare(b.name)});var A=P.filter(function(x){return x.active}),R=P.filter(function(x){return!x.active});
  $("pList").innerHTML='<div class="big">PLAYERS</div><div class="sub">'+A.length+' ACTIVE · '+R.length+' RETIRED</div><h2>ACTIVE</h2><div class="pgrid">'+A.map(card).join("")+'</div><h2>RETIRED</h2><div class="pgrid">'+R.map(card).join("")+'</div>'+unclaimed();
  $("pList").style.display="";
  [].forEach.call($("pList").querySelectorAll(".m"),function(b){b.onclick=function(){S.pSel=b.dataset.n;players()}});
