@@ -472,7 +472,7 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
  <div class="season" id="sBody"></div>
 </section>
 <section class="tab" id="t-records">
- <div class="big">RECORD BOOK</div><div class="sub">ALL-TIME</div>
+ <div class="big">RECORD BOOK</div><div class="sub" id="rYrs">2009–2026</div>
  <div id="rBody"></div>
 </section>
 <section class="tab" id="t-players">
@@ -775,6 +775,7 @@ function steps(w){var s=[1,2,3].map(function(n){return w.querySelector(".pst.s"+
  var h=s.map(function(x){return x?x.offsetHeight:0}),b=Math.max(h[1],h[2]?h[2]+14:0),H=[Math.max(h[0],b?b+34:0),b,b-14];s.forEach(function(x,i){if(x)x.style.minHeight=H[i]+"px"})}
 function records(){
  var R=recordSets(),el=$("rBody");
+ $("rYrs").textContent=D.seasons[ROM[0]].year+"–"+D.seasons[ROM[ROM.length-1]].year;
  el.innerHTML=BALLDEF+'<div class="wall'+(CALM?"":" mv")+'">'+R.map(function(r,i){var x=r.rows[0],tied=r.rows.filter(function(y){return y.n===1}).length-1,who=x.by||x.who,duel=!!x.hi;
   return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+(duel?" dl":SIGNS[who]?" hf":"")+(/Garrett|Lawton|Samer|Ramzi|Joey/.test(who)&&!duel?" jy":"")+(r.unit==="wins"?" sk":/^(Best player game|Lowest score)$/.test(r.k)?" ct":"")+(isNew(r,x)?" nu":"")+'" data-r="'+i+'" aria-expanded="false">'+(duel||r.unit==="wins"?"":face(who,"rf"))+'<small>'+r.k+'</small><mark>New record</mark>'
    +(i?"":'<div class="hx">')+(r.k==="Most titles"?'<div class="tw">':r.unit==="wins"?'<div class="sr1">'+face(who,"rf"):"")+'<strong data-t="'+esc(x.t)+'"><span class="n">'+esc(x.t)+"</span>"+(r.unit?" <em>"+r.unit+"</em>":"")+'</strong>'+(r.unit==="wins"?"</div>":"")+art(r,x)+(r.k==="Most titles"?"</div>":"")+'<b>'+esc(x.who)+(x.over?' <em>over</em> '+esc(x.over):"")+(tied>0?" <em>and "+tied+" more</em>":"")+'</b><span class="wh">'+esc(x.over?x.when:x.when?(x.sub?x.sub+" · ":"")+x.when:x.sub)+"</span>"+(i?"":"</div>")+"</button>"}).join("")+
