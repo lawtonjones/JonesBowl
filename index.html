@@ -711,7 +711,7 @@ addEventListener("scroll",()=>body.classList.toggle("slim",scrollY>40),{passive:
 const panes=()=>{const o=$("lstage").getBoundingClientRect(),r=[],add=e=>{const b=e.getBoundingClientRect();if(b.width)r.push({x:b.left-o.left,y:b.top-o.top,w:b.width,h:b.height,r:40})};innerWidth<=700?add($("nav")):add($("tabs"));return r};
 const enter=async()=>{if(loading||!body.classList.contains("home"))return;loading=true;let intro=!matchMedia("(prefers-reduced-motion:reduce)").matches;try{if(sessionStorage.getItem("jb-in"))intro=false;sessionStorage.setItem("jb-in","1")}catch(e){}
   if(intro)body.classList.add("intro");
-  try{const m=await import("./locker.js");room=await m.start({stage:$("lstage"),players:crew,intro,onReady:()=>body.classList.remove("intro"),onOpen:panel,onPoint:say,onName:page,panes,foot:()=>innerWidth<=700?$("lstage").getBoundingClientRect().bottom-$("nav").getBoundingClientRect().top:0});body.classList.add("lit");$("lwait").remove();window.lockers=room;if(cur>=0)room.open(cur)}
+  try{const m=await import("./locker.js");room=await m.start({stage:$("lstage"),players:crew.map(p=>({...p,pic:HEADS[p.name]&&"heads/"+HEADS[p.name]})),intro,onReady:()=>body.classList.remove("intro"),onOpen:panel,onPoint:say,onName:page,panes,foot:()=>innerWidth<=700?$("lstage").getBoundingClientRect().bottom-$("nav").getBoundingClientRect().top:0});body.classList.add("lit");$("lwait").remove();window.lockers=room;if(cur>=0)room.open(cur)}
   catch(e){console.error(e);body.classList.remove("intro");body.classList.add("no3d");$("names").hidden=false;$("lwait").textContent="The 3D room can’t run in this browser. Pick a name to see what each player has won."}};
 addEventListener("tab",()=>{enter();if(cur>=0&&body.classList.contains("home"))show2(-1)});enter()}
 
