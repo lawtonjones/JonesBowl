@@ -289,7 +289,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   const other = { eye: new THREE.Vector3() };
   function aim() {
     dirty = 3; if (open < 0) roomView(want); else if (near) nearView(want); else lockerView(want, pos);
-    if (pull > 0) { if (open < 0) lockerView(other, pullTo); else if (near) lockerView(other, pos); else { yaw = clamp(ang(pos) * .8, -maxYaw, maxYaw); roomView(other); } const t = pull * pull * (3 - 2 * pull); want.eye.lerp(other.eye, t); want.yaw += spin(other.yaw - want.yaw) * t; want.pitch += (other.pitch - want.pitch) * t; want.fov += (other.fov - want.fov) * t; }
+    if (pull > 0) { if (open < 0) lockerView(other, pullTo); else if (near) lockerView(other, pos); else { yaw = 0; roomView(other); } const t = pull * pull * (3 - 2 * pull); want.eye.lerp(other.eye, t); want.yaw += spin(other.yaw - want.yaw) * t; want.pitch += (other.pitch - want.pitch) * t; want.fov += (other.fov - want.fov) * t; }
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ratio = Math.min(devicePixelRatio || 1, 2);
@@ -345,7 +345,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   function face(i) { open = i; if (i !== told) { told = i; point(null); plate(null); onOpen(i); } }
   function openAt(i, it = null) {
     const from = open, was = level(); pull = 0; item = it; near = it && { i, x: it.x, y: midY(it), gx: it.x, gy: midY(it) };
-    if (i < 0) { if (from >= 0) yaw = yawGoal = clamp(ang(pos) * .8, -maxYaw, maxYaw); face(-1); }
+    if (i < 0) { if (from >= 0) yaw = yawGoal = 0; face(-1); }
     else if (from < 0 || it) { pos = goal = i; face(i); } else { goal = i; rate = 4.6; if (Math.abs(goal - pos) < .001) face(i); }
     aim(); if (level() !== was) glide(level() < was); else glideT = null;
   }

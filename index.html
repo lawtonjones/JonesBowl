@@ -1123,7 +1123,7 @@ const point2=(key,wait,where,alive)=>{const e=$("hint");
   requestAnimationFrame(step)};
 const home=()=>body.classList.contains("home");
 const hint=()=>{const k=crew.findIndex(p=>p.name==="John Burke");if(k>=0)point2("jb-hint",700,()=>room.spot(k,1.500),()=>cur<0&&home())};
-const hint2=i=>{const c=crew[i].shelves[3];if(!c.length)return;const o=c[c.length-1>>1];
+const hint2=i=>{const c=crew[i].shelves[3];if(!c.length)return;const o=c[c.length-1];      // the most recent championship
   point2("jb-hint2",1300,()=>{const r=$("lstage").getBoundingClientRect(),q=room.where(o.key);return[q[0]-r.left,q[1]-r.top]},()=>cur===i&&!room.near&&home())};
 const enter=async()=>{if(loading||!body.classList.contains("home"))return;loading=true;let intro=!matchMedia("(prefers-reduced-motion:reduce)").matches;try{if(sessionStorage.getItem("jb-in"))intro=false;sessionStorage.setItem("jb-in","1")}catch(e){}
   if(intro)body.classList.add("intro");
