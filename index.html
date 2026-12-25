@@ -472,7 +472,7 @@ section.tab#t-players #pList .sub{margin-bottom:0;padding-bottom:0}section.tab#t
 :is(.hold,.run) .cl .sl.cp::after{background:linear-gradient(#fff,#fff) 0 0/0 100% no-repeat,var(--ln);box-shadow:none}.hold .cl .sl.cp::before{background:var(--ln);box-shadow:none}
 .run .cl .sl.cp::after{animation:ln .5s var(--dl) forwards ease-out}@keyframes ln{to{background-size:100% 100%,auto;box-shadow:0 0 12px rgba(200,218,255,.75)}}.run .cl .sl.cp::before{animation:lv .3s calc(var(--dl) + .4s) backwards}@keyframes lv{from{background:var(--ln);box-shadow:none}}
 /* trophy and winner fade in right after the last line of the path is lit (computer 2.45s, phone 1.9s) */
-.hold :is(.wn,.cupm):not(.no){opacity:0}.run :is(.wn,.cupm):not(.no){animation:rs .7s 2.450s both ease-out}@keyframes rs{from{opacity:0}}
+.hold :is(.wn,.cupm):not(.no){opacity:0}.run :is(.wn,.cupm):not(.no){animation:rs 1.800s 2.450s both ease-in-out}@keyframes rs{from{opacity:0}}
 /* standings */
 .tn{display:flex;align-items:center;gap:11px}.tn>div{min-width:0;flex:1}.tn .fx{width:42px;height:42px}.tn q{quotes:none;display:block;height:5px;margin-top:6px;border-radius:3px;background:rgba(255,255,255,.09)}.tn s{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7d8999,#e6ecf5)}.mv2 .tn s{animation:gw 1.500s both cubic-bezier(.2,.8,.2,1)}@keyframes gw{from{width:0}}
 .mdl{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font:800 17px/1 var(--d);color:#0b0d11;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.4)}.m1.mdl{background:linear-gradient(#ffe08a,#c98f1f)}.m2.mdl{background:linear-gradient(#f6f8fb,#929dab)}.m3.mdl{background:linear-gradient(#eab189,#93552a)}
