@@ -867,7 +867,7 @@ function recordSets(){
   {k:"Biggest blowout",rows:mg.slice().sort(up)},
   {k:"Best player game",rows:(D.topPlayers||[]).map(function(x){var s=D.seasons[x[0]],t=s.teams[x[2]]||"";return{v:x[5],t:f(x[5]),who:x[3],pos:x[4],sub:p(x[0],t)+"’s "+x[4],by:p(x[0],t),team:t,g:(function(){var i=s.teams.indexOf(t),w=(s.weeks[x[1]-1]||[]).filter(function(q){return q[0]===i||q[1]===i})[0];return w&&{sn:x[0],wk:x[1],a:s.teams[w[0]],b:s.teams[w[1]]}})(),when:s.year+" · Week "+x[1]}}).sort(up),note:"2026 is counted through Week 10."},
   {k:"Lowest score",rows:sc.map(one).sort(dn)}];
- out.forEach(function(r){r.rows=r.rows.filter(on).slice(0,10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=!i?1:r.rows[i-1].n+(x.v===r.rows[i-1].v?0:1)})});
+ out.forEach(function(r){r.rows=r.rows.filter(on).slice(0,r.k==="Highest score"?5:10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=!i?1:r.rows[i-1].n+(x.v===r.rows[i-1].v?0:1)})});
  return out.filter(function(r){return r.rows.length});
 }
 function recordList(r){
