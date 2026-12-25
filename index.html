@@ -781,15 +781,12 @@ function records(){
  cards.forEach(function(c){c.onclick=function(){open(c.dataset.r)}});
  records.place=place;if(S.rCat!=null)open(S.rCat,true);
  if(CALM)return;
- /* numbers count up the first time a box comes into view; the closest game takes its time */
- function count(c,at){if(c.classList.contains("in"))return;c.classList.add("in");var s=c.querySelector("strong");if(!s)return;var n=s.querySelector(".n"),t=s.dataset.t,v=parseFloat(t.replace(/,/g,"")),d=(t.split(".")[1]||"").length,ms=v<1?2600:v<20&&!d?900:1500,t0=at;n.textContent=t;n.style.minWidth=n.offsetWidth+"px";
-  (function step(now){if(!document.contains(n))return;if(t0==null)t0=now;var k=Math.min(1,(now-t0)/ms),e=v<1?k:1-Math.pow(1-k,4);n.textContent=k<1?(Math.floor(v*e*Math.pow(10,d)*.9999)/Math.pow(10,d)).toFixed(d):t;if(k===1)n.style.minWidth="";if(k<1)requestAnimationFrame(step)})(performance.now())}
+ /* numbers count up the first time a box comes into view; every box on screen shares one clock, so they all finish together */
+ function count(c,at){if(c.classList.contains("in"))return;c.classList.add("in");var s=c.querySelector("strong");if(!s)return;var n=s.querySelector(".n"),t=s.dataset.t,v=parseFloat(t.replace(/,/g,"")),d=(t.split(".")[1]||"").length,ms=1500,t0=at;n.textContent=t;n.style.minWidth=n.offsetWidth+"px";
+  (function step(now){if(!document.contains(n))return;if(t0==null)t0=now;var k=Math.min(1,(now-t0)/ms),e=v<20&&(v<1||!d)?k:1-Math.pow(1-k,4);n.textContent=k<1?(Math.floor(v*e*Math.pow(10,d)*.9999)/Math.pow(10,d)).toFixed(d):t;if(k===1)n.style.minWidth="";if(k<1)requestAnimationFrame(step)})(performance.now())}
  cards.forEach(function(c){var n=c.querySelector(".n");if(n){n.textContent=(0).toFixed((n.textContent.split(".")[1]||"").length)}});
- var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);
-  /* highest score and biggest blowout share one clock, so they land together whenever both are on screen */
-  var k=R[+e.target.dataset.r]||{};var both=cards.filter(function(c){var q=R[+c.dataset.r],b=c.getBoundingClientRect();return q&&(q.k==="Highest score"||q.k==="Biggest blowout")&&b.top<innerHeight-60&&b.bottom>60}).length>1;
-  if(both&&(k.k==="Highest score"||k.k==="Biggest blowout")){var now=performance.now();cards.forEach(function(c){var q=R[+c.dataset.r];if(q&&(q.k==="Highest score"||q.k==="Biggest blowout"))count(c,now)});return}
-  setTimeout(count,120*(cards.indexOf(e.target)%4),e.target)}})},{threshold:.35});cards.forEach(function(c){io.observe(c)});
+ var io=new IntersectionObserver(function(es){if(!es.some(function(e){return e.isIntersecting}))return;var now=performance.now();
+  cards.forEach(function(c){var b=c.getBoundingClientRect(),v=Math.min(b.bottom,innerHeight)-Math.max(b.top,0);if(v>=b.height*.35){io.unobserve(c);count(c,now)}})},{threshold:.35});cards.forEach(function(c){io.observe(c)});
  /* the glass catches the light: from the mouse on a computer, from scrolling on a phone */
  wall.onpointermove=function(e){if(e.pointerType!=="mouse")return;cards.forEach(function(c){var b=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-b.left+"px");c.style.setProperty("--my",e.clientY-b.top+"px")});wall.classList.add("lt")};
  wall.onpointerleave=function(){wall.classList.remove("lt")};
