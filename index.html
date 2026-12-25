@@ -513,7 +513,8 @@ function gTable(rows,cols){var h='<div class="card scroll"><table><tr>'+cols.map
 function gl(g){return"Jones Bowl "+g.sn+" · "+g.y+" · Wk "+g.w}
 /* one entry per record: every row is {v: value, t: value as shown, who, sub, when}; the first row is the record itself */
 function recordSets(){
- var G=allGames();
+ // 2010 week 9: 150 of Gator's 280 points were added by hand in Yahoo, so that game does not count towards records
+ var G=allGames().filter(function(g){return!(g.sn==="II"&&g.w===9&&(g.a==="Gator"||g.b==="Gator"))});
  function wk(g){return g.y+" · Week "+g.w}
  function p(sn,t){var m=mgr(sn,t);return m==="Unknown"?t:m}
  function team(sn,t){return mgr(sn,t)==="Unknown"?"":t}
