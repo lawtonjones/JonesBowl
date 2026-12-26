@@ -214,13 +214,13 @@ def team_of(S, t):
 
 
 def top_players(D, week, filed):
-    """keep the list of the best single-player games current (starters only, like the rest of the list)"""
+    """keep the list of the best single-player games current (starters only, like the rest of the list): [season, week, team, player, position, points, NFL team, number]"""
     top = [x for x in D.get("topPlayers", []) if not (x[0] == SEASON and x[1] == week)]
     for i, j, rows, _, _ in filed:
         for r in rows:
             for t, p in ((i, r[1]), (j, r[2])):
                 if p and p[2] and r[0] != "ADJ":
-                    top.append([SEASON, week, t, p[0], p[1].split(" \u00b7 ")[-1], p[2]])
+                    top.append([SEASON, week, t, p[0], p[1].split(" \u00b7 ")[-1], p[2]] + ([p[1].split(" ")[0].upper(), p[7]] if len(p) > 7 and p[7] != "" else []))
     D["topPlayers"] = sorted(top, key=lambda x: -x[5])[:40]
 
 
