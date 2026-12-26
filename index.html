@@ -585,11 +585,12 @@ svg.rf,svg.pf{overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 /* podium: side by side on a computer */
 .rp .pr7{display:flex;align-items:flex-end;flex:none}.rp .pj7 .pf{flex:none;margin:0!important}.rp .pj7 svg.pf{order:0!important;position:relative;z-index:-1!important;margin-left:calc(-1*clamp(52px,6vw,84px))!important}
 .rp .pj7.q2 .pf{height:min(156px,13.200vw)}.rp .pj7.q2 svg.pf{height:min(138px,11.700vw)!important;margin-left:max(-71px,-6vw)!important}.rp .pj7.q2 .lj7 svg.pf{order:-1!important;margin:0 max(-71px,-6vw) 0 0!important}.rp .pj7.q2 .pr7+.pr7{margin-left:max(-56px,-4.700vw)}
-/* podium on a phone: the jersey stands behind and above its manager, the same way on every step */
-@media(max-width:700px){.pod:has(.s2 .pj7.q2){grid-template-columns:1.500fr 1.080fr 1fr!important}.rp .pj7{width:100%}.rp .pj7 .pr7{display:grid;flex:1 1 0;min-width:0;justify-content:center;align-items:end}.rp .pj7 .pr7+.pr7{margin:0!important}.rp .pj7 .pr7 .pf{grid-area:1/1;justify-self:center}
-.rp .pj7 .pf{height:min(112px,27.900vw)}.rp .pj7 svg.pf{height:min(88px,21.900vw)!important;margin:0 0 min(66px,16.400vw)!important}
-.rp .s3 .pj7 .pf{height:min(102px,25.400vw)}.rp .s3 .pj7 svg.pf{height:min(80px,19.900vw)!important;margin-bottom:min(60px,14.900vw)!important}
-.rp .pj7.q2 .pf{height:min(93px,23.100vw)}.rp .pj7.q2 svg.pf,.rp .pj7.q2 .lj7 svg.pf{order:0!important;height:min(67px,16.700vw)!important;margin:0 0 min(58px,14.400vw)!important}
+/* podium on a phone: 1st and 3rd side by side with the jersey on the right; two tied stand in front of their jerseys, sleeves overlapping */
+@media(max-width:700px){.pod:has(.s2 .pj7.q2){grid-template-columns:1.450fr 1.100fr 1fr!important}
+.rp .pj7 .pf{height:min(96px,23.900vw)}.rp .pj7 svg.pf{height:min(76px,18.900vw)!important;margin-left:max(-44px,-10.900vw)!important}.rp .s1 .pj7{translate:-4px 0}
+.rp .s3 .pj7{translate:-5px 0}.rp .s3 .pj7 .pf{height:min(84px,20.900vw)}.rp .s3 .pj7 svg.pf{height:min(66px,16.400vw)!important;margin-left:max(-38px,-9.500vw)!important}
+.rp .pj7.q2 .pr7{display:grid;align-items:end;justify-items:center;width:min(64px,15.900vw)}.rp .pj7.q2 .pr7+.pr7{margin:0}.rp .pj7.q2 .pr7 .pf{grid-area:1/1;justify-self:center;height:min(82px,20.400vw)}.rp .pj7.q2{translate:max(-6px,-1.500vw) 0}.rp .pj7.q2 .pr7+.pr7 svg.pf{z-index:-2!important}
+.rp .pj7.q2 .pr7 svg.pf,.rp .pj7.q2 .lj7 svg.pf{height:min(75px,18.700vw)!important;margin:0 0 min(43px,10.700vw)!important}
 .pst.s2 .pfs:not(.pj7):has(.jp7){translate:7px 0}.pst.s3 .pfs:not(.pj7):has(.jp7){translate:-7px 0}.pst .pfs:not(.pj7):has(.jp7) .pf{height:min(104px,25.900vw);flex:none}.pst .pfs:not(.pj7) .pf+svg.pf.jp7{height:min(80px,19.900vw);margin:0 0 0 max(-58px,-14.400vw)!important}.pst.s2 .pfs:not(.pj7) .pf+svg.pf.jp7{margin:0 max(-58px,-14.400vw) 0 0!important}}
 /* links between pages: nothing looks different, they only answer a tap */
 [data-go]{cursor:pointer;-webkit-tap-highlight-color:transparent}.rr s,.pst s{text-decoration:none}[data-go]:focus:not(:focus-visible){outline:none}
