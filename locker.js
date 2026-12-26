@@ -167,7 +167,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   each(box(W - .06, .07, .6), M.dark, 0, .035, -.2); each(box(W - .1, .022, .02), M.glow, 0, .06, .16, false);      // floating base with a glow underneath
   each(box(W - .07, .42, .8, .012), M.satin, 0, .31, -.12); each(box(W - .07, .02, .82, .006), M.steel, 0, .53, -.12);
   const uv = (g, s) => { const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); u.setXY(i, (ax > .7 ? p.getZ(i) : p.getX(i)) / s, (ay > .7 ? p.getZ(i) : p.getY(i)) / s); } return g; };
-  each(uv(box(cw - .03, .12, .38, .045), .13), M.hide, cx, .6, .09); each(box(cw - .07, .011, .011), M.glow, cx, .546, .285, false);      // stitched seat
+  each(uv(box(cw - .03, .12, .38, .045), .13), M.hide, cx, .6, .09);      // stitched seat
   each(box(cw, .14, .5), M.satin, cx, .62, -.3); each(uv(box(cw, 1.62, .04, .01), .21), M.hide, cx, 1.49, CASE.back - .005);                   // plinth and stitched back wall
   each(box(.03, 1.768, .54), M.gun, L - .015, 1.414, -.27); each(box(.03, 1.768, .54), M.gun, Rr + .015, 1.414, -.27); each(box(cw + .06, .028, .54), M.gun, cx, CASE.top + .012, -.27);
   CASE.tiers.slice(1).forEach(y => { const s = each(box(cw, .012, .42), M.shelf, cx, y - .006, -.275, false); s.renderOrder = 2; each(box(cw, .009, .004), M.edge, cx, y - .006, -.064, false); });
