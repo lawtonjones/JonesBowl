@@ -817,10 +817,14 @@ var WKD={"2009":[["2009-09-10","2009-09-14"],["2009-09-20","2009-09-21"],["2009-
 function wkd(y,w){var d=(WKD[y]||[])[w-1];if(!d)return y;var M="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" "),a=d[0].split("-"),b=d[1].split("-");
  return M[a[1]-1]+" "+ +a[2]+(d[0]===d[1]?"":"–"+(a[1]===b[1]?"":M[b[1]-1]+" ")+ +b[2])+", "+b[0]}
 function day7(){var d=D.live.asOf.split(",")[0],y=D.seasons[ROM[ROM.length-1]].year;return(d+", "+(/^Jan/.test(d)?y+1:y)).toUpperCase()}
+function on7(o){if(!o||!o.live||!D.live)return false;var b=(D.live.box||[]).filter(function(b){return b[0]===o.a&&b[1]===o.b||b[0]===o.b&&b[1]===o.a})[0];
+ if(!b||!b[2].some(function(r){return[r[1],r[2]].some(function(p){return p&&/^(1st|2nd|3rd|4th|OT|Halftime)\b/.test(p[5]||"")})}))return false;
+ var n=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})),t=Date.parse(String(D.live.asOf).replace(",",", "+n.getFullYear()));if(t-n>864e5)t=Date.parse(String(D.live.asOf).replace(",",", "+(n.getFullYear()-1)));return isNaN(t)||n-t<27e5}
+setInterval(function(){var e=document.querySelector("#sheet .lv7");if(e&&OPEN&&!on7(OPEN))e.remove()},30000);
 function openMatchup(o,q7,C7){if(!q7)OPS={};
  var ma=mgr(o.sn,o.a),mb=mgr(o.sn,o.b),s=D.seasons[o.sn],h="";
  var aw=o.sa>o.sb,bw=o.sb>o.sa;
- h+='<button class="x" id="xx">×</button><div style="font-size:11px;letter-spacing:.2em;color:var(--gold)"><span class="hd7"><span class="tl7">JONES BOWL '+o.sn+' · '+(o.live?day7():wkd(s.year,o.wk))+' · '+rnd(o.sn,o.wk,o.a,o.b).toUpperCase()+'</span>'+(o.live&&(o.sa||o.sb)?'<span class="lv7">LIVE</span>':'')+'</span></div>';
+ h+='<button class="x" id="xx">×</button><div style="font-size:11px;letter-spacing:.2em;color:var(--gold)"><span class="hd7"><span class="tl7">JONES BOWL '+o.sn+' · '+(o.live?day7():wkd(s.year,o.wk))+' · '+rnd(o.sn,o.wk,o.a,o.b).toUpperCase()+'</span>'+(on7(o)?'<span class="lv7">LIVE</span>':'')+'</span></div>';
  h+='<div class="vs"><div class="'+(aw?"w":"")+' vp7"'+href(ma)+'>'+bigf(o.sn,o.a,"vh7")+'<b>'+esc(o.a)+'</b><div class="sc"'+(o.live?' data-pk="'+esc(o.a)+'"':'')+'><span class="pv7">'+(o.live&&!o.sa&&!o.sb?'–':f(o.sa))+'</span></div></div><div class="at">VS</div><div class="'+(bw?"w":"")+' vp7"'+href(mb)+'>'+bigf(o.sn,o.b,"vh7")+'<b>'+esc(o.b)+'</b><div class="sc"'+(o.live?' data-pk="'+esc(o.b)+'"':'')+'><span class="pv7">'+(o.live&&!o.sa&&!o.sb?'–':f(o.sb))+'</span></div></div></div>';
  if(o.rma!=null){h+='<h2>PLAYERS REMAINING</h2><div class="vs" style="margin-top:0"><div><div class="sc">'+o.rma+'</div><span>'+esc(o.a)+'</span></div><div class="at">LEFT</div><div><div class="sc">'+o.rmb+'</div><span>'+esc(o.b)+'</span></div></div><div class="note" style="text-align:center">Starters who are playing or have yet to play this week.</div>'}
  else if(o.sa!==o.sb&&!o.live)h+='<div class="note" style="text-align:center">Final margin '+f(Math.abs(o.sa-o.sb))+' · <b>'+esc(o.sa>o.sb?o.a:o.b)+'</b> wins</div>';
