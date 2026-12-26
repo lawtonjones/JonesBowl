@@ -225,7 +225,7 @@ def top_players(D, week, filed):
 
 
 def duos(D):
-    """best manager + NFL player pairs, starters only: [manager, player, points, starts, first year, last year, NFL team he scored most for, number]"""
+    """best manager + NFL player pairs, starters only: [manager, player, points, starts, first year, last year, NFL team he scored most for, number, points in each season from first to last]"""
     Q = {}
     active = set(list(D["seasons"].values())[-1]["mgr"].values())
     for S in D["seasons"].values():
@@ -247,13 +247,14 @@ def duos(D):
                         m = S["mgr"].get(S["teams"][b[k - 1]])
                         if m not in active:
                             continue
-                        d = Q.setdefault((m, p[0]), [0, 0, y, y, {}])
+                        d = Q.setdefault((m, p[0]), [0, 0, y, y, {}, {}])
                         d[0] += p[2]
                         d[1] += 1
                         d[3] = y
+                        d[5][y] = d[5].get(y, 0) + p[2]
                         if club:
                             d[4][club] = d[4].get(club, 0) + p[2]
-    row = lambda d: [round(d[0], 2), d[1], d[2], d[3]] + list(max(d[4], key=d[4].get) if d[4] else ("", ""))
+    row = lambda d: [round(d[0], 2), d[1], d[2], d[3]] + list(max(d[4], key=d[4].get) if d[4] else ("", "")) + [[round(d[5].get(y, 0), 2) for y in range(d[2], d[3] + 1)]]
     top = lambda T: sorted(T.items(), key=lambda x: -x[1][0])[:12]
     D["duos"] = [list(k) + row(d) for k, d in top(Q)]
 

@@ -546,6 +546,13 @@ u.vh7.nf{bottom:96px;width:66px;height:66px;font-size:24px;border-radius:50%}
 .box>.br.tot:first-child{margin-top:-4px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}.br.tot+.br{border-top:1px solid rgba(255,255,255,.09)}
 #sBody+.stry{margin-top:26px}
 /* weekly highs and best duo */
+.rc .yb7{display:none}
+@media(min-width:961px){.rc.wd7{padding-left:51%;justify-content:center}.rc.wd7 small{position:absolute;left:20px;top:20px}.rc.wd7 .rf{top:auto;bottom:-6px;left:min(12px,1vw);margin-left:0;height:min(360px,31vw);-webkit-mask:linear-gradient(#000 72%,transparent 97%);mask:linear-gradient(#000 72%,transparent 97%)}
+.rc.wd7 strong{font-size:min(124px,10.500vw);line-height:.84;margin:0 0 14px}.rc.wd7 strong em{font-size:38px}
+.rc .yb7{position:relative;display:flex;align-items:flex-end;gap:4px;width:100%;height:78px;margin:0 0 34px}.yb7 u{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(#a4aebb,#5e6875);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transform-origin:bottom}.yb7 .mx7{background:linear-gradient(#fff,#b4bfcd)}
+.yb7 kbd{position:absolute;top:100%;left:0;padding-top:5px;font:600 15px/1 "Saira Condensed",sans-serif;color:#aeb7c4}.yb7 kbd+kbd{left:auto;right:0}
+.mv .yb7 u{transform:scaleY(0)}.mv .in .yb7 u{transform:none;transition:transform 1.500s cubic-bezier(.2,.8,.2,1)}
+.rc.du7.wd7 .rf{left:max(-44px,-3.800vw);height:min(272px,23.400vw)}.rc.ct.du7.wd7 svg.rf{left:auto;right:calc(49% + 6px);margin:0;height:min(202px,17.200vw);bottom:min(52px,4.500vw);top:auto}}
 .rc.hs7 strong{font-size:92px;line-height:.86;margin:0 0 10px}@media(max-width:700px){.rc.hs7 strong{font-size:min(92px,calc(24.200vw - 26px))}}@media(min-width:961px){.rc.hs7 strong{font-size:min(112px,calc(12vw - 28px))}}
 .m7+.m7{border-top:1px solid rgba(255,255,255,.09);margin-top:9px;padding-top:9px}
 .rc.big1.ttl .rf{left:auto;top:auto;height:292px;margin:-26px 0 0;z-index:0;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
@@ -973,10 +980,10 @@ function recordSets(){
  function cz(v){return Math.floor(v).toString().replace(/(\d)(?=(\d{3})+$)/g,"$1,")}function cs(r,i){return r[i]+" starts"}function cy(r,i){return r[i]===r[i+1]?String(r[i]):r[i]+"⁠–⁠"+r[i+1]}
  /* how many times each manager had the week's top score, regular season */
  var wh={};ROM.forEach(function(sn){var s=D.seasons[sn],ps=playoffStart(sn);s.weeks.slice(0,ps).forEach(function(k,i){var L=[];k.forEach(function(g){if(sn==="II"&&i===8&&(s.teams[g[0]]==="Gator"||s.teams[g[1]]==="Gator"))return;L.push([g[2],s.teams[g[0]]],[g[3],s.teams[g[1]]])});
-  var hi=Math.max.apply(null,L.map(function(q){return q[0]}));if(!(hi>0))return;L.forEach(function(q){if(q[0]!==hi)return;var m=mgr(sn,q[1]),o=wh[m]=wh[m]||{n:0,b:0};o.n++;o.l=s.year+" · Week "+(i+1);if(hi>o.b)o.b=hi})})});
- out.push({k:"Most weekly highs",unit:"weeks",rows:Object.keys(wh).map(function(m){return{v:wh[m].n,t:String(wh[m].n),who:m,sub:"Latest: "+wh[m].l,when:""}}).sort(up),note:"Top score in the league that week, regular season."});
+  var hi=Math.max.apply(null,L.map(function(q){return q[0]}));if(!(hi>0))return;L.forEach(function(q){if(q[0]!==hi)return;var m=mgr(sn,q[1]),o=wh[m]=wh[m]||{n:0,b:0};o.n++;o.y=o.y||{};o.y[s.year]=(o.y[s.year]||0)+1;o.l=s.year+" · Week "+(i+1);if(hi>o.b)o.b=hi})})});
+ out.push({k:"Most weekly highs",unit:"weeks",rows:Object.keys(wh).map(function(m){return{v:wh[m].n,t:String(wh[m].n),who:m,sub:"Latest: "+wh[m].l,when:"",yr:[D.seasons[ROM[0]].year,ROM.map(function(q){return(wh[m].y||{})[D.seasons[q].year]||0})]}}).sort(up),note:"Top score in the league that week, regular season."});
  var i1=out.findIndex(function(r){return r.k==="Most titles"}),i2=out.findIndex(function(r){return r.k==="Highest score"});
- if(D.duos)out.push({k:"Best duo",rows:D.duos.map(function(r){return{v:r[2],t:cz(r[2]),who:r[1],by:r[0],sub:"for "+r[0],when:cs(r,3)+" · "+cy(r,4),j:[r[6],r[7],r[1]],duo:1}})});if(i1>0){var tm=out[i1];out[i1]=out[i2];out[i2]=tm}
+ if(D.duos)out.push({k:"Best duo",rows:D.duos.map(function(r){return{v:r[2],t:cz(r[2]),who:r[1],by:r[0],sub:"for "+r[0],when:cs(r,3)+" · "+cy(r,4),j:[r[6],r[7],r[1]],duo:1,yr:r[8]&&[r[4],r[8]]}})});if(i1>0){var tm=out[i1];out[i1]=out[i2];out[i2]=tm}
  out.forEach(function(r){r.rows=(r.all?r.rows:r.rows.filter(on)).slice(0,10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=!i?1:r.rows[i-1].n+(x.v===r.rows[i-1].v?0:1)})});
  return out.filter(function(r){return r.rows.length});
 }
@@ -998,6 +1005,7 @@ function isNew(r,x){var sn=ROM[ROM.length-1],s=D.seasons[sn],w=0;s.weeks.forEach
  if(r.rows.filter(function(y){return y.n===1}).length>1)return false;
  if(r.k==="Most titles")return!s.inProgress&&s.podium&&mgr(sn,s.podium[0])===x.who;
  return x.when===s.year+" · Week "+w||new RegExp("^"+s.year+" · Weeks \\d+–"+w+"$").test(x.when)}
+function yrs7(q){var m=Math.max.apply(null,q[1]);return'<span class="yb7" aria-hidden="true">'+q[1].map(function(v){return'<u style="height:'+Math.max(3,v/m*100).toFixed(1)+'%"'+(v===m?' class="mx7"':"")+"></u>"}).join("")+"<kbd>"+q[0]+"</kbd><kbd>"+(q[0]+q[1].length-1)+"</kbd></span>"}
 function art(r,x){
  if(r.k==="Most titles")return'<div class="cups">'+x.sub.split(", ").map(function(y,i){return'<i style="--i:'+i+'"><img src="cup.webp" alt=""></i>'}).join("")+"</div>";
  if(x.hi)return'<div class="duel">'+[[x.who,x.hi,1],[x.over,x.lo,0]].map(function(q){return'<div class="'+(q[2]?"w":"")+'">'+pic(q[0])+'<q><u style="--w:'+(q[1]/x.hi*100).toFixed(2)+'%"></u></q><s>'+f(q[1])+"</s></div>"}).join("")+"</div>";
@@ -1021,8 +1029,8 @@ function records(){
  var R=recordSets(),el=$("rBody");
  $("rYrs").textContent=D.seasons[ROM[0]].year+"–"+D.seasons[ROM[ROM.length-1]].year;
  el.innerHTML=BALLDEF+'<div class="wall'+(CALM?"":" mv")+'">'+R.map(function(r,i){var x=r.rows[0],tied=r.rows.filter(function(y){return y.n===1}).length-1,who=x.by||x.who,duel=!!x.hi;
-  return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+(duel?" dl":SIGNS[who]||x.j?" hf":"")+(x.duo?" du7":"")+(/Garrett|Lawton|Samer|Ramzi|Joey/.test(who)&&!duel?" jy":"")+(r.unit==="wins"?" sk":/^(Highest score|Best player game|Lowest score|Most weekly highs|Best duo)$/.test(r.k)?" ct"+(r.k==="Highest score"?" hs7":""):"")+(isNew(r,x)?" nu":"")+(rested("r:"+r.k+x.t)?" in":"")+'" data-r="'+i+'" aria-expanded="false">'+(duel||r.unit==="wins"?"":x.duo?shirt(x.j,"rf sj2")+face(who,"rf"):x.j?shirt(x.j,"rf"):face(who,"rf"))+'<small>'+r.k+'</small><mark>New record</mark>'
-   +(i?"":'<div class="hx">')+(r.k==="Most titles"?'<div class="tw">':r.unit==="wins"?'<div class="sr1">'+face(who,"rf"):"")+'<strong data-t="'+esc(x.t)+'"><span class="n">'+esc(x.t)+"</span>"+(r.unit?" <em>"+r.unit+"</em>":"")+'</strong>'+(r.unit==="wins"?"</div>":"")+art(r,x)+(r.k==="Most titles"?"</div>":"")+'<b>'+(x.duo?esc(x.by)+" <em>and</em> ":"")+esc(x.who)+(x.over?' <em>over</em> '+esc(x.over):"")+(tied>0?" <em>and "+tied+" more</em>":"")+'</b><span class="wh">'+esc(x.over||x.duo?x.when:x.when?(x.sub?x.sub+" · ":"")+x.when:x.sub)+"</span>"+(i?"":"</div>")+"</button>"}).join("")+
+  return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+(duel?" dl":SIGNS[who]||x.j?" hf":"")+(x.duo?" du7":"")+(/Garrett|Lawton|Samer|Ramzi|Joey/.test(who)&&!duel?" jy":"")+(r.unit==="wins"?" sk":/^(Highest score|Best player game|Lowest score|Most weekly highs|Best duo)$/.test(r.k)?" ct"+(r.k==="Highest score"?" hs7":x.yr?" wd7":""):"")+(isNew(r,x)?" nu":"")+(rested("r:"+r.k+x.t)?" in":"")+'" data-r="'+i+'" aria-expanded="false">'+(duel||r.unit==="wins"?"":x.duo?shirt(x.j,"rf sj2")+face(who,"rf"):x.j?shirt(x.j,"rf"):face(who,"rf"))+'<small>'+r.k+'</small><mark>New record</mark>'
+   +(i?"":'<div class="hx">')+(r.k==="Most titles"?'<div class="tw">':r.unit==="wins"?'<div class="sr1">'+face(who,"rf"):"")+'<strong data-t="'+esc(x.t)+'"><span class="n">'+esc(x.t)+"</span>"+(r.unit?" <em>"+r.unit+"</em>":"")+'</strong>'+(r.unit==="wins"?"</div>":"")+art(r,x)+(x.yr?yrs7(x.yr):"")+(r.k==="Most titles"?"</div>":"")+'<b>'+(x.duo?esc(x.by)+" <em>and</em> ":"")+esc(x.who)+(x.over?' <em>over</em> '+esc(x.over):"")+(tied>0?" <em>and "+tied+" more</em>":"")+'</b><span class="wh">'+esc(x.over||x.duo?x.when:x.when?(x.sub?x.sub+" · ":"")+x.when:x.sub)+"</span>"+(i?"":"</div>")+"</button>"}).join("")+
   '</div>';
  var wall=el.querySelector(".wall"),cards=[].slice.call(wall.children);
  function place(){var o=wall.querySelector(".rp"),c=wall.querySelector(".rc.on");if(!o||!c)return;o.remove();var y=c.offsetTop,last=c;cards.forEach(function(k){if(Math.abs(k.offsetTop-y)<4)last=k});last.after(o);o.style.setProperty("--x",c.offsetLeft+c.offsetWidth/2+"px");steps(wall)}
