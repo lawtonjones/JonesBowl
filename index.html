@@ -638,7 +638,7 @@ html.app8{min-height:100vh;min-height:100lvh}html.app8 body:not(.no3d) #lstage{h
 [data-out8=f] #pDetail>.ph1:not(.box8){background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}[data-out8=f] #pDetail>.ph1:not(.box8)::before,[data-out8=f] #pDetail>.ph1:not(.box8)::after{display:none}
 .oe8.ow8::after,.oe8.ow8 body::before{opacity:0;transition:opacity .28s ease-out}
 #pList .pgrid{transition:opacity .3s ease-out}#pList.wt8 .pgrid{opacity:0}
-@media(min-width:701px){.tabs,nav b{transition:transform .28s cubic-bezier(.32,.72,0,1),opacity .22s ease-out,background-color .24s,box-shadow .24s}.hd8 body:not(.home) nav:not(:has(:focus-visible)) :is(.tabs,b){transform:translateY(-84px);opacity:0;pointer-events:none}}@media(min-width:701px) and (prefers-reduced-motion:reduce){.tabs,nav b{transition:none}}
+@media(min-width:701px){.tabs,nav b{transition:background-color .24s,box-shadow .24s}}
 /* pages are hidden in the locker room; the one that is leaving stays until it has faded */
 .tr8 .home main:has([data-out8]){display:block;position:fixed;inset:0;z-index:2;max-width:none;padding:0;margin:0;pointer-events:none}.tr8 .home main:has([data-out8])::before{display:none}
 /* the bar stays put: while the locker room fades, the bar's glass is drawn by the page and not by the room */
@@ -1204,10 +1204,15 @@ function fwd8(h){if(TR8)TR8();var L=$("pList"),d=$("pDetail"),H=document.documen
 function swipe7(){if(TR8)TR8();if(CALM||!document.body.animate)return function(){};var d=$("pDetail"),b=d.getBoundingClientRect(),c=d.cloneNode(true);/* keeps the id, so it keeps its looks; the real one comes first in the page */c.className="old7";c.setAttribute("aria-hidden","true");c.style.cssText="left:"+b.left+"px;top:"+b.top+"px;width:"+b.width+"px";
  return function(){var L=$("pList"),H=document.documentElement;if(TAB!=="players"||!L.offsetParent||S.pSel)return;var w=innerWidth,o={duration:w>700?520:420,easing:"cubic-bezier(.32,.72,0,1)",fill:"both"},end;H.classList.add("sw7");$("t-players").appendChild(c);
   var A=c.animate([{transform:"none"},{transform:"translateX("+w+"px)"}],o),B=L.animate([{transform:"translateX("+-w+"px)"},{transform:"none"}],o);end=function(){if(!end)return;end=null;A.cancel();B.cancel();c.remove();H.classList.remove("sw7");removeEventListener("tab",cut);removeEventListener("popstate",cut)};var cut=function(){end&&end()};B.onfinish=cut;setTimeout(cut,900);addEventListener("tab",cut);setTimeout(function(){if(end)addEventListener("popstate",cut)},0)}}
-/* the bar follows his own scrolling only: jumps to a saved spot or a new page always show it */
-(function(){var H=document.documentElement,y=0,d=0,t0=0;function on(){H.classList.remove("hd8");d=0;y=scrollY;t0=performance.now()}
- ["tab","popstate","hashchange","resize"].forEach(function(k){addEventListener(k,on)});
- addEventListener("scroll",function(){var n=Math.max(0,Math.min(scrollY,H.scrollHeight-innerHeight)),v=n-y;y=n;if(innerWidth<=700||performance.now()-t0<450){d=0;return}if(n<40){H.classList.remove("hd8");d=0;return}d=v*d<0?v:d+v;if(d>24)H.classList.add("hd8");else if(d<-12)H.classList.remove("hd8")},{passive:true})})();
+/* the bar fades with the scroll itself: it moves up at the speed of the page, so nothing slides under it; 110 px down takes it from all there to gone, 110 px up brings it back; stopping halfway lets it drift to the nearer end. jumps to a saved spot or a new page always show it */
+(function(){var H=document.documentElement,y=0,go=0,at=0,t0=0,raf=0,last=0,idle=0,D8=110;
+ function draw(t){var dt=Math.min(50,t-last||16);last=t;if(innerWidth<=700||TAB==="home"||document.querySelector("nav :focus-visible"))go=0;at+=(go-at)*(CALM?1:1-Math.exp(-dt/30));if(Math.abs(go-at)<.004)at=go;
+  [].forEach.call(document.querySelectorAll("#nav .tabs,#nav>b"),function(e){e.style.opacity=at?1-at:"";e.style.transform=at?"translateY("+(-D8*at).toFixed(2)+"px)":"";e.style.pointerEvents=at>.6?"none":""});
+  raf=at===go?0:requestAnimationFrame(draw)}
+ function run(){if(!raf){last=performance.now();raf=requestAnimationFrame(draw)}}
+ function on(){go=0;y=scrollY;t0=performance.now();clearTimeout(idle);run()}
+ ["tab","popstate","hashchange","resize"].forEach(function(k){addEventListener(k,on)});document.addEventListener("focusin",function(e){if(e.target.closest&&e.target.closest("#nav"))run()});
+ addEventListener("scroll",function(){var n=Math.max(0,Math.min(scrollY,H.scrollHeight-innerHeight)),v=n-y;y=n;if(innerWidth<=700||performance.now()-t0<450)return;go=Math.max(0,Math.min(1,go+v/D8,n/D8));run();clearTimeout(idle);idle=setTimeout(function(){go=go>.5&&y>=D8?1:0;run()},260)},{passive:true})})();
 /* the photos load ahead of time; the cards wait for the whole set and fade in together */
 var WALL8=null,WOK8=0,KEEP8=[];
 function wall8(){if(!WALL8){var m=innerWidth>700?SIGNS:HEADS;WALL8=Promise.all(Object.keys(HEADS).map(function(n){return new Promise(function(k){var i=new Image();KEEP8.push(i);i.onload=function(){i.decode?i.decode().then(k,k):k()};i.onerror=k;i.src="heads/"+m[n]})})).then(function(){WOK8=1})}return WALL8}
