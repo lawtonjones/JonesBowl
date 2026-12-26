@@ -598,6 +598,7 @@ svg.rf,svg.pf{overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 @media(min-width:701px){.wn{top:calc(50% + 86px);bottom:auto;margin:0;transform:translateY(-100%);justify-content:flex-start;left:12px;right:auto;width:max-content}.wn .ct1,.wn .wf{flex:none}.c3 .sl{grid-template-rows:calc(50% + 82px) auto 1fr}.c3 .sl p{grid-row:2;align-self:start;padding:0}.c3 .sl span{grid-row:3;align-self:start}.c3 .sl::after{right:auto;width:16px}.wn .wf:not(.nf){-webkit-mask:linear-gradient(#000 74%,transparent 99%),linear-gradient(90deg,#000 66%,transparent 84%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 74%,transparent 99%) intersect,linear-gradient(90deg,#000 66%,transparent 84%)}}
 @media(min-width:701px) and (max-width:1240px){.wn{top:calc(50% + 74px)}.wn .ct1{height:116px}.wn .wf:not(.nf){height:148px;margin:0 -24px -3px -43px}.c3 .sl{grid-template-rows:calc(50% + 70px) auto 1fr}}@media(min-width:701px) and (max-width:780px){.wn{top:calc(50% + 66px);left:8px}.wn .ct1{height:98px}.wn .wf:not(.nf){height:124px;margin:0 -22px -3px -37px}.c3 .sl{grid-template-rows:calc(50% + 62px) auto 1fr}}
 .zm7 body #room{display:block!important;position:fixed;inset:0;z-index:12;pointer-events:none;background:none}.zm7 #hint,.zm7 #tip,.zm7 #case,.zm7 #lstage::before{display:none!important}.zm7.go7 body #room{opacity:0;transition:opacity .4s ease-in-out}.zm7 :is(.ph1>:not(.lg1),#pDetail>:not(.ph1)){opacity:0}.zm7.go7 :is(.ph1>:not(.lg1),#pDetail>:not(.ph1)){opacity:1;transition:opacity .36s .24s ease-out}
+.sw7 body{overflow-x:clip}.old7{position:fixed;z-index:1;pointer-events:none;margin:0}.sw7 :is(.old7,#pList){will-change:transform}
 /* engraved podium writing */
 .pst.s1 section{--e0:#4a2d00;--e1:#5c3b02;--e2:#94650f;--e3:#b98722;--hi:rgba(255,248,214,.9);--lo:rgba(66,38,0,.7)}.pst.s2 section{--e0:#262d38;--e1:#333c49;--e2:#66717f;--e3:#8f99a6;--hi:#fff;--lo:rgba(24,30,40,.6)}.pst.s3 section{--e0:#3a1804;--e1:#3f1a05;--e2:#824620;--e3:#a5633a;--hi:rgba(255,226,202,.75);--lo:rgba(48,18,2,.7)}
 .pst section{color:var(--e1)}.pst section :is(b,span,s,small){color:var(--e1);opacity:1;text-shadow:0 1px 0 var(--hi),0 -1px 0 var(--lo)}.pst section :is(span,span s,small){text-shadow:0 1px 0 var(--hi)}
@@ -1115,6 +1116,9 @@ function records(){
 addEventListener("resize",function(){if(records.place&&document.contains($("rBody")))records.place()});
 
 /* ---------- players ---------- */
+function swipe7(){if(CALM||!document.body.animate)return function(){};var d=$("pDetail"),b=d.getBoundingClientRect(),c=d.cloneNode(true);/* keeps the id, so it keeps its looks; the real one comes first in the page */c.className="old7";c.setAttribute("aria-hidden","true");c.style.cssText="left:"+b.left+"px;top:"+b.top+"px;width:"+b.width+"px";
+ return function(){var L=$("pList"),H=document.documentElement;if(TAB!=="players"||!L.offsetParent||S.pSel)return;var w=innerWidth,o={duration:w>700?520:420,easing:"cubic-bezier(.32,.72,0,1)",fill:"both"},end;H.classList.add("sw7");$("t-players").appendChild(c);
+  var A=c.animate([{transform:"none"},{transform:"translateX("+w+"px)"}],o),B=L.animate([{transform:"translateX("+-w+"px)"},{transform:"none"}],o);end=function(){if(!end)return;end=null;A.cancel();B.cancel();c.remove();H.classList.remove("sw7");removeEventListener("tab",cut);removeEventListener("popstate",cut)};var cut=function(){end&&end()};B.onfinish=cut;setTimeout(cut,900);addEventListener("tab",cut);setTimeout(function(){if(end)addEventListener("popstate",cut)},0)}}
 function players(){
  var P=pdata();
  if(S.pSel){var o=P.filter(function(x){return x.name===S.pSel})[0];if(o){detail(o);return}}
@@ -1160,7 +1164,7 @@ function detail(o){
  h+='<h2>TROPHY CASE</h2><section class="case1">'+(ch.length?'<div class="card shelf">'+ch.map(function(y){return'<div'+yr(y)+'><img src="cup.webp" alt=""><b>'+y+"</b></div>"}).join("")+"</div>":"")+'<div class="tiles">'
   +(o.hi?st("High score",f(o.hi.v),o.hi.y):"")+(o.bl?st("Biggest win","+"+f(o.bl.v),o.bl.y):"")+(top?st("Most points",f(top.pf),top.y+(top.ip?", in progress":"")):"")+(o.st?st("Win streak",o.st.len+" straight",o.st.y):"")+"</div></section>";
  $("pDetail").innerHTML=h;
- $("pBack").onclick=function(){var m=MEM[HI-1];if(m&&m.h==="players")history.back();else put("players")};
+ $("pBack").onclick=function(){var m=MEM[HI-1],go7=swipe7();if(m&&m.h==="players"){addEventListener("popstate",go7,{once:true});history.back()}else{put("players");go7()}};
  [].forEach.call($("pDetail").querySelectorAll("[data-p]"),function(b){b.onclick=function(){put("players/"+slug(b.dataset.p))}});
  [].forEach.call($("pDetail").querySelectorAll(".mo"),function(mo){var t=mo.textContent;mo.onclick=function(){var on=mo.parentNode.classList.toggle("all");mo.textContent=on?"Show less":t;mo.setAttribute("aria-expanded",on);if(!on){var y=mo.parentNode.previousSibling.getBoundingClientRect().top;if(y<80)window.scrollBy(0,y-100)}}});
  window.scrollTo(0,0);
