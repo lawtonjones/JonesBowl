@@ -632,6 +632,8 @@ svg.rf,svg.pf{overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 /* ---------- animation system ---------- */
 nav:not(:has(button)){visibility:hidden}nav:has(button){animation:nav8 .35s ease-out}@keyframes nav8{from{opacity:0}}#lwait{opacity:0;transition:opacity .3s}#lwait.ft8{opacity:1}@media(prefers-reduced-motion:reduce){nav:has(button){animation:none}}
 html.tr8,.tr8 body{overflow-x:clip}[data-out8]{display:block!important;position:fixed!important;margin:0!important;pointer-events:none!important;z-index:2;will-change:transform,opacity}
+/* pages are hidden in the locker room; the one that is leaving stays until it has faded */
+.tr8 .home main:has([data-out8]){display:block;position:fixed;inset:0;z-index:2;max-width:none;padding:0;margin:0;pointer-events:none}.tr8 .home main:has([data-out8])::before{display:none}
 /* the bar stays put: while the locker room fades, the bar's glass is drawn by the page and not by the room */
 nav,.tabs{transition:background-color .24s,box-shadow .24s}
 @media(max-width:700px){.nv8 .home.lit nav,.nv8 .home.lit.opened nav{background:rgba(32,37,45,.84);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.13),inset 0 -1px rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.4)}}
@@ -708,6 +710,12 @@ function tr8(h){if(TR8)TR8();var H=document.documentElement,q=parse(h),o;if(CALM
   var A=[o.animate([{opacity:1,transform:"scale(1)"},{opacity:0,offset:.62},{opacity:0,transform:"scale(.98)"}],opt),n.animate([{opacity:0,transform:"scale(1.02)"},{opacity:1,transform:"scale(1)"}],opt)];if(ft)A.push(ft.animate([{opacity:0},{opacity:1}],opt));
   var t=setTimeout(function(){TR8&&TR8()},700);TR8=function(){TR8=null;clearTimeout(t);A.forEach(function(a){a.onfinish=null;a.cancel()});o.removeAttribute("data-out8");o.style.left=o.style.top=o.style.width=o.style.transformOrigin="";n.style.transformOrigin="";H.classList.remove("tr8");if(room&&window.lockers&&lockers.wake)lockers.wake();setTimeout(function(){if(!TR8)H.classList.remove("nv8")},room?170:0)};
   A[1].onfinish=function(){TR8&&TR8()}}}
+var OB8=null;
+function face8(){var l=window.lockers,m=document.querySelector("#pDetail .ph1 .lg1 img"),i=[].map.call(document.querySelectorAll("#names button"),function(b){return b.textContent}).indexOf(S.pSel);if(CALM||!l||!l.pull||!m||i<0||!m.complete)return null;var b=m.getBoundingClientRect();return b.height?{i:i,x:b.left+b.width/2,y:b.top+scrollY+b.height/2,h:b.height}:null}
+function out8(p){var H=document.documentElement,o=$("t-players"),r=o.getBoundingClientRect(),W=[].slice.call(document.querySelectorAll("#pDetail>.ph1>:not(.lg1),#pDetail>:not(.ph1)"));o.setAttribute("data-out8","");o.style.left=r.left+"px";o.style.top=r.top+"px";o.style.width=r.width+"px";H.classList.add("tr8","nv8");
+ return function(){var n=$("room"),l=window.lockers,A;n.style.position="relative";n.style.zIndex=3;l.pull(p.i,p.x,p.y,p.h);l.draw(.001);
+  A=W.map(function(w){return w.animate([{opacity:1},{opacity:0}],{duration:200,easing:"ease-out",fill:"both"})});A.push(n.animate([{opacity:0},{opacity:1}],{duration:400,delay:60,easing:"ease-in-out",fill:"both"}));
+  var t=setTimeout(function(){TR8&&TR8()},1500);TR8=function(){TR8=null;clearTimeout(t);A.forEach(function(a){a.onfinish=null;a.cancel()});o.removeAttribute("data-out8");o.style.left=o.style.top=o.style.width="";n.style.position=n.style.zIndex="";H.classList.remove("tr8");l.wake();setTimeout(function(){if(!TR8)H.classList.remove("nv8")},170)};A[A.length-1].onfinish=function(){TR8&&TR8()}}}
 /* where a player's page was opened from: the page and its place in the history. hopping from player to player keeps the first one */
 var BK8=false;
 function from8(){var o=null;try{o=history.state&&history.state.o}catch(e){}return o&&o.t&&o.n<HI?o:null}
@@ -715,7 +723,7 @@ function org8(h){var q=parse(h);if(q.t!=="players"||!q.a)return;return TAB==="pl
 /* from a player's page to the full list, with the swipe */
 function list8(){var o=from8(),m=MEM[HI-1],n=o&&o.t==="players"?o.n:m&&m.h==="players"?HI-1:-1,go7=swipe7();if(n>=0){addEventListener("popstate",go7,{once:true});history.go(n-HI)}else{var k=KT8.players;NO8=true;put("players",false,k&&k.h==="players"?k:null);NO8=false;go7()}}
 /* the tab bar remembers where you were in each tab. a tap on the tab you are in goes back to its start */
-function tab8(t){if(t==="home"){go(t);return}if(t===TAB){if(t==="players"&&S.pSel)list8();else scrollTo({top:0,behavior:CALM?"auto":"smooth"});return}var k=KT8[t];k&&k.h?put(k.h,false,k):go(t)}
+function tab8(t){if(t==="home"){var o8=TAB==="players"&&S.pSel&&from8();if(o8&&o8.t==="home"&&$("pBack"))$("pBack").click();else go(t);return}if(t===TAB){if(t==="players"&&S.pSel)list8();else scrollTo({top:0,behavior:CALM?"auto":"smooth"});return}var k=KT8[t];k&&k.h?put(k.h,false,k):go(t)}
 /* where the picked tab sits inside the bar, to the fraction of a pixel */
 function at8(b,on){var P=b.offsetParent,q=P.getBoundingClientRect(),r=on.getBoundingClientRect();return{x:r.left-q.left-P.clientLeft,y:r.top-q.top-P.clientTop,w:r.width,h:r.height}}
 function bub8(){var v=$("nav"),on=v.querySelector("button.on");if(!on)return;var b=v.querySelector(".bub8"),f=!b;if(f){b=document.createElement("span");b.className="bub8";b.setAttribute("aria-hidden","true");$("tabs").prepend(b)}
@@ -785,7 +793,7 @@ function render(t){
  window.scrollTo(0,0);
 }
 window.addEventListener("popstate",function(e){if(!D)return;if(TR8)TR8();var b8=BK8;BK8=false;if(!CLOSING)keep();CLOSING=false;HI=e.state&&e.state.i!=null?e.state.i:HI+1;if(!e.state)try{history.replaceState({i:HI},"","#"+here())}catch(x){}
- var f8=b8?tr8(here()):null;show(here(),MEM[HI]);if(f8)f8();if(PEND){var p=PEND;PEND=null;put(p[0],p[1],p[2])}});
+ var p8=b8&&parse(here()).t==="home"?OB8:null;OB8=null;var f8=p8?out8(p8):b8?tr8(here()):null;show(here(),MEM[HI]);if(f8)f8();if(PEND){var p=PEND;PEND=null;put(p[0],p[1],p[2])}});
 
 /* ---------- trophy / home ---------- */
 /* ---------- matchups ---------- */
@@ -1232,7 +1240,7 @@ function detail(o){
  h+='<h2>TROPHY CASE</h2><section class="case1">'+(ch.length?'<div class="card shelf">'+ch.map(function(y){return'<div'+yr(y)+'><img src="cup.webp" alt=""><b>'+y+"</b></div>"}).join("")+"</div>":"")+'<div class="tiles">'
   +(o.hi?st("High score",f(o.hi.v),o.hi.y):"")+(o.bl?st("Biggest win","+"+f(o.bl.v),o.bl.y):"")+(top?st("Most points",f(top.pf),top.y+(top.ip?", in progress":"")):"")+(o.st?st("Win streak",o.st.len+" straight",o.st.y):"")+"</div></section>";
  $("pDetail").innerHTML=h;
- $("pBack").onclick=function(){var o=from8();if(o&&o.t!=="players"){if(TR8)TR8();BK8=true;history.go(o.n-HI)}else list8()};
+ $("pBack").onclick=function(){var o=from8();if(o&&o.t!=="players"){if(TR8)TR8();BK8=true;OB8=o.t==="home"?face8():null;history.go(o.n-HI)}else list8()};
  [].forEach.call($("pDetail").querySelectorAll("[data-p]"),function(b){b.onclick=function(){put("players/"+slug(b.dataset.p))}});
  [].forEach.call($("pDetail").querySelectorAll(".mo"),function(mo){var t=mo.textContent;mo.onclick=function(){var on=mo.parentNode.classList.toggle("all");mo.textContent=on?"Show less":t;mo.setAttribute("aria-expanded",on);if(!on){var y=mo.parentNode.previousSibling.getBoundingClientRect().top;if(y<80)window.scrollBy(0,y-100)}}});
  window.scrollTo(0,0);
