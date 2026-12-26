@@ -565,6 +565,11 @@ svg.rf,svg.pf{overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 @media(max-width:700px){.du7 .rf{margin-left:-124px;height:182px;top:34px}.ct.du7 svg.rf{height:156px!important;margin-left:-40px;top:52px}}
 @media(max-width:350px){.pst.s2 .pfs .pf+svg.pf{margin:0 -68px 0 -14px}.du7 .rf{margin-left:-104px;height:156px}.ct.du7 svg.rf{height:130px!important;margin-left:-30px}}
 @media(min-width:961px){.wall>.rc:nth-child(8),.wall>.rc:nth-child(9){grid-column:span 2}}
+/* jersey pictures: sized so the whole number and both sleeves show */
+.rc.ct.du7 svg.rf.jp7{height:184px;margin-left:-38px;top:50px}
+@media(min-width:961px){.rc.ct.du7.wd7 svg.rf.jp7{height:min(174px,14.800vw);right:calc(49% + 5px);margin:calc(min(174px,14.800vw)*-.5 - 21px) 0 0;top:50%;bottom:auto}.rc.du7.wd7 .fc.rf,.rc.du7.wd7 img.rf{top:50%;bottom:auto;margin-top:calc(min(272px,23.400vw)*-.5 + 10px)}}
+@media(max-width:700px){.rc.ct.du7 svg.rf.jp7{height:126px!important;margin-left:-50px;top:62px}.pst svg.pf.jp7{height:85px}.pst .pfs .pf+svg.jp7{margin-left:-56px}.pst.s2 .pfs .pf+svg.jp7{margin:0 -56px 0 0}}
+@media(max-width:350px){.rc.ct.du7 svg.rf.jp7{height:94px!important;margin-left:-38px;top:50px}.pst svg.pf.jp7{height:76px}.pst.s2 .pfs .pf+svg.jp7{margin:0 -50px 0 -4px}}
 /* links between pages: nothing looks different, they only answer a tap */
 [data-go]{cursor:pointer;-webkit-tap-highlight-color:transparent}.rr s,.pst s{text-decoration:none}[data-go]:focus:not(:focus-visible){outline:none}
 .pod img[data-go],.cupm[data-go]{pointer-events:auto}
@@ -1013,7 +1018,8 @@ function art(r,x){
  return""}
 /* first, second and third on gold, silver and bronze steps; people who tie stand together. everyone else is in the list below */
 function rgo(x){return x.g?gkgo(x.g):href(x.duo?x.by:x.who)}
-function shirt(j,c){var q=NFLC[OLDT[j[0]]||j[0]]||["3a4350","aab4c0"],n=j[2].replace(/ (Jr|Sr|II|III|IV)\\.?$/,"").split(" ").slice(1).join(" ").toUpperCase(),a="#"+q[0],b="#"+q[1],id="sg"+q[0];
+var JPIC={"Tom Brady NE":"tom-brady","Aaron Rodgers GB":"aaron-rodgers"};
+function shirt(j,c){var p=JPIC[j[2]+" "+j[0]];if(p)return'<svg class="'+c+' jp7" viewBox="-39 0 450 400" aria-hidden="true"><image href="jerseys/'+p+'.webp" x="-39" y="14" width="450" height="372.500"/></svg>';var q=NFLC[OLDT[j[0]]||j[0]]||["3a4350","aab4c0"],n=j[2].replace(/ (Jr|Sr|II|III|IV)\\.?$/,"").split(" ").slice(1).join(" ").toUpperCase(),a="#"+q[0],b="#"+q[1],id="sg"+q[0];
  return'<svg class="'+c+'" viewBox="0 0 372 400" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs><g stroke="rgba(0,0,0,.55)" stroke-width="2" stroke-linejoin="round"><path d="M128 62C92 70 62 84 44 108L10 196l62 30 26-38c4 60 2 130-4 200h184c-6-70-8-140-4-200l26 38 62-30-34-88c-18-24-48-38-84-46-20 16-96 16-116 0z" fill="'+a+'"/><path d="M128 62c20 16 96 16 116 0l-9-12c-18 12-80 12-98 0z" fill="'+b+'"/><path d="M19 173l63 30-10 23-62-30zM353 173l-63 30 10 23 62-30z" fill="'+b+'"/></g><path d="M128 62C92 70 62 84 44 108L10 196l62 30 26-38c4 60 2 130-4 200h184c-6-70-8-140-4-200l26 38 62-30-34-88c-18-24-48-38-84-46-20 16-96 16-116 0z" fill="url(#'+id+')"/><text x="186" y="128" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="'+Math.min(34,300/n.length)+'" letter-spacing="2" fill="#fff">'+esc(n)+'</text><text x="186" y="258" text-anchor="middle" font-family="Saira Extra Condensed,Saira Condensed,sans-serif" font-weight="800" font-size="150" fill="#fff" stroke="'+(b==="#FFFFFF"?a:b)+'" stroke-width="7" paint-order="stroke" stroke-linejoin="round">'+j[1]+"</text></svg>"}
 function podium(r){
  var g=[1,2,3].map(function(n){return r.rows.filter(function(x){return x.n===n})}),rest=r.rows.filter(function(x){return x.n>3}),o=[g[1],g[0],g[2]];
