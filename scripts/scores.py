@@ -40,6 +40,18 @@ def scoring():
     return {str(x["stat"]["stat_id"]): (x["stat"]["display_name"], worth[str(x["stat"]["stat_id"])]) for x in s["stat_categories"]["stats"] if str(x["stat"]["stat_id"]) in worth}
 
 
+def num(f, i):
+    try:
+        return int(f[i])
+    except (IndexError, ValueError):
+        return 0
+
+
+def red_zone(g, team):
+    """this team has the ball inside the other team's 20 right now"""
+    return bool(g) and g["state"] == "P" and g["ball"] == team and 0 < g["yds"] <= 20 and not (g["clock"] in ("0:00", "") and g["per"] in ("2", "4"))
+
+
 def games():
     """NFL team id -> its game this week"""
     out = {}
@@ -47,7 +59,7 @@ def games():
         f = l.split("|")
         if f[0] != "g":
             continue
-        g = {"away": int(f[2]), "home": int(f[3]), "state": f[4], "per": f[6], "clock": f[7], "as": int(f[8] or 0), "hs": int(f[9] or 0), "start": int(f[10])}
+        g = {"away": int(f[2]), "home": int(f[3]), "state": f[4], "per": f[6], "clock": f[7], "as": int(f[8] or 0), "hs": int(f[9] or 0), "start": int(f[10]), "yds": num(f, 13), "ball": num(f, 14)}      # yds: yards from the end zone the team with the ball is going for; ball: that team's number
         out[g["away"]] = out[g["home"]] = g
     return out
 
@@ -102,6 +114,8 @@ def lineup(team_id, week, rules, gs, proj, old=None):
                 row[2] = None
         elif not g or g["state"] == "S":
             row[2] = None
+        if old is None and red_zone(g, nfl) and p["display_position"] != "DEF" and row[6] not in ("O", "IR", "NA", "SUSP"):
+            row.append(1)      # the site makes his name glow red
         (bench if slot in ("BN", "IR", "IR+", "NA") else start).append([slot, row])
     start.sort(key=lambda r: STARTS.index(r[0]) if r[0] in STARTS else 99)
     return start, [r[1] for r in bench], t["name"]

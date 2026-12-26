@@ -640,6 +640,7 @@ html.app8{min-height:100vh;min-height:100lvh}html.app8 body:not(.no3d) #lstage{h
 :is(#pList.wt9 .pgrid .m>:not(.sr),#pList.wt9 .pgrid .sr>*,#sHero.wt9>*){opacity:0}:is(#pList.in9 .pgrid .m>:not(.sr),#pList.in9 .pgrid .sr>*,#sHero.in9>*){animation:rf9 .6s ease backwards,rt9 .8s cubic-bezier(.2,.8,.2,1) backwards}@keyframes rf9{from{opacity:0}}@keyframes rt9{from{transform:translateY(14px)}}@media(min-width:701px){#pList.wt9 .pgrid .sr{opacity:0}#pList.in9 .pgrid .sr{animation:rf9 .6s ease backwards,rt9 .8s cubic-bezier(.2,.8,.2,1) backwards}#pList.in9 .pgrid .sr>*{animation:none!important}}
 @media(min-width:701px){.tabs,nav b{transition:background-color .24s,box-shadow .24s}}
 .sheet .x+div{position:relative;top:-11px}
+.pl b.rz8{color:#ff6b76;text-shadow:0 0 5px rgba(255,45,61,.75),0 0 14px rgba(255,45,61,.7),0 0 26px rgba(255,45,61,.45);animation:rz8 2.4s ease-in-out infinite}@keyframes rz8{50%{color:#ff8d95;text-shadow:0 0 3px rgba(255,45,61,.45),0 0 9px rgba(255,45,61,.35),0 0 18px rgba(255,45,61,.2)}}@media(prefers-reduced-motion:reduce){.pl b.rz8{animation:none}}
 /* pages are hidden in the locker room; the one that is leaving stays until it has faded */
 .tr8 .home main:has([data-out8]){display:block;position:fixed;inset:0;z-index:2;max-width:none;padding:0;margin:0;pointer-events:none}.tr8 .home main:has([data-out8])::before{display:none}
 /* the bar stays put: while the locker room fades, the bar's glass is drawn by the page and not by the room */
@@ -871,7 +872,7 @@ function boxHtml(b,o){
  function nm(n,p){var w=n.split(" ");return/DEF/.test(p)||w.length<2?esc(n):'<span class="fn">'+esc(w[0])+'</span><span class="fi">'+esc(w[0].charAt(0))+'.</span> '+esc(w.slice(1).join(" "))}
  function pl(p,k,hi){if(!p)return'<div class="pl '+k+'"><b class="no">Empty</b></div><div class="pt '+k+'"><b>–</b></div>';
   var g=(p[5]||"").replace(/^Final /,""),inj=o.live&&p[6]?' <i>'+esc(p[6])+'</i>':"";
-  return'<div class="pl '+k+'"><div class="nr7">'+jersey(p,o,k)+'<b>'+nm(p[0],p[1])+'</b></div><span>'+esc(p[1])+inj+'</span></div><div class="mt '+k+'"><span>'+esc(g)+'</span>'+(p[4]?stat7(p,(k==="l"?o.a:o.b)+"|"+p[0]):o.live?'<span class="ln na7">–</span>':"")+'</div><div class="pt '+k+(hi?" hi":"")+'"'+(o.live?' data-pk="'+esc((k==="l"?o.a:o.b)+"|"+p[0])+'"':"")+'><b class="pv7">'+(p[2]==null?"–":f(p[2]))+'</b>'+(p[3]==null?"":'<span>'+f(p[3])+'</span>')+'</div>'}
+  return'<div class="pl '+k+'"><div class="nr7">'+jersey(p,o,k)+'<b'+(o.live&&p[8]&&age8()<36e4?' class="rz8"':'')+'>'+nm(p[0],p[1])+'</b></div><span>'+esc(p[1])+inj+'</span></div><div class="mt '+k+'"><span>'+esc(g)+'</span>'+(p[4]?stat7(p,(k==="l"?o.a:o.b)+"|"+p[0]):o.live?'<span class="ln na7">–</span>':"")+'</div><div class="pt '+k+(hi?" hi":"")+'"'+(o.live?' data-pk="'+esc((k==="l"?o.a:o.b)+"|"+p[0])+'"':"")+'><b class="pv7">'+(p[2]==null?"–":f(p[2]))+'</b>'+(p[3]==null?"":'<span>'+f(p[3])+'</span>')+'</div>'}
  function row(s,x,y){var a=x&&x[2],c=y&&y[2];return'<div class="br">'+pl(x,"l",a!=null&&a>(c||0))+'<div class="po">'+esc(s)+'</div>'+pl(y,"r",c!=null&&c>(a||0))+'</div>'}
  function sum(R,k,c){return R.reduce(function(t,r){return t+(r[k]&&r[k][c]||0)},0)}
  function pj(k){return sum(b[2],k,3)}var h='<div class="card box">'+(pj(1)||pj(2)?'<div class="br tot"><div class="pt r">'+f(pj(1))+'</div><div class="po">Projected</div><div class="pt l">'+f(pj(2))+'</div></div>':"")+b[2].map(function(r){return row(r[0]==="W/R/T"?"FLX":r[0],r[1],r[2])}).join("");
@@ -912,10 +913,12 @@ var WKD={"2009":[["2009-09-10","2009-09-14"],["2009-09-20","2009-09-21"],["2009-
 function wkd(y,w){var d=(WKD[y]||[])[w-1];if(!d)return y;var M="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" "),a=d[0].split("-"),b=d[1].split("-");
  return M[a[1]-1]+" "+ +a[2]+(d[0]===d[1]?"":"–"+(a[1]===b[1]?"":M[b[1]-1]+" ")+ +b[2])+", "+b[0]}
 function day7(){var d=D.live.asOf.split(",")[0],y=D.seasons[ROM[ROM.length-1]].year;return(d+", "+(/^Jan/.test(d)?y+1:y)).toUpperCase()}
+/* how old the scores are, in ms */
+function age8(){var n=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})),t=Date.parse(String(D.live&&D.live.asOf).replace(",",", "+n.getFullYear()));return isNaN(t)?1/0:Math.abs(n-t)}
 function on7(o){if(!o||!o.live||!D.live)return false;var b=(D.live.box||[]).filter(function(b){return b[0]===o.a&&b[1]===o.b||b[0]===o.b&&b[1]===o.a})[0];
  if(!b||!b[2].some(function(r){return[r[1],r[2]].some(function(p){return p&&/^(1st|2nd|3rd|4th|OT|Halftime)\b/.test(p[5]||"")})}))return false;
  var n=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})),t=Date.parse(String(D.live.asOf).replace(",",", "+n.getFullYear()));if(t-n>864e5)t=Date.parse(String(D.live.asOf).replace(",",", "+(n.getFullYear()-1)));return isNaN(t)||n-t<27e5}
-setInterval(function(){var e=document.querySelector("#sheet .lv7");if(e&&OPEN&&!on7(OPEN))e.remove()},30000);
+setInterval(function(){var e=document.querySelector("#sheet .lv7");if(e&&OPEN&&!on7(OPEN))e.remove();if(age8()>=36e4)[].forEach.call(document.querySelectorAll("#sheet .rz8"),function(b){b.classList.remove("rz8")})},30000);
 function openMatchup(o,q7,C7){if(!q7)OPS={};
  var ma=mgr(o.sn,o.a),mb=mgr(o.sn,o.b),s=D.seasons[o.sn],h="";
  var aw=o.sa>o.sb,bw=o.sb>o.sa;
