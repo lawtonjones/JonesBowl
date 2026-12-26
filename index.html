@@ -637,7 +637,7 @@ html.tr8,.tr8 body{overflow-x:clip}[data-out8]{display:block!important;position:
 html.app8{min-height:100vh;min-height:100lvh}html.app8 body:not(.no3d) #lstage{height:100vh;height:100lvh}html.app8 body.home:not(.no3d){padding-bottom:0}
 [data-out8=f] #pDetail>.ph1:not(.box8){background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}[data-out8=f] #pDetail>.ph1:not(.box8)::before,[data-out8=f] #pDetail>.ph1:not(.box8)::after{display:none}
 .ow8::after,.ow8 body::before{animation:oe8 .3s ease-in-out both}@keyframes oe8{to{opacity:0}}
-#pList .pgrid{transition:opacity .3s ease-out}#pList.wt8 .pgrid{opacity:0}
+:is(#pList.wt9 .pgrid .m>:not(.sr),#pList.wt9 .pgrid .sr>*,#sHero.wt9>*){opacity:0}:is(#pList.in9 .pgrid .m>:not(.sr),#pList.in9 .pgrid .sr>*,#sHero.in9>*){animation:rf9 .6s ease backwards,rt9 .8s cubic-bezier(.2,.8,.2,1) backwards}@keyframes rf9{from{opacity:0}}@keyframes rt9{from{transform:translateY(14px)}}@media(min-width:701px){#pList.wt9 .pgrid .sr{opacity:0}#pList.in9 .pgrid .sr{animation:rf9 .6s ease backwards,rt9 .8s cubic-bezier(.2,.8,.2,1) backwards}#pList.in9 .pgrid .sr>*{animation:none!important}}
 @media(min-width:701px){.tabs,nav b{transition:background-color .24s,box-shadow .24s}}
 /* pages are hidden in the locker room; the one that is leaving stays until it has faded */
 .tr8 .home main:has([data-out8]){display:block;position:fixed;inset:0;z-index:2;max-width:none;padding:0;margin:0;pointer-events:none}.tr8 .home main:has([data-out8])::before{display:none}
@@ -798,7 +798,7 @@ function render(t){
  [].forEach.call($("nav").querySelectorAll("button"),function(b){b.className=b.dataset.t===t?"on":"";if(b.dataset.t===t)$("nav").scrollLeft=b.offsetLeft-$("nav").clientWidth/2+b.offsetWidth/2});
  document.body.className=(t==="home"?t:"")+(document.body.classList.contains("no3d")?" no3d":"")+(document.body.classList.contains("lit")?" lit":"");
  window.dispatchEvent(new Event("tab"));
- ({home:function(){},seasons:seasons,records:records,players:players})[t]();
+ var was9=LT9;LT9=t;({home:function(){},seasons:seasons,records:records,players:players})[t]();if(t==="players"&&was9!=="players"&&!S.pSel&&WOK8)rise9($("pList"),"pl9");
  window.scrollTo(0,0);
 }
 window.addEventListener("popstate",function(e){if(!D)return;if(TR8)TR8();var b8=BK8;BK8=false;if(!CLOSING)keep();CLOSING=false;HI=e.state&&e.state.i!=null?e.state.i:HI+1;if(!e.state)try{history.replaceState({i:HI},"","#"+here())}catch(x){}
@@ -1017,7 +1017,7 @@ function seasons(){
   h='<div class="mk">'+mark+'</div><div class="win ch1"'+hm(sn,p[0])+'><div class="stg"><div class="cy"><img src="cup.webp" alt=""><b>'+s.year+'</b></div>'+bigf(sn,p[0],"hp")+'</div><div class="wt"><small>'+s.year+' champion</small><h1>'+esc(p[0])+"</h1><p>"+esc(who(sn,p[0]))+'</p></div></div><dl>'+[["Final",x?f(x[0])+" – "+f(x[1]):"","" ],["Runner-up",p[1],who(sn,p[1])],["Third",p[2],who(sn,p[2])]].map(function(r){return r[1]?"<div"+(r[0]!=="Final"?hm(sn,r[1]):g?gkgo({sn:sn,wk:s.weeks.length,a:g.a,b:g.b}):"")+"><dt>"+r[0]+"</dt>"+(r[0]!=="Final"?fx(sn,r[1],r[0]==="Third"?"bz":"sv"):"")+"<dd>"+esc(r[1])+"<small>"+esc(r[2])+"</small></dd></div>":""}).join("")+"</dl>"}
  else{var t=s.standings[0],hi=s.standings.slice().sort(function(a,b){return b[3]-a[3]})[0];
   h='<div class="mk">'+mark+'</div><div class="win al1"><div class="alv">'+L.games.filter(function(g){return g[8]===L.games[0][8]}).map(function(g){return lf(sn,g[0],"hp")+lf(sn,g[4],"hp")}).join("")+'</div><small>'+s.year+' season</small><h1>'+(L.games[0][8]==="Final"?"Championship":"Semifinals")+'</h1><p>'+esc(L.dates)+'</p></div>'+faceoff(sn,L)}
- $("sHero").className="hero2";hero8(h);
+ $("sHero").classList.add("hero2");hero8(h);if(LS9!==sn){LS9=sn;rise9($("sHero"),"h9:"+sn)}
  best(sn).then(function(){if(S.season!==sn)return;var y=$("sStory");if(y.dataset.k===sn&&y.firstChild&&!s.inProgress)return;var fresh=y.dataset.k!==sn;y.dataset.k=sn;y.innerHTML=story(sn);if(fresh)y.scrollLeft=0;countUp(y,"s:"+sn)});
  weekView();
 }
@@ -1216,7 +1216,11 @@ function swipe7(){if(TR8)TR8();if(CALM||!document.body.animate)return function()
 /* the photos load ahead of time; the cards wait for the whole set and fade in together */
 var WALL8=null,WOK8=0,KEEP8=[];
 function wall8(){if(!WALL8){var m=innerWidth>700?SIGNS:HEADS;WALL8=Promise.all(Object.keys(HEADS).map(function(n){return new Promise(function(k){var i=new Image();KEEP8.push(i);i.onload=function(){i.decode?i.decode().then(k,k):k()};i.onerror=k;i.src="heads/"+m[n]})})).then(function(){WOK8=1})}return WALL8}
-function all8(L){if(WOK8)return;L.classList.add("wt8");var go=function(){L.classList.remove("wt8")};Promise.race([wall8().then(function(){return Promise.all([].map.call(L.querySelectorAll(".pgrid img"),function(i){return i.decode?i.decode().catch(function(){}):0}))}),new Promise(function(k){setTimeout(k,6000)})]).then(function(){requestAnimationFrame(go)})}
+/* rise9: the way Wells comes in on the Record Book. the boxes stay, all that is inside fades in and rises 14 px, at one moment. once, then it rests 5 minutes like the others */
+var LT9=null,LS9=null;
+function rise9(e,key,wait){if(!wait&&rested(key)||CALM&&!wait){return}played(key);var id=e.r9=(e.r9||0)+1;e.classList.remove("in9");e.classList.add("wt9");Promise.race([(wait||Promise.resolve()).then(function(){return Promise.all([].map.call(e.querySelectorAll("img"),function(i){return i.decode?i.decode().catch(function(){}):0}))}),new Promise(function(k){setTimeout(k,wait?6000:1500)})]).then(function(){if(e.r9!==id)return;requestAnimationFrame(function(){if(e.r9!==id)return;e.classList.remove("wt9");if(CALM)return;e.classList.add("in9");setTimeout(function(){if(e.r9===id)e.classList.remove("in9")},950)})})}
+addEventListener("tab",function(){if(TAB!=="seasons")LS9=null});
+function all8(L){if(!WOK8)rise9(L,"pl9",wall8())}
 (function(){var n=0,t=setInterval(function(){if(++n>60||document.body.classList.contains("lit")||document.body.classList.contains("no3d")||TAB&&TAB!=="home"){clearInterval(t);setTimeout(wall8,400)}},500)})();
 function players(){
  var P=pdata();
