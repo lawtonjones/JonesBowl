@@ -291,8 +291,9 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     if (into) { dirty = 3; want.eye.copy(into.eye); want.yaw = into.yaw; want.pitch = 0; want.fov = 40; return; } dirty = 3; if (open < 0) roomView(want); else if (near) nearView(want); else lockerView(want, pos);
     if (pull > 0) { if (open < 0) lockerView(other, pullTo); else if (near) lockerView(other, pos); else { yaw = clamp(ang(pos) * .8, -maxYaw, maxYaw); roomView(other); } const t = pull * pull * (3 - 2 * pull); want.eye.lerp(other.eye, t); want.yaw += spin(other.yaw - want.yaw) * t; want.pitch += (other.pitch - want.pitch) * t; want.fov += (other.fov - want.fov) * t; }
   }
+  let size8 = '';
   function resize() {
-    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ratio = Math.min(devicePixelRatio || 1, 2);
+    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ratio = Math.min(devicePixelRatio || 1, 2); const k8 = w + 'x' + h + 'x' + ratio; if (k8 === size8) { dirty = 3; return; } size8 = k8;
     gl.setPixelRatio(ratio); gl.setSize(w, h); comp.setPixelRatio(ratio); comp.setSize(w, h); cam.aspect = w / h; mir.rt.setSize(w * ratio / 3 | 0, h * ratio / 3 | 0); mir.res.value.set(Math.floor(w * ratio), Math.floor(h * ratio));
     const half = 49 * Math.PI / 180; base = Math.max(46, Math.min(73, 2 * Math.atan(Math.tan(half) / cam.aspect) * 180 / Math.PI)); const hf = Math.atan(Math.tan(base * Math.PI / 360) * cam.aspect); maxYaw = Math.max(.06, half - hf + .02);
     yaw = yawGoal = clamp(yaw, -maxYaw, maxYaw); aim(); if (first) { eye.copy(want.eye); look.yaw = want.yaw; look.pitch = want.pitch; look.fov = want.fov; first = false; }

@@ -636,7 +636,7 @@ html.tr8,.tr8 body{overflow-x:clip}[data-out8]{display:block!important;position:
 /* iPhone home-screen app: a page shorter than the screen gets a short viewport (WebKit 301108) and the bar rides up; the room fills the screen */
 html.app8{min-height:100vh;min-height:100lvh}html.app8 body:not(.no3d) #lstage{height:100vh;height:100lvh}html.app8 body.home:not(.no3d){padding-bottom:0}
 [data-out8=f] #pDetail>.ph1:not(.box8){background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}[data-out8=f] #pDetail>.ph1:not(.box8)::before,[data-out8=f] #pDetail>.ph1:not(.box8)::after{display:none}
-.oe8.ow8::after,.oe8.ow8 body::before{opacity:0;transition:opacity .28s ease-out}
+.ow8::after,.ow8 body::before{animation:oe8 .3s ease-in-out both}@keyframes oe8{to{opacity:0}}
 #pList .pgrid{transition:opacity .3s ease-out}#pList.wt8 .pgrid{opacity:0}
 @media(min-width:701px){.tabs,nav b{transition:background-color .24s,box-shadow .24s}}
 /* pages are hidden in the locker room; the one that is leaving stays until it has faded */
@@ -720,11 +720,11 @@ function tr8(h){if(TR8)TR8();var H=document.documentElement,q=parse(h),o;if(CALM
 var OB8=null;
 function face8(){var l=window.lockers,m=document.querySelector("#pDetail .ph1 .lg1 img"),i=[].map.call(document.querySelectorAll("#names button"),function(b){return b.textContent}).indexOf(S.pSel);if(CALM||!l||!l.pull||!m||i<0||!m.complete)return null;var b=m.getBoundingClientRect();return b.height?{i:i,x:b.left+b.width/2,y:b.top+scrollY+b.height/2,h:b.height}:null}
 function out8(p){var H=document.documentElement,o=$("t-players"),r=o.getBoundingClientRect(),W=[].slice.call(document.querySelectorAll("#pDetail>.ph1>:not(.lg1),#pDetail>:not(.ph1)")),P=document.querySelector("#pDetail>.ph1"),q=P.getBoundingClientRect(),B=P.cloneNode(false);o.setAttribute("data-out8","f");o.style.left=r.left+"px";o.style.top=r.top+"px";o.style.width=r.width+"px";
- /* first everything but the face goes: words, the box with its border (an empty twin that can fade on its own) ; the photo behind the page stays until the locker covers it, so it is never black */
+ /* first everything but the face goes: words, the box with its border (an empty twin that can fade on its own) ; the locker comes up at the same time, a touch slower, so the screen never gets darker on the way (src/flash.mjs measures it) */
  B.classList.add("box8");B.setAttribute("aria-hidden","true");B.style.cssText="position:absolute;margin:0;z-index:0;left:0;top:0;width:"+q.width+"px;height:"+q.height+"px";P.parentNode.insertBefore(B,P);var bq=B.getBoundingClientRect();B.style.left=q.left-bq.left+"px";B.style.top=q.top-bq.top+"px";W.push(B);H.classList.add("tr8","nv8","ow8");
  return function(){var n=$("room"),l=window.lockers,A;n.style.position="relative";n.style.zIndex=3;l.pull(p.i,p.x,p.y,p.h);l.draw(.001);
-  A=W.map(function(w){return w.animate([{opacity:1},{opacity:0}],{duration:220,easing:"ease-out",fill:"both"})});A[0].onfinish=function(){H.classList.add("oe8")};A.push(n.animate([{opacity:0},{opacity:1}],{duration:340,delay:170,easing:"ease-in-out",fill:"both"}));
-  var t=setTimeout(function(){TR8&&TR8()},1500);TR8=function(){TR8=null;clearTimeout(t);A.forEach(function(a){a.onfinish=null;a.cancel()});o.removeAttribute("data-out8");o.style.left=o.style.top=o.style.width="";n.style.position=n.style.zIndex="";B.remove();H.classList.remove("tr8","ow8","oe8");l.wake();setTimeout(function(){if(!TR8)H.classList.remove("nv8")},170)};A[A.length-1].onfinish=function(){TR8&&TR8()}}}
+  A=W.map(function(w){return w.animate([{opacity:1},{opacity:0}],{duration:260,easing:"cubic-bezier(.4,0,.4,1)",fill:"both"})});A.push(n.animate([{opacity:0},{opacity:1}],{duration:380,easing:"cubic-bezier(.3,0,.3,1)",fill:"both"}));
+  var t=setTimeout(function(){TR8&&TR8()},1500);TR8=function(){TR8=null;clearTimeout(t);A.forEach(function(a){a.onfinish=null;a.cancel()});o.removeAttribute("data-out8");o.style.left=o.style.top=o.style.width="";n.style.position=n.style.zIndex="";B.remove();H.classList.remove("tr8","ow8");l.wake();setTimeout(function(){if(!TR8)H.classList.remove("nv8")},170)};A[A.length-1].onfinish=function(){TR8&&TR8()}}}
 /* where a player's page was opened from: the page and its place in the history. hopping from player to player keeps the first one */
 var BK8=false;
 function from8(){var o=null;try{o=history.state&&history.state.o}catch(e){}return o&&o.t&&o.n<HI?o:null}
