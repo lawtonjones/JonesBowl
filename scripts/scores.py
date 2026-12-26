@@ -47,9 +47,14 @@ def num(f, i):
         return 0
 
 
+def has_ball(g, team):
+    """this team has the ball right now"""
+    return bool(g) and g["state"] == "P" and g["ball"] == team and not (g["clock"] in ("0:00", "") and g["per"] in ("2", "4"))
+
+
 def red_zone(g, team):
     """this team has the ball inside the other team's 20 right now"""
-    return bool(g) and g["state"] == "P" and g["ball"] == team and 0 < g["yds"] <= 20 and not (g["clock"] in ("0:00", "") and g["per"] in ("2", "4"))
+    return has_ball(g, team) and 0 < g["yds"] <= 20
 
 
 def games():
@@ -114,8 +119,8 @@ def lineup(team_id, week, rules, gs, proj, old=None):
                 row[2] = None
         elif not g or g["state"] == "S":
             row[2] = None
-        if old is None and red_zone(g, nfl) and p["display_position"] != "DEF" and row[6] not in ("O", "IR", "NA", "SUSP"):
-            row.append(1)      # the site makes his name glow red
+        if old is None and has_ball(g, nfl) and p["display_position"] != "DEF" and row[6] not in ("O", "IR", "NA", "SUSP"):
+            row += [1 if red_zone(g, nfl) else 0, 1]      # 1: his name glows red (red zone); then 1: a football by his game line (his team has the ball)
         (bench if slot in ("BN", "IR", "IR+", "NA") else start).append([slot, row])
     start.sort(key=lambda r: STARTS.index(r[0]) if r[0] in STARTS else 99)
     return start, [r[1] for r in bench], t["name"]
