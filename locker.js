@@ -280,7 +280,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   // inside a trophy case: "near" is the spot the camera looks at (metres, in the locker's own frame); it can be dragged anywhere over the shelves
   const TH = Math.tan(20 * Math.PI / 180), nearDist = () => Math.max(.86 / (2 * TH), .8 / (2 * TH * stage.clientWidth / stage.clientHeight)) + .15;
   const LIM = { x0: CASE.x - .48, x1: CASE.x + .48, y0: .84, y1: 2.12 }, midY = it => it.y + it.h * .5 + .1;
-  let near = null;
+  let near = null, into = null;
   const nearView = o => { o.eye.set(near.x, near.y, nearDist() - .25).applyMatrix4(seats[near.i]); o.yaw = ang(near.i); o.pitch = -.06; o.fov = 40; return o; };
   // the trophy closest to the middle of the view is the one that shows its label
   const closest = () => { let best = null, m = .3; for (const o of items) if (o.i === near.i) { const g = Math.hypot(o.x - near.x, midY(o) - near.y) - (o === item ? .02 : 0); if (g < m) { m = g; best = o; } } item = best; };
@@ -288,7 +288,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   const drift = (vx, vy) => { const k = 2 * nearDist() * TH / stage.clientHeight * .22; near.gx = clamp(near.x - vx * k, LIM.x0, LIM.x1); near.gy = clamp(near.y + vy * k, LIM.y0, LIM.y1); dirty = 3; };
   const other = { eye: new THREE.Vector3() };
   function aim() {
-    dirty = 3; if (open < 0) roomView(want); else if (near) nearView(want); else lockerView(want, pos);
+    if (into) { dirty = 3; want.eye.copy(into.eye); want.yaw = into.yaw; want.pitch = 0; want.fov = 40; return; } dirty = 3; if (open < 0) roomView(want); else if (near) nearView(want); else lockerView(want, pos);
     if (pull > 0) { if (open < 0) lockerView(other, pullTo); else if (near) lockerView(other, pos); else { yaw = clamp(ang(pos) * .8, -maxYaw, maxYaw); roomView(other); } const t = pull * pull * (3 - 2 * pull); want.eye.lerp(other.eye, t); want.yaw += spin(other.yaw - want.yaw) * t; want.pitch += (other.pitch - want.pitch) * t; want.fov += (other.fov - want.fov) * t; }
   }
   function resize() {
@@ -330,7 +330,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     const x0 = eye.x, y0 = eye.y, z0 = eye.z;
     if (glideT) {
       const g = glideT; g.t = Math.min(1, g.t + dt / g.len); const e = g.soft ? 1 - (1 - g.t) ** 3 : g.t < .5 ? 4 * g.t ** 3 : 1 - (2 - 2 * g.t) ** 3 / 2;
-      eye.lerpVectors(g.eye, want.eye, e); look.yaw = g.yaw + spin(want.yaw - g.yaw) * e; look.pitch = g.pitch + (want.pitch - g.pitch) * e; look.fov = g.fov + (want.fov - g.fov) * e; dirty = 3; if (g.t >= 1) glideT = null;
+      eye.lerpVectors(g.eye, want.eye, e); look.yaw = g.yaw + spin(want.yaw - g.yaw) * e; look.pitch = g.pitch + (want.pitch - g.pitch) * e; look.fov = g.fov + (want.fov - g.fov) * e; dirty = 3; if (into && !into.told && g.t >= .92) { into.told = 1; into.done(); } if (g.t >= 1) glideT = null;
     }
     const k = calm ? 1 : 1 - Math.exp(-dt * (pinch ? 7 : down && moved ? 22 : 4.4 + 16 * fast)), dy = spin(want.yaw - look.yaw), gap = eye.distanceTo(want.eye) + Math.abs(dy) + Math.abs(want.pitch - look.pitch) + Math.abs(want.fov - look.fov) * .02;
     if (gap < .0006 && dirty <= 0) { speed = 0; return; } dirty--;
@@ -421,6 +421,13 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
 
   let live = true, seen = true, last = 0; new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) dirty = 3; }).observe(stage); new ResizeObserver(resize).observe(stage); resize();
   (function loop(t) { if (!live) return; requestAnimationFrame(loop); const real = Math.max(0, (t - last) / 1000) || .016; last = t; if (seen && !document.hidden && stage.clientWidth) draw(Math.min(.05, real), real); })(performance.now());
-  const api = { center() { if (open >= 0) openAt(-1); yaw = yawGoal = 0; aim(); }, open: openAt, step(d) { openAt(open < 0 ? (d > 0 ? 0 : N - 1) : clamp(Math.round(goal) + d, 0, N - 1)); }, point(key) { point(key && items.find(o => o.i === open && o.key === key) || null); }, draw, stop() { live = false; }, spot: (i, y) => { v.set(CASE.x, y, 0).applyMatrix4(seats[i]).project(cam); return v.z > 1 ? null : [(v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight]; }, get index() { return open; }, get at() { return pos; }, get cam() { return [eye.z, look.fov]; }, get near() { return near && { x: near.x, y: near.y, label: item && item.key }; }, where: key => { const o = items.find(o => o.i === open && o.key === key), r = el.getBoundingClientRect(); v.copy(o.pos).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
+  // into: fly to the picture on a name screen so that it lands on the page at (x, y), h pixels tall. outof: put the camera back in front of the locker, unseen
+  function intoFace(i, x, y, h, done) {
+    const r = el.getBoundingClientRect(), k = h / .578, d = r.height / (k * 2 * TH), w = W - .16; point(null); plate(null); item = null; pull = 0; pos = goal = i;
+    into = { eye: new THREE.Vector3((186 - 600) / 1200 * w - (x - r.left - r.width / 2) / k, 2.67 + (y - r.top - r.height / 2) / k, .004 + d).applyMatrix4(seats[i]), yaw: ang(i), done };
+    aim(); glideT = { t: 0, soft: false, len: .95, eye: eye.clone(), yaw: look.yaw, pitch: look.pitch, fov: look.fov };
+  }
+  function outof() { if (!into) return; into = null; glideT = null; aim(); eye.copy(want.eye); look.yaw = want.yaw; look.pitch = want.pitch; look.fov = want.fov; }
+  const api = { into: intoFace, outof, sign: i => { const w = W - .16, r = el.getBoundingClientRect(), q = (x, y) => { v.set((x - 600) / 1200 * w, 2.67 + (200 - y) / 400 * .578, .004).applyMatrix4(seats[i]).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, a = q(0, 0), b = q(372, 400); return [...a, b[0] - a[0], b[1] - a[1]]; }, center() { if (open >= 0) openAt(-1); yaw = yawGoal = 0; aim(); }, open: openAt, step(d) { openAt(open < 0 ? (d > 0 ? 0 : N - 1) : clamp(Math.round(goal) + d, 0, N - 1)); }, point(key) { point(key && items.find(o => o.i === open && o.key === key) || null); }, draw, stop() { live = false; }, spot: (i, y) => { v.set(CASE.x, y, 0).applyMatrix4(seats[i]).project(cam); return v.z > 1 ? null : [(v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight]; }, get index() { return open; }, get at() { return pos; }, get cam() { return [eye.z, look.fov]; }, get near() { return near && { x: near.x, y: near.y, label: item && item.key }; }, where: key => { const o = items.find(o => o.i === open && o.key === key), r = el.getBoundingClientRect(); v.copy(o.pos).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
   return api;
 }

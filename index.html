@@ -597,6 +597,7 @@ svg.rf,svg.pf{overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 @media(min-width:701px){.pst:has(.pfs:not(.pj7) .pf+svg.pf) span var{max-width:236px;margin-inline:auto}}
 @media(min-width:701px){.wn{top:calc(50% + 86px);bottom:auto;margin:0;transform:translateY(-100%);justify-content:flex-start;left:12px;right:auto;width:max-content}.wn .ct1,.wn .wf{flex:none}.c3 .sl{grid-template-rows:calc(50% + 82px) auto 1fr}.c3 .sl p{grid-row:2;align-self:start;padding:0}.c3 .sl span{grid-row:3;align-self:start}.c3 .sl::after{right:auto;width:16px}.wn .wf:not(.nf){-webkit-mask:linear-gradient(#000 74%,transparent 99%),linear-gradient(90deg,#000 66%,transparent 84%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 74%,transparent 99%) intersect,linear-gradient(90deg,#000 66%,transparent 84%)}}
 @media(min-width:701px) and (max-width:1240px){.wn{top:calc(50% + 74px)}.wn .ct1{height:116px}.wn .wf:not(.nf){height:148px;margin:0 -24px -3px -43px}.c3 .sl{grid-template-rows:calc(50% + 70px) auto 1fr}}@media(min-width:701px) and (max-width:780px){.wn{top:calc(50% + 66px);left:8px}.wn .ct1{height:98px}.wn .wf:not(.nf){height:124px;margin:0 -22px -3px -37px}.c3 .sl{grid-template-rows:calc(50% + 62px) auto 1fr}}
+.zm7 body #room{display:block!important;position:fixed;inset:0;z-index:12;pointer-events:none;background:none}.zm7 #hint,.zm7 #tip,.zm7 #case,.zm7 #lstage::before{display:none!important}.zm7.go7 body #room{opacity:0;transition:opacity .4s ease-in-out}.zm7 :is(.ph1>:not(.lg1),#pDetail>:not(.ph1)){opacity:0}.zm7.go7 :is(.ph1>:not(.lg1),#pDetail>:not(.ph1)){opacity:1;transition:opacity .36s .24s ease-out}
 /* engraved podium writing */
 .pst.s1 section{--e0:#4a2d00;--e1:#5c3b02;--e2:#94650f;--e3:#b98722;--hi:rgba(255,248,214,.9);--lo:rgba(66,38,0,.7)}.pst.s2 section{--e0:#262d38;--e1:#333c49;--e2:#66717f;--e3:#8f99a6;--hi:#fff;--lo:rgba(24,30,40,.6)}.pst.s3 section{--e0:#3a1804;--e1:#3f1a05;--e2:#824620;--e3:#a5633a;--hi:rgba(255,226,202,.75);--lo:rgba(48,18,2,.7)}
 .pst section{color:var(--e1)}.pst section :is(b,span,s,small){color:var(--e1);opacity:1;text-shadow:0 1px 0 var(--hi),0 -1px 0 var(--lo)}.pst section :is(span,span s,small){text-shadow:0 1px 0 var(--hi)}
@@ -1208,6 +1209,13 @@ function panel(i){cur=i;if(i>=0&&room)hint2(i);body.classList.toggle("opened",i>
 let told=null;function say(o,x,y,h){if(o!==told){told=o;if(o){tip.innerHTML=`<b>${esc(o.label)}</b><span>${cur<0?esc(crew[o.i].name)+". ":""}${esc(o.detail)}</span>`;}tip.className=o?"on":""}
   if(!o)return null;const W=$("lstage").clientWidth,w=tip.offsetWidth,t=tip.offsetHeight,up=y-h/2-t-10;const x0=Math.round(Math.max(10,Math.min(W-w-10,x-w/2))),y0=Math.round(up>(innerWidth<=700?14:80)?up:y+h/2+10);tip.style.transform=`translate(${x0}px,${y0}px)`;return{x:x0,y:y0,w,h:t}}
 const show2=i=>room?room.open(i):panel(i),step=d=>room?room.step(d):show2(cur<0?(d>0?0:crew.length-1):Math.max(0,Math.min(crew.length-1,cur+d))),page=()=>{go("players/"+slug(crew[cur].name))};
+/* fly7: the page is laid out under the room first, so the camera knows the spot to land on */
+let end7=null;const fly7=()=>{const H=document.documentElement,n=crew[cur]&&crew[cur].name;if(!room||!room.into||CALM||!SIGNS[n]||end7){page();return}
+  const i=cur;H.classList.add("zm7");page();const im=document.querySelector("#pDetail .ph1 .lg1 img"),b=im&&im.getBoundingClientRect();if(!b||!b.height){H.classList.remove("zm7");return}im.loading="eager";
+  const fade=()=>{H.classList.add("go7");setTimeout(()=>end7&&end7(),620)},t=setTimeout(()=>end7&&end7(),2600);
+  end7=()=>{end7=null;clearTimeout(t);room.outof();H.classList.remove("zm7","go7");["popstate","pointerdown","keydown","wheel","resize"].forEach(k=>removeEventListener(k,cut,true))};
+  const cut=()=>end7&&end7();["popstate","pointerdown","keydown","wheel","resize"].forEach(k=>addEventListener(k,cut,{capture:true,passive:true}));
+  room.into(i,b.left+b.width/2,b.top+b.height/2,b.height,fade)};
 $("names").onclick=e=>{const b=e.target.closest("button");if(b)show2(+b.dataset.i)};
 box.onclick=e=>{if("p" in e.target.dataset)page()};
 box.addEventListener("focusin",e=>{const k=e.target.dataset.k;if(k&&room)room.point(k)});box.addEventListener("focusout",()=>room&&room.point(null));
@@ -1234,7 +1242,7 @@ const hint2=i=>{const c=crew[i].shelves[3];if(!c.length)return;const o=c[c.lengt
   point2("jb-hint2",1300,()=>{const r=$("lstage").getBoundingClientRect(),q=room.where(o.key);return[q[0]-r.left,q[1]-r.top]},()=>cur===i&&!room.near&&home())};
 const enter=async()=>{if(loading||!body.classList.contains("home"))return;loading=true;let intro=!matchMedia("(prefers-reduced-motion:reduce)").matches;try{if(sessionStorage.getItem("jb-in"))intro=false;sessionStorage.setItem("jb-in","1")}catch(e){}
   if(intro)body.classList.add("intro");
-  try{const m=await import("./locker.js");room=await m.start({stage:$("lstage"),players:crew.map(p=>({...p,pic:SIGNS[p.name]&&"heads/"+SIGNS[p.name]})),intro,onReady:()=>body.classList.remove("intro"),onOpen:panel,onPoint:say,onName:page,panes,foot:()=>innerWidth<=700?$("lstage").getBoundingClientRect().bottom-$("nav").getBoundingClientRect().top:0});body.classList.add("lit");$("lwait").remove();window.lockers=room;hint();if(cur>=0)room.open(cur)}
+  try{const m=await import("./locker.js");room=await m.start({stage:$("lstage"),players:crew.map(p=>({...p,pic:SIGNS[p.name]&&"heads/"+SIGNS[p.name]})),intro,onReady:()=>body.classList.remove("intro"),onOpen:panel,onPoint:say,onName:fly7,panes,foot:()=>innerWidth<=700?$("lstage").getBoundingClientRect().bottom-$("nav").getBoundingClientRect().top:0});body.classList.add("lit");$("lwait").remove();window.lockers=room;hint();if(cur>=0)room.open(cur)}
   catch(e){console.error(e);body.classList.remove("intro");body.classList.add("no3d");$("names").hidden=false;$("lwait").textContent="The 3D room can’t run in this browser. Pick a name to see what each player has won."}};
 let away=false;addEventListener("tab",()=>{enter();if(!body.classList.contains("home")){away=true;return}if(away&&room)room.center();else if(cur>=0)show2(-1);away=false});enter()}
 
