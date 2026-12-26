@@ -164,7 +164,7 @@ nav button{flex:1 1 0;min-width:0;height:56px;padding:0 1px;border-radius:28px;d
 nav button.on,nav button.on:hover{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.3)}nav button:not(.on):hover{background:none}
 nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav .lg{display:none}nav .sm{display:block;font-size:13.5px;line-height:1;font-weight:600}nav button i,nav button.on i{position:absolute;top:8px;left:calc(50% + 12px);margin:0;background:#a9c4ff}
 #lstage::before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:calc(130px + env(safe-area-inset-top,0px));pointer-events:none;background:linear-gradient(var(--bg),rgba(10,12,15,.86) 18%,rgba(10,12,15,.5) 46%,rgba(10,12,15,.16) 76%,rgba(10,12,15,0));transition:height .4s}.opened #lstage::before{height:calc(56px + env(safe-area-inset-top,0px))}
-body:not(.home)::before{content:"";position:fixed;z-index:15;left:0;right:0;top:0;height:calc(26px + env(safe-area-inset-top,0px));background:linear-gradient(var(--bg) 25%,rgba(10,12,15,0));pointer-events:none}
+body:not(.home)::before,.ow8 body::before{content:"";position:fixed;z-index:15;left:0;right:0;top:0;height:calc(26px + env(safe-area-inset-top,0px));background:linear-gradient(var(--bg) 25%,rgba(10,12,15,0));pointer-events:none}
 main{padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:20px}footer{padding-bottom:104px}
 }
 /* seasons: one page for a year, its weeks, games and standings */
@@ -249,7 +249,7 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 @media(min-width:701px) and (max-width:900px){nav,.slim nav,.home nav,.home.opened nav{justify-content:center!important}}
 @media(prefers-reduced-transparency:reduce){nav b,.tabs{background:#1b2027}}
 /* phones: the same fade at the foot of the page as at the top */
-@media(max-width:700px){html:has(body:not(.home))::after{content:"";position:fixed;z-index:15;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(10,12,15,0),rgba(10,12,15,.16) 24%,rgba(10,12,15,.5) 54%,rgba(10,12,15,.86) 82%,var(--bg));pointer-events:none}}
+@media(max-width:700px){html:is(.ow8,:has(body:not(.home)))::after{content:"";position:fixed;z-index:15;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(10,12,15,0),rgba(10,12,15,.16) 24%,rgba(10,12,15,.5) 54%,rgba(10,12,15,.86) 82%,var(--bg));pointer-events:none}}
 /* get the app */
 .get{position:fixed;z-index:19;left:10px;right:10px;bottom:calc(90px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;display:grid;grid-template-columns:58px minmax(0,1fr) 44px;gap:13px;align-items:center;padding:14px 6px 14px 14px;border-radius:28px;color:#fff;font-family:"Saira Condensed",system-ui,sans-serif;background:linear-gradient(165deg,rgba(94,106,122,.6),rgba(28,33,40,.68) 45%,rgba(44,51,61,.68));-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.13),inset 0 -1px rgba(255,255,255,.2),0 16px 44px rgba(0,0,0,.5);animation:getin .55s cubic-bezier(.2,.8,.3,1) both}
 .get[hidden],body:not(.home) .get,.opened .get{display:none}@keyframes getin{from{opacity:0;transform:translateY(26px)}}
@@ -635,6 +635,8 @@ nav:not(:has(button)){visibility:hidden}nav:has(button){animation:nav8 .35s ease
 html.tr8,.tr8 body{overflow-x:clip}[data-out8]{display:block!important;position:fixed!important;margin:0!important;pointer-events:none!important;z-index:2;will-change:transform,opacity}
 /* iPhone home-screen app: a page shorter than the screen gets a short viewport (WebKit 301108) and the bar rides up; the room fills the screen */
 html.app8{min-height:100vh;min-height:100lvh}html.app8 body:not(.no3d) #lstage{height:100vh;height:100lvh}html.app8 body.home:not(.no3d){padding-bottom:0}
+[data-out8=f] #pDetail>.ph1:not(.box8){background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}[data-out8=f] #pDetail>.ph1:not(.box8)::before,[data-out8=f] #pDetail>.ph1:not(.box8)::after{display:none}
+.bg8{position:fixed;z-index:-2;inset:0;background:linear-gradient(rgba(8,10,13,.42),rgba(8,10,13,.58)),url(bg.jpg) center/cover no-repeat,var(--bg);pointer-events:none}
 #pList .pgrid{transition:opacity .3s ease-out}#pList.wt8 .pgrid{opacity:0}
 /* pages are hidden in the locker room; the one that is leaving stays until it has faded */
 .tr8 .home main:has([data-out8]){display:block;position:fixed;inset:0;z-index:2;max-width:none;padding:0;margin:0;pointer-events:none}.tr8 .home main:has([data-out8])::before{display:none}
@@ -716,10 +718,12 @@ function tr8(h){if(TR8)TR8();var H=document.documentElement,q=parse(h),o;if(CALM
   A[1].onfinish=function(){TR8&&TR8()}}}
 var OB8=null;
 function face8(){var l=window.lockers,m=document.querySelector("#pDetail .ph1 .lg1 img"),i=[].map.call(document.querySelectorAll("#names button"),function(b){return b.textContent}).indexOf(S.pSel);if(CALM||!l||!l.pull||!m||i<0||!m.complete)return null;var b=m.getBoundingClientRect();return b.height?{i:i,x:b.left+b.width/2,y:b.top+scrollY+b.height/2,h:b.height}:null}
-function out8(p){var H=document.documentElement,o=$("t-players"),r=o.getBoundingClientRect(),W=[].slice.call(document.querySelectorAll("#pDetail>.ph1>:not(.lg1),#pDetail>:not(.ph1)"));o.setAttribute("data-out8","");o.style.left=r.left+"px";o.style.top=r.top+"px";o.style.width=r.width+"px";H.classList.add("tr8","nv8");
+function out8(p){var H=document.documentElement,o=$("t-players"),r=o.getBoundingClientRect(),W=[].slice.call(document.querySelectorAll("#pDetail>.ph1>:not(.lg1),#pDetail>:not(.ph1)")),P=document.querySelector("#pDetail>.ph1"),q=P.getBoundingClientRect(),B=P.cloneNode(false),G=document.createElement("div");o.setAttribute("data-out8","f");o.style.left=r.left+"px";o.style.top=r.top+"px";o.style.width=r.width+"px";
+ /* first everything but the face goes: words, the box with its border (an empty twin that can fade on its own) and the photo behind the page */
+ B.classList.add("box8");B.setAttribute("aria-hidden","true");B.style.cssText="position:absolute;margin:0;z-index:0;left:0;top:0;width:"+q.width+"px;height:"+q.height+"px";P.parentNode.insertBefore(B,P);var bq=B.getBoundingClientRect();B.style.left=q.left-bq.left+"px";B.style.top=q.top-bq.top+"px";G.className="bg8";document.body.appendChild(G);W.push(B,G);H.classList.add("tr8","nv8","ow8");
  return function(){var n=$("room"),l=window.lockers,A;n.style.position="relative";n.style.zIndex=3;l.pull(p.i,p.x,p.y,p.h);l.draw(.001);
-  A=W.map(function(w){return w.animate([{opacity:1},{opacity:0}],{duration:200,easing:"ease-out",fill:"both"})});A.push(n.animate([{opacity:0},{opacity:1}],{duration:400,delay:60,easing:"ease-in-out",fill:"both"}));
-  var t=setTimeout(function(){TR8&&TR8()},1500);TR8=function(){TR8=null;clearTimeout(t);A.forEach(function(a){a.onfinish=null;a.cancel()});o.removeAttribute("data-out8");o.style.left=o.style.top=o.style.width="";n.style.position=n.style.zIndex="";H.classList.remove("tr8");l.wake();setTimeout(function(){if(!TR8)H.classList.remove("nv8")},170)};A[A.length-1].onfinish=function(){TR8&&TR8()}}}
+  A=W.map(function(w){return w.animate([{opacity:1},{opacity:0}],{duration:220,easing:"ease-out",fill:"both"})});A[0].onfinish=function(){H.classList.remove("ow8")};A.push(n.animate([{opacity:0},{opacity:1}],{duration:320,delay:200,easing:"ease-in-out",fill:"both"}));
+  var t=setTimeout(function(){TR8&&TR8()},1500);TR8=function(){TR8=null;clearTimeout(t);A.forEach(function(a){a.onfinish=null;a.cancel()});o.removeAttribute("data-out8");o.style.left=o.style.top=o.style.width="";n.style.position=n.style.zIndex="";B.remove();G.remove();H.classList.remove("tr8","ow8");l.wake();setTimeout(function(){if(!TR8)H.classList.remove("nv8")},170)};A[A.length-1].onfinish=function(){TR8&&TR8()}}}
 /* where a player's page was opened from: the page and its place in the history. hopping from player to player keeps the first one */
 var BK8=false;
 function from8(){var o=null;try{o=history.state&&history.state.o}catch(e){}return o&&o.t&&o.n<HI?o:null}
