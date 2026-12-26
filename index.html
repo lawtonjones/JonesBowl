@@ -582,6 +582,7 @@ svg.rf,svg.pf{overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 @media(max-width:960px){.rc.ct.bp7 .rf{margin-left:-168px;height:240px}.rc.ct.bp7 svg.rf.sj2,.rc.ct.du7 svg.rf.sj2.jp7{height:168px;margin-left:-42px;top:62px}}
 @media(max-width:700px){.rc.ct.bp7 .rf,.rc.ct.du7 .rf{margin-left:max(-128px,-31.500vw);height:min(182px,45.300vw);top:34px}.rc.ct.bp7 svg.rf.sj2,.rc.ct.du7 svg.rf.sj2.jp7{height:min(120px,29.300vw)!important;margin-left:max(-50px,calc(-7.600vw - 18.500px));top:64px}}
 @media(max-width:700px){.rc.ct.du7:not(.bp7) .rf:not(svg){height:min(168px,41.800vw);margin-left:max(-122px,-30.200vw);top:46px}}
+@media(min-width:961px){.rc.ct.wd7.lw7 .rf{height:min(326px,28vw);left:max(-34px,-2.900vw)}.rc.ct.du7:not(.bp7) .rf:not(svg){margin-left:max(-160px,-13.800vw);height:min(222px,19.100vw);top:36px}.rc.ct.du7:not(.bp7) svg.rf.jp7{height:min(160px,13.800vw);margin-left:max(-50px,calc(-2.950vw - 17.500px));top:68px}}
 /* podium: side by side on a computer */
 .rp .pr7{display:flex;align-items:flex-end;flex:none}.rp .pj7 .pf{flex:none;margin:0!important}.rp .pj7 svg.pf{order:0!important;position:relative;z-index:-1!important;margin-left:calc(-1*clamp(52px,6vw,84px))!important}
 .rp .pj7.q2 .pf{height:min(156px,13.200vw)}.rp .pj7.q2 svg.pf{height:min(138px,11.700vw)!important;margin-left:max(-71px,-6vw)!important}.rp .pj7.q2 .lj7 svg.pf{order:-1!important;margin:0 max(-71px,-6vw) 0 0!important}.rp .pj7.q2 .pr7+.pr7{margin-left:max(-56px,-4.700vw)}
@@ -1013,8 +1014,8 @@ function recordSets(){
   var hi=Math.max.apply(null,L.map(function(q){return q[0]}));if(!(hi>0))return;L.forEach(function(q){if(q[0]!==hi)return;var m=mgr(sn,q[1]),o=wh[m]=wh[m]||{n:0,b:0};o.n++;o.y=o.y||{};o.y[s.year]=(o.y[s.year]||0)+1;o.l=s.year+" · Week "+(i+1);if(hi>o.b)o.b=hi})})});
  out.push({k:"Most weekly highs",unit:"weeks",rows:Object.keys(wh).map(function(m){return{v:wh[m].n,t:String(wh[m].n),who:m,sub:"Latest: "+wh[m].l,when:"",yr:[D.seasons[ROM[0]].year,ROM.map(function(q){return(wh[m].y||{})[D.seasons[q].year]||0})]}}).sort(up),note:"Top score in the league that week, regular season."});
  var i1=out.findIndex(function(r){return r.k==="Most titles"}),i2=out.findIndex(function(r){return r.k==="Highest score"});
- if(D.duos)out.push({k:"Best duo",rows:D.duos.map(function(r){return{v:r[2],t:cz(r[2]),who:r[1],by:r[0],sub:"for "+r[0],when:cs(r,3)+" · "+cy(r,4),j:[r[6],r[7],r[1]],duo:1,yr:r[8]&&[r[4],r[8]]}})});if(i1>0){var tm=out[i1];out[i1]=out[i2];out[i2]=tm}
- out.forEach(function(r){r.rows=(r.all?r.rows:r.rows.filter(on)).slice(0,10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=!i?1:r.rows[i-1].n+(x.v===r.rows[i-1].v?0:1)})});
+ if(D.duos)out.push({k:"Best duo",rows:D.duos.map(function(r){return{v:r[2],t:cz(r[2]),who:r[1],by:r[0],sub:"for "+r[0],when:cs(r,3)+" · "+cy(r,4),j:[r[6],r[7],r[1]],duo:1}})});if(i1>0){var tm=out[i1];out[i1]=out[i2];out[i2]=tm}
+ out.forEach(function(r){r.rows=r.all?r.rows:r.rows.filter(on);if(r.k==="Lowest score"){var ly={};r.rows.forEach(function(x){var y=parseInt(x.when,10);if(!(ly[y]<=x.v))ly[y]=x.v});var yq=ROM.map(function(q){return ly[D.seasons[q].year]||0});r.rows.forEach(function(x){x.yr=[D.seasons[ROM[0]].year,yq,1]})}r.rows=r.rows.slice(0,10);r.rows.forEach(function(x,i){x.v=Math.round(x.v*100)/100;x.n=!i?1:r.rows[i-1].n+(x.v===r.rows[i-1].v?0:1)})});
  return out.filter(function(r){return r.rows.length});
 }
 function recordList(r){
@@ -1035,7 +1036,7 @@ function isNew(r,x){var sn=ROM[ROM.length-1],s=D.seasons[sn],w=0;s.weeks.forEach
  if(r.rows.filter(function(y){return y.n===1}).length>1)return false;
  if(r.k==="Most titles")return!s.inProgress&&s.podium&&mgr(sn,s.podium[0])===x.who;
  return x.when===s.year+" · Week "+w||new RegExp("^"+s.year+" · Weeks \\d+–"+w+"$").test(x.when)}
-function yrs7(q){var m=Math.max.apply(null,q[1]);return'<span class="yb7" aria-hidden="true">'+q[1].map(function(v){return'<u style="height:'+Math.max(3,v/m*100).toFixed(1)+'%"'+(v===m?' class="mx7"':"")+"></u>"}).join("")+"<kbd>"+q[0]+"</kbd><kbd>"+(q[0]+q[1].length-1)+"</kbd></span>"}
+function yrs7(q){var m=Math.max.apply(null,q[1]);return'<span class="yb7" aria-hidden="true">'+q[1].map(function(v){return'<u style="height:'+Math.max(3,v/m*100).toFixed(1)+'%"'+(v===(q[2]?Math.min.apply(null,q[1].filter(Boolean)):m)?' class="mx7"':"")+"></u>"}).join("")+"<kbd>"+q[0]+"</kbd><kbd>"+(q[0]+q[1].length-1)+"</kbd></span>"}
 function art(r,x){
  if(r.k==="Most titles")return'<div class="cups">'+x.sub.split(", ").map(function(y,i){return'<i style="--i:'+i+'"><img src="cup.webp" alt=""></i>'}).join("")+"</div>";
  if(x.hi)return'<div class="duel">'+[[x.who,x.hi,1],[x.over,x.lo,0]].map(function(q){return'<div class="'+(q[2]?"w":"")+'">'+pic(q[0])+'<q><u style="--w:'+(q[1]/x.hi*100).toFixed(2)+'%"></u></q><s>'+f(q[1])+"</s></div>"}).join("")+"</div>";
@@ -1056,12 +1057,12 @@ function podium(r){
   +(rest.length?recordList(Object.assign({},r,{rows:rest,top:Math.max.apply(null,r.rows.map(function(x){return x.v}))})):r.note?'<div class="note">'+r.note+"</div>":"")}
 /* gold stands highest; bronze is only a touch shorter than silver, however much is written on them */
 function steps(w){var s=[1,2,3].map(function(n){return w.querySelector(".pst.s"+n+" section")});s.forEach(function(x){if(x)x.style.minHeight=""});
- var h=s.map(function(x){return x?x.offsetHeight:0}),b=Math.max(h[1],h[2]?h[2]+14:0),H=[Math.max(h[0],b?b+34:0),b,b-14];s.forEach(function(x,i){if(x)x.style.minHeight=H[i]+"px"})}
+ var h=s.map(function(x){return x?x.offsetHeight:0}),b=Math.max(h[1],h[2]?h[2]+14:0),H=[Math.max(h[0],b?b+(innerWidth<=700&&w.querySelector(".pj7.q2")?48:34):0),b,b-14];s.forEach(function(x,i){if(x)x.style.minHeight=H[i]+"px"})}
 function records(){
- var R=recordSets(),el=$("rBody");
+ var R=recordSets(),el=$("rBody"),dq=R.findIndex(function(r){return r.k==="Best duo"}),lq=R.findIndex(function(r){return r.k==="Lowest score"});if(dq>0&&lq>0){var tq=R[dq];R[dq]=R[lq];R[lq]=tq}
  $("rYrs").textContent=D.seasons[ROM[0]].year+"–"+D.seasons[ROM[ROM.length-1]].year;
  el.innerHTML=BALLDEF+'<div class="wall'+(CALM?"":" mv")+'">'+R.map(function(r,i){var x=r.rows[0],tied=r.rows.filter(function(y){return y.n===1}).length-1,who=x.by||x.who,duel=!!x.hi;
-  return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+(duel?" dl":SIGNS[who]||x.j?" hf":"")+(x.duo?" du7":x.pj?" du7 bp7":"")+(/Garrett|Lawton|Samer|Ramzi|Joey/.test(who)&&!duel?" jy":"")+(r.unit==="wins"?" sk":/^(Highest score|Best player game|Lowest score|Most weekly highs|Best duo)$/.test(r.k)?" ct"+(r.k==="Highest score"?" hs7":x.yr?" wd7":""):"")+(isNew(r,x)?" nu":"")+(rested("r:"+r.k+x.t)?" in":"")+'" data-r="'+i+'" aria-expanded="false">'+(duel||r.unit==="wins"?"":x.duo||x.pj?shirt(x.j||x.pj,"rf sj2")+face(who,"rf"):x.j?shirt(x.j,"rf"):face(who,"rf"))+'<small>'+r.k+'</small><mark>New record</mark>'
+  return'<button class="rc'+(i?"":" big1")+(r.k==="Most titles"?" ttl":"")+(duel?" dl":SIGNS[who]||x.j?" hf":"")+(x.duo?" du7":x.pj?" du7 bp7":"")+(/Garrett|Lawton|Samer|Ramzi|Joey/.test(who)&&!duel?" jy":"")+(r.unit==="wins"?" sk":/^(Highest score|Best player game|Lowest score|Most weekly highs|Best duo)$/.test(r.k)?" ct"+(r.k==="Highest score"?" hs7":x.yr?" wd7"+(x.yr[2]?" lw7":""):""):"")+(isNew(r,x)?" nu":"")+(rested("r:"+r.k+x.t)?" in":"")+'" data-r="'+i+'" aria-expanded="false">'+(duel||r.unit==="wins"?"":x.duo||x.pj?shirt(x.j||x.pj,"rf sj2")+face(who,"rf"):x.j?shirt(x.j,"rf"):face(who,"rf"))+'<small>'+r.k+'</small><mark>New record</mark>'
    +(i?"":'<div class="hx">')+(r.k==="Most titles"?'<div class="tw">':r.unit==="wins"?'<div class="sr1">'+face(who,"rf"):"")+'<strong data-t="'+esc(x.t)+'"><span class="n">'+esc(x.t)+"</span>"+(r.unit?" <em>"+r.unit+"</em>":"")+'</strong>'+(r.unit==="wins"?"</div>":"")+art(r,x)+(x.yr?yrs7(x.yr):"")+(r.k==="Most titles"?"</div>":"")+'<b>'+(x.duo?esc(x.by)+" <em>and</em> ":"")+esc(x.who)+(x.over?' <em>over</em> '+esc(x.over):"")+(tied>0?" <em>and "+tied+" more</em>":"")+'</b><span class="wh">'+esc(x.over||x.duo?x.when:x.when?(x.sub?x.sub+" · ":"")+x.when:x.sub)+"</span>"+(i?"":"</div>")+"</button>"}).join("")+
   '</div>';
  var wall=el.querySelector(".wall"),cards=[].slice.call(wall.children);
