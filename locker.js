@@ -155,11 +155,11 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   // the same piece repeated in all lockers
   const tmp = new THREE.Matrix4();
   // lights of the selected locker: strips, the glow they throw on the wall, shelf edges, the lit words on the bench
-  const LIT8 = [], WHITE8 = new THREE.Color(1, 1, 1), UP8 = B ? { strip: 3.2, wash: .55, word: 2.3 } : { strip: 4, wash: 1.45, word: 2.3 }, lit8 = seats.map(() => 0), col8 = new THREE.Color();
+  const LIT8 = [], WHITE8 = new THREE.Color(1, 1, 1), UP8 = { strip: 3.2, wash: .55, word: 2.3 }, lit8 = seats.map(() => 0), col8 = new THREE.Color();
   const words8 = m => { m.userData.lit8 = 1; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_INSTANCING_COLOR\ntotalEmissiveRadiance *= vColor;\n#endif'); }; return m; };
   const sign8 = m => { const u = m.userData.up8 = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.up8 = u; s.fragmentShader = 'uniform float up8;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nif (vMapUv.x > .309) diffuseColor.rgb *= 1. + up8 * smoothstep(.3, .75, dot(sampledDiffuseColor.rgb, vec3(.333)));'); }; return m; };
   let snap8 = false;
-  function lights8(dt) { let ch = false; for (let i = 0; i < N; i++) { const t = i === open && !into ? (near ? .12 : 1) : 0; if (lit8[i] === t) continue; const d = t - lit8[i]; lit8[i] = calm || snap8 || Math.abs(d) < .004 ? t : lit8[i] + d * (1 - Math.exp(-dt * (d > 0 ? 4.5 : 6))); ch = true; plates[i].material.userData.up8.value = 2.7 * lit8[i]; for (const [m, up] of LIT8) m.setColorAt(i, col8.setScalar(1 + (up - 1) * lit8[i])); } if (ch) { for (const [m] of LIT8) m.instanceColor.needsUpdate = true; dirty = Math.max(dirty, 2); } const top = Math.max(...lit8); case8.intensity = (B ? .35 : 1.6) * top; halo8.strength = B ? .17 - .05 * top : .2 + .04 * top; if (top) { const a = clamp(pos, 0, N - 1), i = Math.floor(a), j = Math.min(N - 1, i + 1); case8.position.set(CASE.x, 1.75, .34).applyMatrix4(seats[i]).lerp(v8.set(CASE.x, 1.75, .34).applyMatrix4(seats[j]), a - i); } }
+  function lights8(dt) { let ch = false; for (let i = 0; i < N; i++) { const t = i === open && !into ? (near ? .12 : 1) : 0; if (lit8[i] === t) continue; const d = t - lit8[i]; lit8[i] = calm || snap8 || Math.abs(d) < .004 ? t : lit8[i] + d * (1 - Math.exp(-dt * (d > 0 ? 4.5 : 6))); ch = true; plates[i].material.userData.up8.value = 2.7 * lit8[i]; for (const [m, up] of LIT8) m.setColorAt(i, col8.setScalar(1 + (up - 1) * lit8[i])); } if (ch) { for (const [m] of LIT8) m.instanceColor.needsUpdate = true; dirty = Math.max(dirty, 2); } const top = Math.max(...lit8); case8.intensity = (B ? .35 : .5) * top; halo8.strength = B ? .17 - .05 * top : .2 - .08 * top; if (top) { const a = clamp(pos, 0, N - 1), i = Math.floor(a), j = Math.min(N - 1, i + 1); case8.position.set(CASE.x, 1.75, .34).applyMatrix4(seats[i]).lerp(v8.set(CASE.x, 1.75, .34).applyMatrix4(seats[j]), a - i); } }
   const halo8 = new UnrealBloomPass(new THREE.Vector2(256, 256), .2, .5, .95), v8 = new THREE.Vector3(), case8 = new THREE.PointLight('#e3ecff', 0, 2.6, 1.7); scene.add(case8);
   // computers: the open locker is lit by its own strips and one spotlight, and the ones beside it dim
   const rg = B && new THREE.Group(), RA = [], beams = []; let rv = 0, nr = 1, rp = -9, sp8 = null, foc = null;
@@ -168,8 +168,16 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     for (const [x, y, z, w, h, tx, ty, tz, k] of [[l0, yy, 0, .05, 1.6, CASE.x + .1, yy, -.42, 30], [r0, yy, 0, .05, 1.6, CASE.x - .1, yy, -.42, 30], [CASE.x, CASE.top - .03, 0, CASE.w, .05, CASE.x, 1.3, -.4, 26], [CASE.x, 1.7, 1.5, 1.3, .9, CASE.x, 1.4, -.4, .6]]) { const a = new THREE.RectAreaLight("#e6eeff", 0, w, h); a.position.set(x, y, z); rg.add(a); a.lookAt(tx, ty, tz); a.userData.k = k; RA.push(a); }
     sp8 = new THREE.SpotLight("#eef3ff", 0, 6, .42, .75, 1.2); sp8.position.set(CASE.x - .85, 2.75, 2.1); sp8.target.position.set(CASE.x, 1.35, -.4); sp8.castShadow = true; sp8.shadow.mapSize.set(1024, 1024); sp8.shadow.bias = -.0004; sp8.shadow.normalBias = .004; sp8.shadow.radius = 5; sp8.shadow.camera.near = .3; sp8.shadow.autoUpdate = false; rg.add(sp8, sp8.target);
   }
+  // phones: the same amount of light on an open locker. the room's own lights go down while it is open and one light stays on the case
+  const one8 = B ? null : new THREE.SpotLight("#eef3ff", 0, 6, .42, .75, 1.2), room8 = []; if (one8) scene.add(one8, one8.target);
+  function phone8(dt) {
+    const t = open >= 0 && !into ? 1 : 0; if (rv !== t) { rv = calm || snap8 || Math.abs(t - rv) < .004 ? t : rv + (t - rv) * (1 - Math.exp(-dt * (t ? 4.5 : 6))); dirty = Math.max(dirty, 2); }
+    const c = near ? .55 : 1; if (nr !== c) { nr = calm || Math.abs(c - nr) < .004 ? c : nr + (c - nr) * (1 - Math.exp(-dt * 5)); dirty = Math.max(dirty, 2); }
+    const a = clamp(pos, 0, N - 1); if (rv && Math.abs(a - rp) > .0008) { rp = a; const m = seat(a); one8.position.set(CASE.x - .85, 2.75, 2.1).applyMatrix4(m); one8.target.position.set(CASE.x, 1.35, -.4).applyMatrix4(m); one8.target.updateMatrixWorld(); }
+    one8.intensity = 24 * rv * nr * (1 - .8 * Math.sin(Math.PI * (a - Math.floor(a)))); for (const [l, hi, lo] of room8) l.intensity = hi + (lo - hi) * rv;
+  }
   function rig8(dt) {
-    if (!B) return; const t = open >= 0 && !into ? 1 : 0; if (rv !== t) { rv = calm || snap8 || Math.abs(t - rv) < .004 ? t : rv + (t - rv) * (1 - Math.exp(-dt * (t ? 4.5 : 6))); dirty = Math.max(dirty, 2); }
+    if (!B) return phone8(dt); const t = open >= 0 && !into ? 1 : 0; if (rv !== t) { rv = calm || snap8 || Math.abs(t - rv) < .004 ? t : rv + (t - rv) * (1 - Math.exp(-dt * (t ? 4.5 : 6))); dirty = Math.max(dirty, 2); }
     const a = clamp(pos, 0, N - 1); if (rv && Math.abs(a - rp) > .0008) { rp = a; rg.matrix.copy(seat(a)); rg.updateMatrixWorld(true); sp8.shadow.needsUpdate = gl.shadowMap.needsUpdate = true; }
     const c = near ? .55 : 1; if (nr !== c) { nr = calm || Math.abs(c - nr) < .004 ? c : nr + (c - nr) * (1 - Math.exp(-dt * 5)); dirty = Math.max(dirty, 2); } const k = rv * nr * (1 - .8 * Math.sin(Math.PI * (a - Math.floor(a))));      // softer up close, and between two lockers
     for (const l of RA) l.intensity = l.userData.k * k; sp8.intensity = 24 * k; for (const b of beams) b.visible = rv < .5;
@@ -299,6 +307,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   const key = new THREE.SpotLight("#f3f6ff", B ? 46 : 150, 22, 1.45, .8, 1.7); key.position.set(0, 3.95, cz + 2.4); key.target.position.set(0, .6, -R); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.radius = 5; key.shadow.camera.near = .5; scene.add(key, key.target);
   [-58, -29, 0, 29, 58].forEach(d => { const t = d * Math.PI / 180, l = new THREE.PointLight("#f3f6ff", B ? 1.1 : 4.2, 5, 1.8); l.position.set(Math.sin(t) * (R - 1), 2.9, -Math.cos(t) * (R - 1)); scene.add(l); });
 
+  if (!B) scene.traverse(o => { if (o.isHemisphereLight) room8.push([o, .62, .3]); else if (o === key) room8.push([o, 150, 62]); else if (o.isPointLight && o !== case8) room8.push([o, 4.2, 1.6]); });
   /* ---------- camera ---------- */
   const comp = new EffectComposer(gl, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
   comp.addPass(new RenderPass(scene, cam)); let ao = null;
