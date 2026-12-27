@@ -9,6 +9,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
+const BOLD = matchMedia("(min-width: 961px) and (hover: hover) and (pointer: fine)").matches; let GTAO = null;
 const NAVY = "#0c2350", DEEP = "#071634", ORANGE = "#e8590c";
 const FONT = '"Saira Extra Condensed","Arial Narrow",sans-serif';
 const R = 8, STEP = 13.6 * Math.PI / 180, W = 2 * R * Math.tan(STEP / 2);   // room radius, angle and width of one locker (metres)
@@ -116,6 +117,8 @@ void main(){
 export async function start({ stage, players, intro, onReady, onOpen, onPoint, onName, panes = () => [], foot = () => 0 }) {
   await Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 20px ${FONT}`))).catch(() => {});
   const late = new Promise(r => setTimeout(r, 5000)), pics = await Promise.all(players.map(p => p.pic ? Promise.race([late, fetch(p.pic).then(r => r.ok ? r.blob() : null).then(b => b && createImageBitmap(b)).catch(() => null)]) : null));
+  if (BOLD) try { const [a, b] = await Promise.all([import("three/addons/lights/RectAreaLightUniformsLib.js"), import("three/addons/postprocessing/GTAOPass.js")]); a.RectAreaLightUniformsLib.init(); GTAO = b.GTAOPass; } catch { GTAO = null; }
+  const B = !!GTAO; let q8 = 0; try { if (B) q8 = +sessionStorage.getItem("jb-gfx") || 0; } catch {}
   const gl = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); stage.appendChild(gl.domElement);
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#07080b"); const cam = new THREE.PerspectiveCamera(60, 1, .05, 60);
@@ -142,8 +145,8 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     x.strokeStyle = "rgba(255,255,255,.75)"; x.lineWidth = 2; [[[58, 170], [58, 440]], [[198, 170], [198, 440]], [[58, 170], [198, 170]], [[58, 440], [198, 440]], [[128, 0], [58, 170]], [[128, 0], [198, 170]]].forEach(l => { x.beginPath(); x.moveTo(...l[0]); x.lineTo(...l[1]); x.stroke(); }); }
   const cryT = texOf(cry); cryT.repeat.set(1 / .08, 1 / .18); cryT.offset.set(.5, .02); cryT.wrapS = cryT.wrapT = THREE.ClampToEdgeWrapping;
   const M = {
-    satin: std({ color: "#14171d", roughness: .34, metalness: .35 }), gun: std({ map: darkTex, roughness: .34, metalness: .92 }), dark: std({ color: "#08090c", roughness: .7 }), glow: new THREE.MeshBasicMaterial({ color: new THREE.Color("#dfeaff").multiplyScalar(1.55) }), blue: new THREE.MeshBasicMaterial({ color: new THREE.Color("#2f6bff").multiplyScalar(1.3) }),
-    steel: std({ map: steelTex, roughness: .26, metalness: 1 }), hide: std({ map: texOf(Q[0]), bumpMap: texOf(Q[1], 1, 1, false), bumpScale: 7, roughness: .46, envMapIntensity: .5 }),
+    satin: B ? new THREE.MeshPhysicalMaterial({ color: "#12151b", roughness: .42, metalness: .35, clearcoat: .7, clearcoatRoughness: .16 }) : std({ color: "#14171d", roughness: .34, metalness: .35 }), gun: std({ map: darkTex, roughness: .34, metalness: .92 }), dark: std({ color: "#08090c", roughness: .7 }), glow: new THREE.MeshBasicMaterial({ color: new THREE.Color("#dfeaff").multiplyScalar(1.55) }), blue: new THREE.MeshBasicMaterial({ color: new THREE.Color("#2f6bff").multiplyScalar(1.3) }),
+    steel: std({ map: steelTex, roughness: .26, metalness: 1 }), hide: B ? new THREE.MeshPhysicalMaterial({ map: texOf(Q[0]), bumpMap: texOf(Q[1], 1, 1, false), bumpScale: 16, roughness: .5, envMapIntensity: .9, clearcoat: .35, clearcoatRoughness: .38, sheen: .25, sheenRoughness: .5, sheenColor: "#8fa3c4" }) : std({ map: texOf(Q[0]), bumpMap: texOf(Q[1], 1, 1, false), bumpScale: 7, roughness: .46, envMapIntensity: .5 }),
     shelf: new THREE.MeshStandardMaterial({ color: "#9fb4c8", roughness: .04, metalness: .1, transparent: true, opacity: .22 }), edge: new THREE.MeshBasicMaterial({ color: "#f3f8ff" }),
     led: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.55, 1.58, 1.65) }), slat: std({ color: "#1a1d23", roughness: .62, metalness: .1 }), soffit: std({ color: "#1b1f27", roughness: .5, metalness: .2, side: THREE.DoubleSide }), ring: std({ color: "#a3acb8", roughness: .26, metalness: .7, side: THREE.DoubleSide }),
     silver: std({ color: "#e4e7ea", roughness: .12, metalness: 1, envMap: studio, envMapIntensity: 1.25 }), gold: std({ color: "#eaa827", roughness: .13, metalness: 1, envMap: studio, envMapIntensity: 1.05 }), bronze: std({ color: "#a5602f", roughness: .2, metalness: 1, envMap: studio, envMapIntensity: 1.1 }), black: new THREE.MeshPhysicalMaterial({ color: "#08090b", roughness: .3, clearcoat: 1, clearcoatRoughness: .04, envMap: studio, envMapIntensity: .55 }),
@@ -152,12 +155,26 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   // the same piece repeated in all lockers
   const tmp = new THREE.Matrix4();
   // lights of the selected locker: strips, the glow they throw on the wall, shelf edges, the lit words on the bench
-  const LIT8 = [], WHITE8 = new THREE.Color(1, 1, 1), UP8 = { strip: 4, wash: 1.45, word: 2.3 }, lit8 = seats.map(() => 0), col8 = new THREE.Color();
+  const LIT8 = [], WHITE8 = new THREE.Color(1, 1, 1), UP8 = B ? { strip: 3.2, wash: .55, word: 2.3 } : { strip: 4, wash: 1.45, word: 2.3 }, lit8 = seats.map(() => 0), col8 = new THREE.Color();
   const words8 = m => { m.userData.lit8 = 1; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_INSTANCING_COLOR\ntotalEmissiveRadiance *= vColor;\n#endif'); }; return m; };
   const sign8 = m => { const u = m.userData.up8 = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.up8 = u; s.fragmentShader = 'uniform float up8;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nif (vMapUv.x > .309) diffuseColor.rgb *= 1. + up8 * smoothstep(.3, .75, dot(sampledDiffuseColor.rgb, vec3(.333)));'); }; return m; };
   let snap8 = false;
-  function lights8(dt) { let ch = false; for (let i = 0; i < N; i++) { const t = i === open && !into ? (near ? .12 : 1) : 0; if (lit8[i] === t) continue; const d = t - lit8[i]; lit8[i] = calm || snap8 || Math.abs(d) < .004 ? t : lit8[i] + d * (1 - Math.exp(-dt * (d > 0 ? 4.5 : 6))); ch = true; plates[i].material.userData.up8.value = 2.7 * lit8[i]; for (const [m, up] of LIT8) m.setColorAt(i, col8.setScalar(1 + (up - 1) * lit8[i])); } if (ch) { for (const [m] of LIT8) m.instanceColor.needsUpdate = true; dirty = Math.max(dirty, 2); } const top = Math.max(...lit8); case8.intensity = 1.6 * top; halo8.strength = .2 + .04 * top; if (top) { const a = clamp(pos, 0, N - 1), i = Math.floor(a), j = Math.min(N - 1, i + 1); case8.position.set(CASE.x, 1.75, .34).applyMatrix4(seats[i]).lerp(v8.set(CASE.x, 1.75, .34).applyMatrix4(seats[j]), a - i); } }
+  function lights8(dt) { let ch = false; for (let i = 0; i < N; i++) { const t = i === open && !into ? (near ? .12 : 1) : 0; if (lit8[i] === t) continue; const d = t - lit8[i]; lit8[i] = calm || snap8 || Math.abs(d) < .004 ? t : lit8[i] + d * (1 - Math.exp(-dt * (d > 0 ? 4.5 : 6))); ch = true; plates[i].material.userData.up8.value = 2.7 * lit8[i]; for (const [m, up] of LIT8) m.setColorAt(i, col8.setScalar(1 + (up - 1) * lit8[i])); } if (ch) { for (const [m] of LIT8) m.instanceColor.needsUpdate = true; dirty = Math.max(dirty, 2); } const top = Math.max(...lit8); case8.intensity = (B ? .35 : 1.6) * top; halo8.strength = B ? .17 - .05 * top : .2 + .04 * top; if (top) { const a = clamp(pos, 0, N - 1), i = Math.floor(a), j = Math.min(N - 1, i + 1); case8.position.set(CASE.x, 1.75, .34).applyMatrix4(seats[i]).lerp(v8.set(CASE.x, 1.75, .34).applyMatrix4(seats[j]), a - i); } }
   const halo8 = new UnrealBloomPass(new THREE.Vector2(256, 256), .2, .5, .95), v8 = new THREE.Vector3(), case8 = new THREE.PointLight('#e3ecff', 0, 2.6, 1.7); scene.add(case8);
+  // computers: the open locker is lit by its own strips and one spotlight, and the ones beside it dim
+  const rg = B && new THREE.Group(), RA = [], beams = []; let rv = 0, nr = 1, rp = -9, sp8 = null, foc = null;
+  if (B) {
+    rg.matrixAutoUpdate = false; scene.add(rg); const yy = 1.49, l0 = CASE.x - CASE.w / 2 + .02, r0 = CASE.x + CASE.w / 2 - .02;
+    for (const [x, y, z, w, h, tx, ty, tz, k] of [[l0, yy, 0, .05, 1.6, CASE.x + .1, yy, -.42, 30], [r0, yy, 0, .05, 1.6, CASE.x - .1, yy, -.42, 30], [CASE.x, CASE.top - .03, 0, CASE.w, .05, CASE.x, 1.3, -.4, 26], [CASE.x, 1.7, 1.5, 1.3, .9, CASE.x, 1.4, -.4, .6]]) { const a = new THREE.RectAreaLight("#e6eeff", 0, w, h); a.position.set(x, y, z); rg.add(a); a.lookAt(tx, ty, tz); a.userData.k = k; RA.push(a); }
+    sp8 = new THREE.SpotLight("#eef3ff", 0, 6, .42, .75, 1.2); sp8.position.set(CASE.x - .85, 2.75, 2.1); sp8.target.position.set(CASE.x, 1.35, -.4); sp8.castShadow = true; sp8.shadow.mapSize.set(1024, 1024); sp8.shadow.bias = -.0004; sp8.shadow.normalBias = .004; sp8.shadow.radius = 5; sp8.shadow.camera.near = .3; sp8.shadow.autoUpdate = false; rg.add(sp8, sp8.target);
+  }
+  function rig8(dt) {
+    if (!B) return; const t = open >= 0 && !into ? 1 : 0; if (rv !== t) { rv = calm || snap8 || Math.abs(t - rv) < .004 ? t : rv + (t - rv) * (1 - Math.exp(-dt * (t ? 4.5 : 6))); dirty = Math.max(dirty, 2); }
+    const a = clamp(pos, 0, N - 1); if (rv && Math.abs(a - rp) > .0008) { rp = a; rg.matrix.copy(seat(a)); rg.updateMatrixWorld(true); sp8.shadow.needsUpdate = gl.shadowMap.needsUpdate = true; }
+    const c = near ? .55 : 1; if (nr !== c) { nr = calm || Math.abs(c - nr) < .004 ? c : nr + (c - nr) * (1 - Math.exp(-dt * 5)); dirty = Math.max(dirty, 2); } const k = rv * nr * (1 - .8 * Math.sin(Math.PI * (a - Math.floor(a))));      // softer up close, and between two lockers
+    for (const l of RA) l.intensity = l.userData.k * k; sp8.intensity = 24 * k; for (const b of beams) b.visible = rv < .5;
+  }
+  function dim8() { if (!B) return; const u = foc.uniforms; u.a.value = rv; if (rv) { const m = seat(clamp(pos, 0, N - 1)); u.e.value.set(v8.set(-W / 2 - .05, 1.6, .1).applyMatrix4(m).project(cam).x * .5 + .5, v8.set(W / 2 + .05, 1.6, .1).applyMatrix4(m).project(cam).x * .5 + .5); } }
   function each(geo, mat, x, y, z, shadow = true) { const m = new THREE.InstancedMesh(geo, mat, N); seats.forEach((s, i) => m.setMatrixAt(i, tmp.multiplyMatrices(s, new THREE.Matrix4().makeTranslation(x, y, z)))); m.castShadow = m.receiveShadow = shadow; m.frustumCulled = false; scene.add(m); if (mat.isMeshBasicMaterial || mat.userData.lit8) { seats.forEach((s, i) => m.setColorAt(i, WHITE8)); m.instanceColor.setUsage(THREE.DynamicDrawUsage); LIT8.push([m, mat === M.glow || mat === M.led ? UP8.strip : mat.isMeshBasicMaterial ? UP8.wash : UP8.word]); } return m; }
   const box = (w, h, d, r = 0) => r ? new RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d);
 
@@ -229,8 +246,14 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     // the base of the lockers and the stone disc darken the carpet right beside them
     x.lineWidth = 9; for (let k = 0; k < 9; k++) { x.strokeStyle = "rgba(0,0,0,.07)"; x.lineWidth = 6 + k * 5; x.beginPath(); x.arc(256, 256, 256 * (R - .1) / (R + 1), 0, 7); x.stroke(); } }
   const wearT = texOf(wear, 1, 1, false); wearT.channel = 0;
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(R + 1, 96), std({ map: texOf(Cp[0], 15, 15), bumpMap: texOf(Cp[1], 15, 15, false), bumpScale: 5, aoMap: wearT, aoMapIntensity: 1, roughness: 1, envMapIntensity: .3 }));
-  floor.material.onBeforeCompile = q => { q.uniforms.tWear = { value: wearT }; q.vertexShader = q.vertexShader.replace("void main() {", "varying vec2 vW; void main() { vW = uv;"); q.fragmentShader = q.fragmentShader.replace("void main() {", "uniform sampler2D tWear; varying vec2 vW; void main() {").replace("#include <map_fragment>", "#include <map_fragment>\n diffuseColor.rgb *= 3.1 * texture2D(tWear, vW).r;"); }; delete floor.material.aoMap; floor.material.aoMap = null; floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const floor = !B ? new THREE.Mesh(new THREE.CircleGeometry(R + 1, 96), std({ map: texOf(Cp[0], 15, 15), bumpMap: texOf(Cp[1], 15, 15, false), bumpScale: 5, aoMap: wearT, aoMapIntensity: 1, roughness: 1, envMapIntensity: .3 })) : new THREE.Mesh(new THREE.CircleGeometry(R + 1, 96), std({ map: texOf(marble(1024, .55), 5, 5), color: "#8c96a8", roughness: .3, metalness: .2, envMapIntensity: .12 }));
+  if (B) floor.material.onBeforeCompile = q => { q.uniforms.tRef = mir.tex; q.uniforms.rs = mir.res; q.fragmentShader = q.fragmentShader.replace("void main() {", "uniform sampler2D tRef; uniform vec2 rs; void main() {").replace("#include <opaque_fragment>", `
+      vec2 ru = gl_FragCoord.xy / rs; ru.y = 1. - ru.y; vec3 rc = vec3(0.); float rw = 0., far = smoothstep(1.5, 7., length(vViewPosition));
+      for (int i = 0; i < 24; i++) { float f = (float(i) + .5) / 24., a = float(i) * 2.39996, w = exp(-2. * f); rc += min(texture2D(tRef, ru + vec2(cos(a) * .45, sin(a) * 1.5) * sqrt(f) * mix(.010, .004, far)).rgb, vec3(3.)) * w; rw += w; }
+      float fr = .3 + .7 * pow(max(1e-4, 1. - saturate(dot(normal, normalize(vViewPosition)))), 2.4);
+      outgoingLight = outgoingLight * .55 + rc / rw * fr * .85;
+      #include <opaque_fragment>`); }; else {
+  floor.material.onBeforeCompile = q => { q.uniforms.tWear = { value: wearT }; q.vertexShader = q.vertexShader.replace("void main() {", "varying vec2 vW; void main() { vW = uv;"); q.fragmentShader = q.fragmentShader.replace("void main() {", "uniform sampler2D tWear; varying vec2 vW; void main() {").replace("#include <map_fragment>", "#include <map_fragment>\n diffuseColor.rgb *= 3.1 * texture2D(tWear, vW).r;"); }; } delete floor.material.aoMap; floor.material.aoMap = null; floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   { const n = 1536, c = marble(n, 2.1), x = c.getContext("2d"), t = cv(n, n), y = t.getContext("2d"), g = y.createLinearGradient(0, 0, n, n); y.translate(n / 2, n / 2); g.addColorStop(0, "#c3cad4"); g.addColorStop(.5, "#858e9b"); g.addColorStop(1, "#b9c1cc"); emblem(y, 690, g, "#0a0c11"); x.drawImage(t, 0, 0);      // black stone with the league mark inlaid in steel
     const m = new THREE.Mesh(new THREE.CircleGeometry(2.7, 96), std({ map: texOf(c), roughness: .09, metalness: .25, envMapIntensity: 1.5 })); m.rotation.x = -Math.PI / 2; m.position.set(0, .012, -2.2); m.receiveShadow = true; scene.add(m); disc = m; m.material.envMapIntensity = .25; m.material.roughness = .22;
     m.material.onBeforeCompile = q => { q.uniforms.tRef = mir.tex; q.uniforms.rs = mir.res; q.fragmentShader = q.fragmentShader.replace("void main() {", "uniform sampler2D tRef; uniform vec2 rs; void main() {").replace("#include <opaque_fragment>", `
@@ -263,17 +286,31 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     const plate = (r, yy, mat) => { const p = new THREE.Mesh(new THREE.CircleGeometry(r, 96), mat); p.rotation.x = Math.PI / 2; p.position.set(0, yy, cz); scene.add(p); return p; };
     plate(2.47, y + .36, new THREE.MeshBasicMaterial({ map: texOf(c) })); const am = new THREE.CanvasTexture(mark); am.anisotropy = 8;
     for (let i = 0; i < 7; i++) plate(2.2, y + .08 - i * .012, i === 6 ? new THREE.MeshBasicMaterial({ map: am, alphaTest: .5, color: new THREE.Color(1.22, 1.24, 1.28) }) : new THREE.MeshBasicMaterial({ map: am, alphaTest: .5, color: "#8e9aa9" })); }
+  if (B) {      // a short glow under every hanging light and a spotlight on every locker
+    const g = new THREE.CylinderGeometry(.045, .3, 3.2, 40, 1, true), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: "varying float h; varying vec3 n, v; void main() { h = uv.y; vec4 p = modelViewMatrix * vec4(position, 1.); v = -p.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * p; }", fragmentShader: "varying float h; varying vec3 n, v; void main() { float e = abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(vec3(.72, .84, 1.) * pow(max(e, 1e-4), 2.6) * (.012 + .34 * pow(max(h, 1e-4), 9.)), 1.); }" });
+    for (let i = 0; i <= N; i++) { const t = (i - N / 2) * STEP, r = R - .62, b = new THREE.Mesh(g, m); b.position.set(Math.sin(t) * r, 1.62, -Math.cos(t) * r); b.renderOrder = 5; scene.add(b); beams.push(b); }
+    for (let i = 0; i < N; i++) { const t = ang(i), x = Math.sin(t), z = -Math.cos(t), l = new THREE.SpotLight("#f1f5ff", 34, 6, .62, .75, 1.3); l.position.set(x * (R - 1.7), 3.3, z * (R - 1.7)); l.target.position.set(x * (R - .1), 1.05, z * (R - .1)); scene.add(l, l.target); }
+  }
   // hanging can lights
   { const n = N + 1, a = new THREE.InstancedMesh(cyl(.055, .055, .2, 24), M.dark, n), b = new THREE.InstancedMesh(at(new THREE.CircleGeometry(.045, 24), 0, 0, 0, Math.PI / 2), M.led, n); for (let i = 0; i < n; i++) { const t = (i - N / 2) * STEP, r = R - .62; a.setMatrixAt(i, tmp.makeTranslation(Math.sin(t) * r, 3.33, -Math.cos(t) * r)); b.setMatrixAt(i, tmp.makeTranslation(Math.sin(t) * r, 3.228, -Math.cos(t) * r)); } scene.add(a, b); }
 
   /* light */
-  scene.add(new THREE.HemisphereLight("#e8eefa", "#2a2b30", .62));
-  const key = new THREE.SpotLight("#f3f6ff", 150, 22, 1.45, .8, 1.7); key.position.set(0, 3.95, cz + 2.4); key.target.position.set(0, .6, -R); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.radius = 5; key.shadow.camera.near = .5; scene.add(key, key.target);
-  [-58, -29, 0, 29, 58].forEach(d => { const t = d * Math.PI / 180, l = new THREE.PointLight("#f3f6ff", 4.2, 5, 1.8); l.position.set(Math.sin(t) * (R - 1), 2.9, -Math.cos(t) * (R - 1)); scene.add(l); });
+  scene.add(new THREE.HemisphereLight(B ? "#cfdcf6" : "#e8eefa", B ? "#14161c" : "#2a2b30", B ? .26 : .62));
+  const key = new THREE.SpotLight("#f3f6ff", B ? 46 : 150, 22, 1.45, .8, 1.7); key.position.set(0, 3.95, cz + 2.4); key.target.position.set(0, .6, -R); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.radius = 5; key.shadow.camera.near = .5; scene.add(key, key.target);
+  [-58, -29, 0, 29, 58].forEach(d => { const t = d * Math.PI / 180, l = new THREE.PointLight("#f3f6ff", B ? 1.1 : 4.2, 5, 1.8); l.position.set(Math.sin(t) * (R - 1), 2.9, -Math.cos(t) * (R - 1)); scene.add(l); });
 
   /* ---------- camera ---------- */
   const comp = new EffectComposer(gl, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
-  comp.addPass(new RenderPass(scene, cam)); comp.addPass(halo8); comp.addPass(new OutputPass()); const glass = new ShaderPass(GLASS); glass.enabled = false; comp.addPass(glass); if (matchMedia("(prefers-reduced-transparency: reduce)").matches) glass.uniforms.solid.value = .85;
+  comp.addPass(new RenderPass(scene, cam)); let ao = null;
+  if (B) {
+    ao = new GTAO(scene, cam, 4, 4); ao.blendIntensity = .95; ao.updateGtaoMaterial({ radius: .22, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12, distanceFallOff: 1, screenSpaceRadius: false }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, radiusExponent: 1.4, rings: 2, samples: 12 });
+    const ov = ao.overrideVisibility.bind(ao), ss = ao.setSize.bind(ao); ao.setSize = (w, h) => ss(Math.max(4, w >> 1), Math.max(4, h >> 1));      // half size is plenty for soft corner shading
+    let flat = null; ao.overrideVisibility = function () { ov(); if (!flat) { flat = []; scene.traverse(o => { if (o.material && (o.material.transparent || o.material.isMeshBasicMaterial)) flat.push(o); }); } for (const o of flat) { this._visibilityCache.set(o, o.visible); o.visible = false; } };
+    comp.addPass(ao);
+  }
+  comp.addPass(halo8); comp.addPass(new OutputPass());
+  if (B) { foc = new ShaderPass({ uniforms: { tDiffuse: { value: null }, a: { value: 0 }, e: { value: new THREE.Vector2(0, 1) } }, vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }", fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 e; uniform float a; varying vec2 vUv;
+    void main() { float m = a * max(smoothstep(0., .1, e.x - vUv.x), smoothstep(0., .1, vUv.x - e.y)); vec3 c = texture2D(tDiffuse, vUv).rgb * (1. - .42 * m); vec2 d = (vUv - .5) * vec2(1.05, 1.); c *= 1. - .55 * smoothstep(.32, .85, length(d)); c = mix(c, c * c * (3. - 2. * c), .3); gl_FragColor = vec4(c, 1.); }` }); comp.addPass(foc); } const glass = new ShaderPass(GLASS); glass.enabled = false; comp.addPass(glass); if (matchMedia("(prefers-reduced-transparency: reduce)").matches) glass.uniforms.solid.value = .85;
   const eye = new THREE.Vector3(0, 1.75, 5.6), HOME = eye.clone(), look = { yaw: 0, pitch: .05, fov: 60 }, want = { eye: eye.clone(), yaw: 0, pitch: .05, fov: 60 };
   let open = -1, item = null, yaw = 0, maxYaw = 0, base = 60, dirty = 3, down = null, moved = false;
   let pos = 0, goal = 0, rate = 5, yawGoal = 0;       // pos: which locker the camera faces, as a decimal, so it can glide along the whole row
@@ -300,8 +337,8 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   }
   let size8 = '';
   function resize() {
-    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ratio = Math.min(devicePixelRatio || 1, 2); const k8 = w + 'x' + h + 'x' + ratio; if (k8 === size8) { dirty = 3; return; } size8 = k8;
-    gl.setPixelRatio(ratio); gl.setSize(w, h); comp.setPixelRatio(ratio); comp.setSize(w, h); cam.aspect = w / h; mir.rt.setSize(w * ratio / 3 | 0, h * ratio / 3 | 0); mir.res.value.set(Math.floor(w * ratio), Math.floor(h * ratio));
+    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ratio = Math.min(devicePixelRatio || 1, B ? [2, 1.5, 1.15, .85][q8] : 2); if (ao) ao.enabled = q8 < 2; const k8 = w + 'x' + h + 'x' + ratio; if (k8 === size8) { dirty = 3; return; } size8 = k8;
+    gl.setPixelRatio(ratio); gl.setSize(w, h); comp.setPixelRatio(ratio); comp.setSize(w, h); cam.aspect = w / h; mir.rt.setSize(w * ratio / (B ? 1.6 + .4 * q8 : 3) | 0, h * ratio / (B ? 1.6 + .4 * q8 : 3) | 0); mir.res.value.set(Math.floor(w * ratio), Math.floor(h * ratio));
     const half = 49 * Math.PI / 180; base = Math.max(46, Math.min(73, 2 * Math.atan(Math.tan(half) / cam.aspect) * 180 / Math.PI)); const hf = Math.atan(Math.tan(base * Math.PI / 360) * cam.aspect); maxYaw = Math.max(.06, half - hf + .02);
     yaw = yawGoal = clamp(yaw, -maxYaw, maxYaw); aim(); if (first) { eye.copy(want.eye); look.yaw = want.yaw; look.pitch = want.pitch; look.fov = want.fov; first = false; }
   }
@@ -323,6 +360,11 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   // entrance: the room lights come up together while the camera glides in
   function skip() { if (enter >= 1) return false; enter = 1; gl.toneMappingExposure = 1; dirty = 3; onReady(); return true; }
   if (intro) { gl.toneMappingExposure = .02; ["pointerdown", "keydown", "wheel"].forEach(n => addEventListener(n, () => { if (skip() && n === "pointerdown") swallow = true; }, { once: true, passive: true, capture: true })); } else onReady();
+  let n8 = 0, sum8 = 0, last8 = 0;
+  function pace8(real) {
+    const now = performance.now(), run = now - last8 < 250; last8 = now; if (!run || real > .4) { n8 = sum8 = 0; return; } if (++n8 <= 12) return; sum8 += real; if (n8 < 42) return;
+    const avg = sum8 / 30; n8 = sum8 = 0; if (avg > .0265 && q8 < 3) { q8 = Math.min(3, q8 + (avg > .06 ? 2 : 1)); try { sessionStorage.setItem("jb-gfx", q8); } catch {} size8 = ""; resize(); dirty = 3; }
+  }
   function draw(dt, real = dt) {
     if (enter < 1) {
       enter = Math.min(1, enter + Math.min(.12, real) / 2.1); const s = enter * 2.1, e = 1 - Math.pow(1 - enter, 3);
@@ -335,7 +377,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     if (!down && !pinch && open < 0 && Math.abs(yawGoal - yaw) > .0002) { yaw += (yawGoal - yaw) * (calm ? 1 : 1 - Math.exp(-dt * 4)); sliding = true; aim(); }
     if (near && !down && !pinch && Math.hypot(near.gx - near.x, near.gy - near.y) > .0004) { const e = calm ? 1 : 1 - Math.exp(-dt * 5); near.x += (near.gx - near.x) * e; near.y += (near.gy - near.y) * e; sliding = true; closest(); aim(); }
     if (!sliding) fast = Math.max(0, fast - dt * 3);
-    lights8(dt); const x0 = eye.x, y0 = eye.y, z0 = eye.z;
+    lights8(dt); rig8(dt); const x0 = eye.x, y0 = eye.y, z0 = eye.z;
     if (glideT) {
       const g = glideT; if (g.hold > 0) g.hold -= dt; else g.t = Math.min(1, g.t + dt / g.len); const e = g.soft ? 1 - (1 - g.t) ** 3 : g.t < .5 ? 4 * g.t ** 3 : 1 - (2 - 2 * g.t) ** 3 / 2;
       eye.lerpVectors(g.eye, want.eye, e); look.yaw = g.yaw + spin(want.yaw - g.yaw) * e; look.pitch = g.pitch + (want.pitch - g.pitch) * e; look.fov = g.fov + (want.fov - g.fov) * e; dirty = 3; if (into && !into.told && g.t >= .92) { into.told = 1; into.done(); } if (g.t >= 1) glideT = null;
@@ -344,7 +386,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     if (gap < .0006 && dirty <= 0) { speed = 0; return; } dirty--;
     if (!glideT) eye.lerp(want.eye, k), look.yaw += dy * k; if (!glideT) look.pitch += (want.pitch - look.pitch) * k, look.fov += (want.fov - look.fov) * k;
     speed = Math.hypot(eye.x - x0, eye.y - y0, eye.z - z0) / Math.max(dt, .001);
-    cam.position.copy(eye); cam.rotation.set(look.pitch, -look.yaw, 0, "YXZ"); cam.fov = look.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); lens(place(), dt); if (open < 0 || pull || glideT) mirror(); comp.render(dt);
+    cam.position.copy(eye); cam.rotation.set(look.pitch, -look.yaw, 0, "YXZ"); cam.fov = look.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); dim8(); lens(place(), dt); if (open < 0 || pull || glideT) mirror(); comp.render(dt); if (B) pace8(real);
   }
   // changing zoom level is a timed glide that eases in and out, however fast the pinch or scroll that set it off
   let glideT = null, speed = 0; const level = () => open < 0 ? 0 : near ? 2 : 1;
@@ -425,7 +467,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   }, { passive: false });
 
   // photograph the finished room once so the metal and glass reflect it
-  { const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.1, 40, rt); cc.position.set(0, 1.9, -3); scene.add(cc); const tm = gl.toneMapping; gl.toneMapping = THREE.NoToneMapping; cc.update(gl, scene); gl.toneMapping = tm; scene.environment = pm.fromCubemap(rt.texture).texture; scene.environmentIntensity = 1.35; gl.shadowMap.autoUpdate = false; rt.dispose(); }
+  { const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.1, 40, rt); cc.position.set(0, 1.9, -3); scene.add(cc); const tm = gl.toneMapping; gl.toneMapping = THREE.NoToneMapping; cc.update(gl, scene); gl.toneMapping = tm; scene.environment = pm.fromCubemap(rt.texture).texture; scene.environmentIntensity = 1.35; gl.shadowMap.autoUpdate = false; if (B) key.shadow.autoUpdate = false; rt.dispose(); }
 
   let live = true, seen = true, last = 0; new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) dirty = 3; }).observe(stage); new ResizeObserver(resize).observe(stage); resize();
   (function loop(t) { if (!live) return; requestAnimationFrame(loop); const real = Math.max(0, (t - last) / 1000) || .016; last = t; if (seen && !document.hidden && stage.clientWidth) draw(Math.min(.05, real), real); })(performance.now());
@@ -439,8 +481,8 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   // pull: start right at the picture on name screen i, as the page has it, wait a breath, then glide out to the whole room
   function pullOut(i, x, y, h) {
     intoFace(i, x, y, h, () => {}); eye.copy(into.eye); look.yaw = into.yaw; look.pitch = 0; look.fov = 40; into = null; glideT = null; near = null; open = told = i;
-    openAt(-1); snap8 = true; lights8(1); snap8 = false; yaw = yawGoal = 0; aim(); glideT = { t: 0, hold: 3, soft: false, len: 1.35, eye: eye.clone(), yaw: look.yaw, pitch: 0, fov: 40 }; dirty = 3;
+    openAt(-1); snap8 = true; lights8(1); rig8(1); snap8 = false; yaw = yawGoal = 0; aim(); glideT = { t: 0, hold: 3, soft: false, len: 1.35, eye: eye.clone(), yaw: look.yaw, pitch: 0, fov: 40 }; dirty = 3;
   }
-  const api = { wake() { dirty = 4; if (glideT && glideT.hold) glideT.hold = 0; }, pull: pullOut, into: intoFace, outof, sign: i => { const w = W - .16, r = el.getBoundingClientRect(), q = (x, y) => { v.set((x - 600) / 1200 * w, 2.67 + (200 - y) / 400 * .578, .004).applyMatrix4(seats[i]).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, a = q(0, 0), b = q(372, 400); return [...a, b[0] - a[0], b[1] - a[1]]; }, center() { if (open >= 0) openAt(-1); yaw = yawGoal = 0; aim(); }, open: openAt, step(d) { openAt(open < 0 ? (d > 0 ? 0 : N - 1) : clamp(Math.round(goal) + d, 0, N - 1)); }, point(key) { point(key && items.find(o => o.i === open && o.key === key) || null); }, draw, stop() { live = false; }, spot: (i, y) => { v.set(CASE.x, y, 0).applyMatrix4(seats[i]).project(cam); return v.z > 1 ? null : [(v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight]; }, get lights() { return lit8.map(v => +v.toFixed(2)); }, get index() { return open; }, get at() { return pos; }, get cam() { return [eye.z, look.fov]; }, get near() { return near && { x: near.x, y: near.y, label: item && item.key }; }, where: key => { const o = items.find(o => o.i === open && o.key === key), r = el.getBoundingClientRect(); v.copy(o.pos).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
+  const api = { get gfx() { return { bold: B, q: q8, lit: rv, at: rp }; },  wake() { dirty = 4; if (glideT && glideT.hold) glideT.hold = 0; }, pull: pullOut, into: intoFace, outof, sign: i => { const w = W - .16, r = el.getBoundingClientRect(), q = (x, y) => { v.set((x - 600) / 1200 * w, 2.67 + (200 - y) / 400 * .578, .004).applyMatrix4(seats[i]).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, a = q(0, 0), b = q(372, 400); return [...a, b[0] - a[0], b[1] - a[1]]; }, center() { if (open >= 0) openAt(-1); yaw = yawGoal = 0; aim(); }, open: openAt, step(d) { openAt(open < 0 ? (d > 0 ? 0 : N - 1) : clamp(Math.round(goal) + d, 0, N - 1)); }, point(key) { point(key && items.find(o => o.i === open && o.key === key) || null); }, draw, stop() { live = false; }, spot: (i, y) => { v.set(CASE.x, y, 0).applyMatrix4(seats[i]).project(cam); return v.z > 1 ? null : [(v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight]; }, get lights() { return lit8.map(v => +v.toFixed(2)); }, get index() { return open; }, get at() { return pos; }, get cam() { return [eye.z, look.fov]; }, get near() { return near && { x: near.x, y: near.y, label: item && item.key }; }, where: key => { const o = items.find(o => o.i === open && o.key === key), r = el.getBoundingClientRect(); v.copy(o.pos).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
   return api;
 }
