@@ -157,12 +157,12 @@ export function headset(){const cy=.158,R=.052,g=[];
   // a row of small cuts along the front of the foot
   for(let i=0;i<14;i++)g.push(at(gem(.0062,.0062,.0018),(i-6.5)*.0062,.008,.045));
   const G=join(g);return{glassBack:G,glass:G}}
-export function plunger(label){const b=carved(.1,.085),g=[...b.metal];
+export function plunger(label){const b=carved(.1,.085),g=[],trim=[...b.metal];
   g.push(lathe([[.0385,.0505],[.042,.0508],[.0432,.0525],[.0432,.0555],[.041,.0578],[.0385,.0592],[.0392,.064],[.0418,.071],[.0424,.079],[.0405,.0875],[.036,.0945],[.029,.0995],[.022,.1025],[.0165,.1055],[.0145,.1095],[.0145,.119],[.0135,.121],[.0085,.1222],[.0001,.1225]],40));
   for(const[r,y]of[[.0424,.0665],[.0428,.0835]])g.push(at(new THREE.TorusGeometry(r-.0006,.0012,6,32),0,y,0,Math.PI/2));
   g.push(at(new THREE.TorusGeometry(.0138,.0012,6,32),0,.1205,0,Math.PI/2));
   g.push(flute([[.0072,.12],[.0068,.16],[.0066,.2],[.0068,.235],[.0072,.262]],10,.16));
   for(const y of[.128,.1335,.252,.2575])g.push(at(new THREE.TorusGeometry(.0074,.0014,6,32),0,y,0,Math.PI/2));
   g.push(lathe([[.0001,.258],[.0085,.259],[.0105,.2615],[.0085,.2645],[.0068,.2665],[.0088,.27],[.0112,.2755],[.0108,.2815],[.0075,.2865],[.0001,.2885]]));
-  g.push(...laurel(.1145,.0155,9,.0155,.0034));
-  return{gold:join(g),whiteGold:join([...b.base,...b.deep]),whitePlate:b.panel}}
+  trim.push(...laurel(.1145,.0155,9,.0155,.0034));
+  return{platinum:join(g),gold:join(trim),whiteGold:join([...b.base,...b.deep]),whitePlate:b.panel}}
