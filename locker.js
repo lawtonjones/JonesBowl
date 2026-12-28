@@ -363,6 +363,17 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   let held = null; const hM = new THREE.Matrix4(), hO = new THREE.Matrix4(), hT = new THREE.Matrix4(), hP = new THREE.Vector3(), hQ = new THREE.Quaternion(), hA = new THREE.Quaternion(), hC = new THREE.Vector3(), one9 = new THREE.Vector3(1, 1, 1), eu = new THREE.Euler();
   const home9 = o => new THREE.Matrix4().multiplyMatrices(seats[o.i], new THREE.Matrix4().makeRotationY(o.type === "game" ? .18 : 0).scale(new THREE.Vector3(o.s, o.s, o.s)).setPosition(o.x, o.y, o.z));
   const shade9 = () => { gl.shadowMap.needsUpdate = true; if (sp8) sp8.shadow.needsUpdate = true; };
+  // the championship trophy is modeled a little past halfway, which is all a shelf shows. in the hand it gets a back: its front half, mirrored
+  const zero9 = new THREE.Matrix4().makeScale(0, 0, 0); let cup9 = null;
+  function whole9() {
+    if (cup9) return cup9; const g0 = byType.champion[0].parts[0][0].geometry, at = ["position", "normal", "color"].map(k => g0.attributes[k].array), ix = g0.index.array, out = [[], [], []], key = new Map(), idx = [];
+    const put = (a, b, t) => { const id = a + "_" + b + "_" + t.toFixed(5); let n = key.get(id); if (n === undefined) { n = out[0].length / 3; key.set(id, n); at.forEach((s, k) => { for (let c = 0; c < 3; c++) out[k].push(s[a * 3 + c] + (s[b * 3 + c] - s[a * 3 + c]) * t); }); } return n; }, z = i => at[0][i * 3 + 2];
+    for (let t = 0; t < ix.length; t += 3) { const poly = []; for (let k = 0; k < 3; k++) { const a = ix[t + k], b = ix[t + (k + 1) % 3], za = z(a), zb = z(b); if (za >= 0) poly.push(put(a, a, 0)); if (za >= 0 !== zb >= 0 && za !== 0 && zb !== 0) poly.push(a < b ? put(a, b, za / (za - zb)) : put(b, a, zb / (zb - za))); } for (let k = 2; k < poly.length; k++) idx.push(poly[0], poly[k - 1], poly[k]); }
+    const n = out[0].length / 3, m = idx.length, g = new THREE.BufferGeometry(), all = out.map((s, j) => { const f = new Float32Array(n * 6); f.set(s); f.set(s, n * 3); if (j < 2) for (let i = 0; i < n; i++) f[(n + i) * 3 + 2] *= -1; return f; }), I = new Uint32Array(m * 2);
+    for (let k = 0; k < m; k += 3) { I[k] = idx[k]; I[k + 1] = idx[k + 1]; I[k + 2] = idx[k + 2]; I[m + k] = idx[k] + n; I[m + k + 1] = idx[k + 2] + n; I[m + k + 2] = idx[k + 1] + n; }
+    ["position", "normal", "color"].forEach((k, j) => g.setAttribute(k, new THREE.BufferAttribute(all[j], 3))); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setAttribute("yr8", new THREE.InstancedBufferAttribute(new Float32Array(1), 1));
+    cup9 = new THREE.InstancedMesh(g, CH.silver, 1); cup9.castShadow = cup9.receiveShadow = true; cup9.frustumCulled = false; cup9.visible = false; scene.add(cup9); return cup9;
+  }
   function lift(o) {
     if (held) return; const m = home9(o), s = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Quaternion(); m.decompose(p, q, s); const hh = o.h / 2 / o.s;
     held = { o, t: 0, to: 1, home: m, back: m.clone().invert(), q, s, hh, c: new THREE.Vector3(0, hh, 0).applyMatrix4(m), yaw: calm ? 0 : -2.1, pitch: .06, vy: 0, vp: 0, auto: true, wide: { champion: .27, runner: .17, third: .17, scoring: .13, record: .16, last: .13, game: .3 }[o.type] * o.s };
@@ -371,7 +382,8 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   function drop() { if (!held || !held.to) return !!held; held.to = 0; held.auto = false; held.vy = held.vp = 0; dirty = 3; return true; }
   function turn(dx, dy) { if (!held) return; held.auto = false; const k = 5.4 / Math.min(stage.clientWidth, 760); held.yaw += dx * k; held.pitch = clamp(held.pitch + dy * k * .7, -.35, .75); dirty = 3; }
   function setHeld(m) {
-    const o = held.o; for (const [mesh, k] of o.parts) { mesh.setMatrixAt(k, m); mesh.instanceMatrix.needsUpdate = true; }
+    const o = held.o, up = o.type === "champion" && m !== held.home; if (up) { const c = whole9(), y = c.geometry.attributes.yr8; if (y.array[0] !== o.parts[0][1]) { y.array[0] = o.parts[0][1]; y.needsUpdate = true; } c.setMatrixAt(0, m); c.instanceMatrix.needsUpdate = true; c.visible = true; } else if (cup9) cup9.visible = false;
+    for (const [mesh, k] of o.parts) { mesh.setMatrixAt(k, up ? zero9 : m); mesh.instanceMatrix.needsUpdate = true; }
     if (o.ink) { const [attr, at0, base] = o.ink; hT.copy(seats[o.i]).invert().multiply(m).multiply(held.back).multiply(seats[o.i]); for (let k = 0; k < 4; k++) { hP.fromArray(base, k * 3).applyMatrix4(hT); attr.setXYZ(at0 + k, hP.x, hP.y, hP.z); } attr.needsUpdate = true; }
   }
   const busy9 = () => held && (held.t !== held.to || held.auto || Math.abs(held.vy) + Math.abs(held.vp) > .01);
