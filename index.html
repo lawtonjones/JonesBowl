@@ -1355,8 +1355,8 @@ const LAST9=ROM.filter(sn=>D.seasons[sn].podium).at(-1);const crew=P.filter(p=>p
   if(bl)ball("bl","WON BY "+num(p.bl.v),"Biggest win: by "+num(p.bl.v),bl.me,`${bl.me} beat ${bl.op} ${num(bl.s)} to ${num(bl.o)}, Week ${bl.w} of ${bl.y}.${p.bl.v===bigWin?" The league record.":""}`);
   if(p.st)ball("st",p.st.len+" STRAIGHT",p.st.len+" wins in a row",p.st.team,`${p.st.team}, Weeks ${p.st.from} to ${p.st.to} of ${p.st.y}.${p.st.len===run?" The league record.":""}`);
   const shelf=[balls,
-    [...make("scoring",sn=>row(sn,m)[3]===top(sn),"The Golden Pylon","Scoring title",sn=>`${row(sn,m)[0]} scored ${num(row(sn,m)[3])} points, the most in the regular season.`),
-     ...make("record",sn=>row(sn,m)[1]===wins(sn)[0],"The Crystal Headset","Best record",sn=>{const r=row(sn,m),w=wins(sn);return `${r[0]} went ${r[1]}–${r[2]}${r[4]?"–"+r[4]:""}, ${w[1]===w[0]?"tied for the most wins":"the most wins"} in the regular season.`})],
+    [...make("scoring",sn=>row(sn,m)[3]===top(sn),"Golden Pylon","Scoring title",sn=>`${row(sn,m)[0]} scored ${num(row(sn,m)[3])} points, the most in the regular season.`),
+     ...make("record",sn=>row(sn,m)[1]===wins(sn)[0],"Crystal Headset","Best record",sn=>{const r=row(sn,m),w=wins(sn);return `${r[0]} went ${r[1]}–${r[2]}${r[4]?"–"+r[4]:""}, ${w[1]===w[0]?"tied for the most wins":"the most wins"} in the regular season.`})],
     [...make("runner",pod(1),"Silver Jones","2nd place",sn=>beat(sn)),...make("third",pod(2),"Bronze Jones","3rd place",sn=>D.seasons[sn].podium[2])],
     make("champion",pod(0),y=>"Jones Bowl "+roman9(y-2008),"Champion",sn=>beat(sn,1))];
   // last place goes on whichever middle shelf has more room
