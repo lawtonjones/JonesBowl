@@ -1360,7 +1360,7 @@ const LAST9=ROM.filter(sn=>D.seasons[sn].podium).at(-1);const crew=P.filter(p=>p
     [...make("runner",pod(1),"The Silver","Second place",sn=>beat(sn)),...make("third",pod(2),"The Bronze","Third place",sn=>D.seasons[sn].podium[2])],
     make("champion",pod(0),y=>"Jones Bowl "+roman9(y-2008),"Champion",sn=>beat(sn,1))];
   // last place goes on whichever middle shelf has more room
-  make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,"The Platinum Plunger","Last place",sn=>`${row(sn,m)[0]}. Keeps it until the next last place.`).map(o=>({...o,plate:"PLATINUM\nPLUNGER"})).forEach(o=>shelf[shelf[1].length<=shelf[2].length?1:2].push(o));
+  make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,"The Platinum Plunger","Last place",sn=>`${row(sn,m)[0]} stunk it up this year. Keeps it until the next last place.`).map(o=>({...o,plate:"PLATINUM\nPLUNGER"})).forEach(o=>shelf[shelf[1].length<=shelf[2].length?1:2].push(o));
   return{name:m,team:p.curTeam,w:p.w,l:p.l,shelves:shelf}});
 let room=null,cur=-1,loading=false;const box=$("case"),tip=$("tip"),body=document.body;
 $("names").innerHTML=crew.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</button>`).join("");
