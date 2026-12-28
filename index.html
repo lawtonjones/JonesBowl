@@ -1365,6 +1365,8 @@ const LAST9=ROM.filter(sn=>D.seasons[sn].podium).at(-1);const crew=P.filter(p=>p
   const won=shelf[3].map(o=>+o.plate),andl=l=>l.slice(0,-1).join(", ")+" and "+l.at(-1),mid9=Math.floor(shelf[1].length/2);let at9=mid9;const room9=o=>shelf[1].splice(at9++,0,o);
   won.forEach((y,i)=>{if(won[i+1]===y+1)room9({type:"b2b",key:"b2b"+y,plate:"BACK-TO-BACK",label:"Back-to-Back",what:"2 titles in a row",team:y+" and "+(y+1),detail:`${shelf[3][i].team} won it in ${y} and ${shelf[3][i+1].team} won it again in ${y+1}.`})});
   const d9=won.findIndex((y,i)=>won[i+2]-y<5);if(d9>=0){const l=won.slice(d9,d9+3);room9({type:"dynasty",key:"dynasty",plate:"DYNASTY",label:"The Dynasty",what:"3 titles in 5 years",team:andl(l),detail:`${m} won it all in ${andl(l)}.`})}
+  // a dynasty stands alone on the shelf under the cups. everything else moves down one, onto a shared shelf
+  if(d9>=0){const is=t=>shelf[1].filter(o=>o.type===t),b=is("b2b"),d=is("dynasty"),h=Math.ceil(b.length/2),rest=shelf[1].filter(o=>!b.includes(o)&&!d.includes(o));shelf[1]=[...shelf[2],...rest];shelf[2]=[...b.slice(0,h),...d,...b.slice(h)]}
   return{name:m,team:p.curTeam,w:p.w,l:p.l,shelves:shelf}});
 let room=null,cur=-1,loading=false;const box=$("case"),tip=$("tip"),body=document.body;
 $("names").innerHTML=crew.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</button>`).join("");
