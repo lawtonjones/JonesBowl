@@ -109,7 +109,7 @@ void main(){
 }` };
 
 /* ---------- the room ---------- */
-export async function start({ stage, players, intro, onReady, onOpen, onPoint, onName, panes = () => [], foot = () => 0 }) {
+export async function start({ stage, players, intro, onReady, onOpen, onPoint, onName, panes = () => [], foot = () => 0, head = () => 0 }) {
   await Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 20px ${FONT}`))).catch(() => {});
   const late = new Promise(r => setTimeout(r, 5000)), pics = await Promise.all(players.map(p => p.pic ? Promise.race([late, fetch(p.pic).then(r => r.ok ? r.blob() : null).then(b => b && createImageBitmap(b)).catch(() => null)]) : null));
   if (BOLD) try { const [a, b] = await Promise.all([import("three/addons/lights/RectAreaLightUniformsLib.js"), import("three/addons/postprocessing/GTAOPass.js")]); a.RectAreaLightUniformsLib.init(); GTAO = b.GTAOPass; } catch { GTAO = null; }
@@ -425,8 +425,9 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     else if (!down && h.to) { h.yaw += h.o.type === "champion" ? clamp(h.vy * dt, -MAX9, MAX9) : h.vy * dt; h.pitch = clamp(h.pitch + h.vp * dt, -.35, .75); const f = Math.exp(-dt * 2.3); h.vy *= f; h.vp *= Math.exp(-dt * 5); }
     { const g = calm || pinch ? 1 : 1 - Math.exp(-dt * 12); h.z += (h.zt - h.z) * g; if (Math.abs(h.zt - h.z) < .002) h.z = h.zt; if (h.zt === 1) { const q = Math.min(1, Math.max(0, h.z - 1) / .5); h.ox *= Math.min(1, q + .8 * (1 - g)); h.oy *= Math.min(1, q + .8 * (1 - g)); if (h.z === 1) h.ox = h.oy = 0; } }
     if (h.due) { const q = clamp(h.due, -MAX9, MAX9); h.yaw += q; h.due = Math.abs(h.due - q) < 1e-4 ? 0 : h.due - q; dirty = Math.max(dirty, 2); }
-    const e = h.t < .5 ? 4 * h.t ** 3 : 1 - (2 - 2 * h.t) ** 3 / 2, a = cam.aspect, small = stage.clientWidth <= 700, lean = h.o.type === "champion" ? .035 : 0, room = 262 / stage.clientHeight, big = Math.max(.3, Math.min(.54, .92 - room - lean)), low = Math.max(.07, Math.min(.46 - big / 2, room + big / 2 + lean - .5)), D = Math.max(h.o.h / (2 * TH * (small ? .5 : big)), h.wide / (2 * TH * a * .8)) / h.z, u9 = 2 * D * TH / stage.clientHeight; h.low = small ? 0 : low * stage.clientHeight;
-    cam.getWorldQuaternion(hA); hC.set(h.ox * u9, -(small ? .02 : low) * 2 * D * TH * (small ? 1 : h.z) - h.oy * u9, -D).applyQuaternion(hA).add(cam.position);
+    const e = h.t < .5 ? 4 * h.t ** 3 : 1 - (2 - 2 * h.t) ** 3 / 2, a = cam.aspect, small = stage.clientWidth <= 700, lean = h.o.type === "champion" ? .035 : 0, room = 262 / stage.clientHeight, big = Math.max(.3, Math.min(.54, .92 - room - lean)), low = Math.max(.07, Math.min(.46 - big / 2, room + big / 2 + lean - .5)), H9 = stage.clientHeight, top9 = head(), t9 = (top9 ? top9 + 28 : 14) + 148, b9 = H9 - foot() - 14,      // in the iPhone app the box starts lower, clear of the blurred strip under the clock, and the trophy moves down with it
+      sink = small ? (t9 + b9) / 2 / H9 - .5 : low, D = Math.max(h.o.h / (2 * TH * (small ? clamp((b9 - t9) / H9 / 1.11, .3, .5) : big)), h.wide / (2 * TH * a * .8)) / h.z, u9 = 2 * D * TH / stage.clientHeight; h.low = sink * H9;
+    cam.getWorldQuaternion(hA); hC.set(h.ox * u9, -sink * 2 * D * TH * h.z - h.oy * u9, -D).applyQuaternion(hA).add(cam.position);
     hQ.setFromEuler(eu.set(h.pitch, h.yaw, 0, "XYZ")).premultiply(hA); hA.copy(h.q).slerp(hQ, e); hP.copy(h.c).lerp(hC, e);
     hM.compose(hP, hA, h.s).multiply(hO.makeTranslation(0, -h.hh, 0)); h.at = hP.clone(); setHeld(h.t === 0 && !h.to ? h.home : hM);
     const V = Math.max(cam.position.distanceTo(h.at) + h.wide * .75 + .02, .2); cam.getWorldQuaternion(veil.quaternion); veil.position.set(0, 0, -V).applyQuaternion(veil.quaternion).add(cam.position); const vh = 2 * V * Math.tan(cam.fov * Math.PI / 360) * 1.3; veil.scale.set(vh * a, vh, 1); veil.updateMatrix(); veil.updateMatrixWorld(true); veil.material.opacity = .8 * e; veil.visible = e > 0;
