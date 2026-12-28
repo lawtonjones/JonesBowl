@@ -166,3 +166,80 @@ export function plunger(label){const b=carved(.1,.085),g=[],trim=[...b.metal];
   g.push(lathe([[.0001,.258],[.0085,.259],[.0105,.2615],[.0085,.2645],[.0068,.2665],[.0088,.27],[.0112,.2755],[.0108,.2815],[.0075,.2865],[.0001,.2885]]));
   trim.push(...laurel(.1145,.0155,9,.0155,.0034));
   return{platinum:join(g),gold:join(trim),whiteGold:join([...b.base,...b.deep]),whitePlate:b.panel}}
+
+/* ---- back to back and dynasty ---- */
+// one half of a shape: everything on side s of x = 0, cut clean
+function half(g,s){const n=g.index?g.toNonIndexed():g,P=n.attributes.position,N=n.attributes.normal,U=n.attributes.uv,p=[],m=[],u=[];
+  for(let i=0;i<P.count;i+=3){const v=[0,1,2].map(k=>{const j=i+k;return[P.getX(j),P.getY(j),P.getZ(j),N.getX(j),N.getY(j),N.getZ(j),U?U.getX(j):0,U?U.getY(j):0]}),o=[];
+    for(let k=0;k<3;k++){const a=v[k],b=v[(k+1)%3],da=a[0]*s,db=b[0]*s;if(da>=0)o.push(a);if(da>=0!==db>=0){const t=da/(da-db);o.push(a.map((q,z)=>q+(b[z]-q)*t))}}
+    for(let k=2;k<o.length;k++)for(const q of[o[0],o[k-1],o[k]]){p.push(q[0],q[1],q[2]);m.push(q[3],q[4],q[5]);u.push(q[6],q[7])}}
+  const g2=new THREE.BufferGeometry();g2.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g2.setAttribute("normal",new THREE.Float32BufferAttribute(m,3));g2.setAttribute("uv",new THREE.Float32BufferAttribute(u,2));return g2}
+const ring=(r,t,y,n=40)=>at(new THREE.TorusGeometry(r,t,8,n),0,y,0,Math.PI/2);
+const beads=(r,y,n,s)=>{const o=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;o.push(at(new THREE.SphereGeometry(s,7,5),r*Math.sin(a),y,r*Math.cos(a)))}return o};
+const round=(n,f,o=0)=>{const l=[];for(let i=0;i<n;i++){const a=(i+o)/n*Math.PI*2;for(const g of f(i))l.push(at(g,0,0,0,0,a,0))}return l};
+// a rope twisted out of three strands, along a curve
+function rope(c,r,n,tw){const o=[],fr=c.computeFrenetFrames(n,false);for(let k=0;k<3;k++){const q=[];for(let i=0;i<=n;i++){const t=i/n,a=k/3*Math.PI*2+t*tw,e=c.getPointAt(t);q.push(e.addScaledVector(fr.normals[i],Math.cos(a)*r*.56).addScaledVector(fr.binormals[i],Math.sin(a)*r*.56))}o.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q),n*2,r*.62,8))}return o}
+// a football of any size with its laces and stitches in proportion
+const ballOf=len=>at(detailedBall(.155,.043),0,0,0,0,0,0,len/.155);
+// leaves that lie against the nose of a standing ball and just curl away at the tip
+const calyx=(len,R,n,L,wd,o,off=0)=>{const l=[];for(let i=0;i<n;i++){const a0=(i+off)/n*Math.PI*2;l.push(surf((u,v)=>{const e=u*Math.PI*2,h=v*L,rr=prof(1-2*Math.max(.0006,h)/len,R)+o+.0046*Math.pow(v,4),w=wd*Math.pow(Math.sin(Math.PI*Math.min(1,v*.93+.05)),.85),x=Math.cos(e)*w,th=Math.sin(e)*.0007*(1-v*.6)+.0017*Math.exp(-Math.pow(x/(wd*.13),2))*(Math.sin(e)>0?1:0)*(1-v),a=a0+x/Math.max(rr,.006),q=rr+th-Math.abs(x)*.1;return[q*Math.sin(a),h,q*Math.cos(a)]},14,14))}return l};
+export function backtoback(){const b=carved(.112,.078),S=[],G=[],both=l=>{const j=join(l);S.push(half(j,-1));G.push(half(j,1))};
+  both(b.metal);
+  // the foot the two strands grow out of
+  both([flute([[.034,.05],[.034,.0535],[.0285,.0565],[.0215,.0615],[.0195,.066]],18,.16),ring(.0335,.0022,.0525),...beads(.0275,.0592,30,.0013),ring(.0198,.0016,.0665),lathe([[.0001,.0668],[.0195,.0668],[.0001,.0672]])]);
+  // two ropes wind round each other, then part, one to each ball
+  for(const s of[-1,1]){const L=s<0?S:G,pts=[],n=30;for(let i=0;i<=n;i++){const t=i/n,y=.064+t*.086,w=t*t*(3-2*t),a=(1-Math.min(1,t/.86))*Math.PI*2.5,o=Math.max(0,(t-.8)/.2),r=.0112-.0036*Math.sin(Math.PI*Math.min(1,t/.86))+.017*o*o;pts.push(V(s*r*Math.cos(a),y,s*r*Math.sin(a)))}
+    L.push(...rope(new THREE.CatmullRomCurve3(pts),.0072,70,Math.PI*13));
+    // the ball stands on its nose in a cup of leaves, laces out, its back to the other one
+    const X=s*.0355,tl=-s*.07,ball=at(detailedBall(.134,.0365),0,0,0,0,0,-s*Math.PI/2),grp=[ball,at(new THREE.SphereGeometry(.0072,16,10),0,-.0675,0)];
+    for(const q of[...calyx(.134,.0365,8,.04,.0082,.0007),...calyx(.134,.0365,8,.027,.0068,.0019,.5)])grp.push(at(q,0,-.067,0));
+    L.push(...grp.map(g=>at(at(g,0,.067,0),X-s*.004,.1505,0,0,0,tl)))}
+  both(laurel(.1325,.0148,9,.0135,.0031));
+  const o={pgold:join([...S,...G]),pgoldBase:join(b.base),pgoldDeep:join(b.deep),pgoldPanel:b.panel};for(const k in o)at(o[k],0,0,0,0,0,0,1.28);return o}
+// a small goalpost, where a king's crown has its cross
+const goalpost=y=>{const W=.0074,b=y+.0088,h=.0142,o=[lathe([[.0001,y],[.0034,y],[.0036,y+.0008],[.0024,y+.0018],[.00175,y+.003],[.00165,y+.0088],[.0001,y+.0088]],16),at(new THREE.TorusGeometry(.0021,.0006,6,16),0,y+.0034,0,Math.PI/2),at(cap(.00135,W*2),0,b,0,0,0,Math.PI/2),at(new THREE.SphereGeometry(.0021,12,8),0,b,0)];
+  for(const s of[-1,1])o.push(at(new THREE.CylinderGeometry(.00095,.00125,h,12),s*W,b+h/2,0),at(new THREE.SphereGeometry(.0019,12,8),s*W,b,0),at(new THREE.SphereGeometry(.00155,12,8),s*W,b+h+.0006,0));return o};
+export function dynasty(){const b=carved(.112,.1),g=[...b.metal],p=[],c=[];
+  // three steps, one for each title
+  [[.05,.05],[.0452,.0556],[.0404,.0612]].forEach(([r,y])=>{p.push(lathe([[r+.001,y],[r+.0014,y+.0012],[r+.001,y+.0024],[r-.0002,y+.003],[r-.0002,y+.0044],[r-.001,y+.0056],[.0001,y+.0056]],56));g.push(...beads(r+.0004,y+.0036,Math.round(r*1000),.00125))});
+  const y0=.0668,H=.082,R=.033,N=6;
+  // fluted columns with rings at the foot and leafy capitals
+  const post9=[];post9.push(...round(N,()=>[at(flute([[.0047,y0+.004],[.0046,y0+.01],[.0044,y0+H*.5],[.0039,y0+H-.012]],12,.2),0,0,R),at(new THREE.TorusGeometry(.0049,.0011,6,18),0,y0+.0038,R,Math.PI/2)],.5));
+  g.push(...round(N,()=>{const o=[at(box(.0126,.0026,.0126,.0006,1),0,y0+.0013,R),at(new THREE.TorusGeometry(.0043,.0009,6,18),0,y0+H-.0122,R,Math.PI/2),at(box(.0128,.0024,.0128,.0006,1),0,y0+H-.0012,R)];
+    for(const[k,L,w,t,y]of[[8,.009,.0026,.2,.0118],[8,.0066,.0023,.42,.0088]])for(let i=0;i<k;i++){const l=leaf(L,w);at(l,0,0,0,t,0,0);at(l,0,0,.0032);at(l,0,y0+H-y,0,0,(i+(k===8&&t>.5?.5:0))/k*Math.PI*2,0);o.push(at(l,0,0,R))}return o},.5));
+  // the football inside, on its own little pedestal
+  g.push(at(at(ballOf(.064),0,0,0,Math.PI/2,0,0),0,y0+.0435,0,0,0,Math.PI/2),...laurel(y0+.0128,.0072,7,.0095,.0022));p.push(flute([[.0125,y0],[.0125,y0+.002],[.0085,y0+.0045],[.0068,y0+.0085],[.0082,y0+.0125]],12,.16),lathe([[.0082,y0+.0125],[.0001,y0+.013]]));
+  // the ring the columns carry: beads, small square teeth, a cornice
+  const y1=y0+H;p.push(lathe([[.0265,y1],[.0385,y1],[.0385,y1+.0042],[.0395,y1+.005],[.0395,y1+.0085],[.0425,y1+.0105],[.0432,y1+.0122],[.0425,y1+.0136],[.0345,y1+.0142],[.0265,y1+.0142],[.0265,y1]],64));
+  g.push(...beads(.0388,y1+.0021,56,.0013),...round(44,()=>[at(box(.0028,.0026,.0022,.0004,1),0,y1+.0072,.0402)]),ring(.0428,.0009,y1+.0121,64));
+  // the crown: a jewelled band, eight points, four arches of beads and a football on top
+  const y2=y1+.0142;g.push(lathe([[.0325,y2],[.0365,y2],[.0372,y2+.0012],[.0362,y2+.0024],[.0362,y2+.0098],[.0374,y2+.011],[.0366,y2+.0122],[.0335,y2+.0122],[.0325,y2+.0112],[.0325,y2]],64),...beads(.037,y2+.0012,60,.0011),...beads(.0372,y2+.011,60,.0011));
+  const gem=R=>{const p=[],P=(a,r,z)=>[R*r*Math.sin(a),R*r*Math.cos(a),R*z],t=(...v)=>v.forEach(q=>p.push(...q)),A=Math.PI/4;for(let i=0;i<8;i++){const a=i*A,m=a+A/2,n=a+A,T=.55,M=.8,h=.5,g=.12,k=.3;
+      t(P(0,0,h),P(n,T,h),P(a,T,h));t(P(a,T,h),P(n,T,h),P(m,M,k));t(P(a,T,h),P(m,M,k),P(a,1,g));t(P(n,T,h),P(n,1,g),P(m,M,k));t(P(m,M,k),P(m,1,g),P(a,1,g));t(P(m,M,k),P(n,1,g),P(m,1,g));t(P(a,1,g),P(m,1,g),P(a,.9,0));t(P(m,1,g),P(n,1,g),P(n,.9,0));t(P(a,.9,0),P(m,1,g),P(n,.9,0))}
+    const e=new THREE.BufferGeometry();e.setAttribute("position",new THREE.Float32BufferAttribute(p,3));e.setAttribute("uv",new THREE.Float32BufferAttribute(p.flatMap((v,i)=>i%3===2?[]:[v/R]),2));e.computeVertexNormals();const n=e.attributes.normal;for(let i=0;i<n.count;i++)if(n.getZ(i)<0)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));return e};
+  const N9=24,sz=i=>i%2?.0027:.0041;c.push(...round(N9,i=>[at(gem(sz(i)),0,y2+.0061,.0364)]));
+  g.push(...round(N9,i=>{const R=sz(i),o=[at(new THREE.TorusGeometry(R*1.02,.0004,5,18),0,y2+.0061,.0365)];for(let k=0;k<4;k++){const a=Math.PI/4+k*Math.PI/2;o.push(at(new THREE.SphereGeometry(R*.17,6,5),R*.95*Math.cos(a),y2+.0061+R*.95*Math.sin(a),.0364+R*.24))}return o}));
+  const fl=(L,W)=>{const o=[];const m=leaf(L,W);o.push(m);for(const s of[-1,1]){o.push(tube([V(0,L*.1,.0004),V(s*W*1.25,L*.34,.0008),V(s*W*1.9,L*.58,.0012),V(s*W*2.15,L*.44,.0016),V(s*W*1.75,L*.36,.0016)],.00085,14,6),at(new THREE.SphereGeometry(.0012,8,6),s*W*1.7,L*.37,.0016))}o.push(at(box(W*3,.0014,.0018,.0004,1),0,L*.14,.0006));return o};
+  g.push(...round(12,i=>i%2?[at(tube([V(0,0,0),V(0,.004,.0007),V(0,.0078,.0018)],.0009,6,6),0,y2+.012,.0355),at(new THREE.SphereGeometry(.0024,12,8),0,y2+.0218,.0374)]:fl(.0225,.0042).map(q=>at(q,0,y2+.0118,.0352))));
+  g.push(...round(6,()=>{const q=[V(0,y2+.012,.0338),V(0,y2+.024,.0352),V(0,y2+.0355,.0285),V(0,y2+.0385,.016),V(0,y2+.034,.004)],k=new THREE.CatmullRomCurve3(q),o=[new THREE.TubeGeometry(k,26,.0013,7)];for(let i=1;i<15;i++){const e=k.getPointAt(i/15),n=k.getTangentAt(i/15);o.push(at(new THREE.SphereGeometry(.0014,8,6),0,e.y+Math.abs(n.z)*.0016,e.z+Math.abs(n.y)*.0016))}return o},.0));
+  p.push(lathe([[.0001,y2+.0315],[.0052,y2+.0322],[.0066,y2+.035],[.0052,y2+.0378],[.0001,y2+.0388]],24));g.push(ring(.0066,.0008,y2+.035,28),...laurel(y2+.0405,.0036,6,.0068,.0016),...goalpost(y2+.0384));
+  // velvet-dark inside of the crown is left open, so the light comes through the arches
+  const C=join(c);
+  const o={pgold:join(g),brightGold:join(p),columnGold:join(post9),pgoldBase:join(b.base),pgoldDeep:join(b.deep),dynPanel:b.panel,diamond:C};for(const k in o)at(o[k],0,0,0,0,0,0,1.84);return o}
+
+/* cut diamond: the star of light and dark wedges seen through the top of a round brilliant. each wedge flashes on its own as the stone turns, now and then in color */
+export const diamondMaterial=()=>new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:`varying vec3 vP,vC,vN; varying vec2 vU; void main(){ mat4 m=modelMatrix;
+#ifdef USE_INSTANCING
+ m=modelMatrix*instanceMatrix;
+#endif
+ vP=position; vU=uv; vN=normal; vC=(inverse(m)*vec4(cameraPosition,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*m*vec4(position,1.); }`,
+fragmentShader:`varying vec3 vP,vC,vN; varying vec2 vU; float hs(vec3 p){ return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5); }
+ void main(){ vec3 N=normalize(vN),V=normalize(vC-vP); if(dot(N,V)<0.) N=-N; vec3 q=refract(-V,N,1./2.42),r=reflect(-V,N); float stone=floor(atan(vP.x,vP.z)*3.8197+.5);
+  vec2 u=vU+q.xy*.5; float a=atan(u.y,u.x)/6.28318*16.,d=length(u),ring=d<.3?0.:d<.62?1.:2.; float w=floor(a+ring*.5+.013); vec3 id=vec3(w,ring,stone);
+  float f=hs(id),turn=dot(q,vec3(9.,7.,8.))+f*6.28318,fl=.5+.5*sin(turn); float b=mix(.16,1.,smoothstep(.25,.7,fl)); b+=1.5*pow(fl,14.);
+  float edge=min(abs(fract(a+ring*.5+.013)-.5)*2.,1.); b*=.86+.14*smoothstep(1.,.86,edge);
+  vec3 fire=.5+.5*cos(6.28318*(hs(id+7.)+dot(r,vec3(.6,.9,.4)))+vec3(0.,2.1,4.2)); vec3 col=mix(vec3(.86,.93,1.),vec3(1.),fl)*b; col=mix(col,fire*1.25,.42*step(.66,hs(id+3.))*smoothstep(.35,.9,fl));
+  col+=vec3(1.1)*pow(max(dot(r,normalize(vec3(-.35,.55,.76))),0.),40.); col+=.10; gl_FragColor=vec4(col,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`});

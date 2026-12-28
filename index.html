@@ -1361,6 +1361,10 @@ const LAST9=ROM.filter(sn=>D.seasons[sn].podium).at(-1);const crew=P.filter(p=>p
     make("champion",pod(0),y=>"Jones Bowl "+roman9(y-2008),"Champion",sn=>beat(sn,1))];
   // last place goes on whichever middle shelf has more room
   make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,"The Platinum Plunger","Last place",sn=>`${row(sn,m)[0]} stunk it up this year. Pass the plunger when the season’s over.`).map(o=>({...o,plate:"PLATINUM\nPLUNGER"})).forEach(o=>shelf[shelf[1].length<=shelf[2].length?1:2].push(o));
+  // two titles in a row, and three in five years
+  const won=shelf[3].map(o=>+o.plate),andl=l=>l.slice(0,-1).join(", ")+" and "+l.at(-1),mid9=Math.floor(shelf[1].length/2);let at9=mid9;const room9=o=>shelf[1].splice(at9++,0,o);
+  won.forEach((y,i)=>{if(won[i+1]===y+1)room9({type:"b2b",key:"b2b"+y,plate:"BACK-TO-BACK",label:"Back-to-Back",what:"2 titles in a row",team:y+" and "+(y+1),detail:`${shelf[3][i].team} won it in ${y} and ${shelf[3][i+1].team} won it again in ${y+1}.`})});
+  const d9=won.findIndex((y,i)=>won[i+2]-y<5);if(d9>=0){const l=won.slice(d9,d9+3);room9({type:"dynasty",key:"dynasty",plate:"DYNASTY",label:"The Dynasty",what:"3 titles in 5 years",team:andl(l),detail:`${m} won it all in ${andl(l)}.`})}
   return{name:m,team:p.curTeam,w:p.w,l:p.l,shelves:shelf}});
 let room=null,cur=-1,loading=false;const box=$("case"),tip=$("tip"),body=document.body;
 $("names").innerHTML=crew.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</button>`).join("");
