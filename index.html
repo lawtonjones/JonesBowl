@@ -1353,11 +1353,14 @@ const LAST9=ROM.filter(sn=>D.seasons[sn].podium).at(-1);const crew=P.filter(p=>p
   if(hi)ball("hi",num(hi.s)+" PTS","Highest score: "+num(hi.s),`As ${hi.me} against ${hi.op}, Week ${hi.w} of ${hi.y}.${hi.s===topScore?" The league record.":""}`);
   if(bl)ball("bl","WON BY "+num(p.bl.v),"Biggest win: by "+num(p.bl.v),`As ${bl.me}. Beat ${bl.op} ${num(bl.s)} to ${num(bl.o)}, Week ${bl.w} of ${bl.y}.${p.bl.v===bigWin?" The league record.":""}`);
   if(p.st)ball("st",p.st.len+" STRAIGHT",p.st.len+" wins in a row",`As ${p.st.team}, Weeks ${p.st.from} to ${p.st.to} of ${p.st.y}.${p.st.len===run?" The league record.":""}`);
-  return{name:m,team:p.curTeam,w:p.w,l:p.l,shelves:[balls,
+  const shelf=[balls,
     [...make("scoring",sn=>row(sn,m)[3]===top(sn),(sn,y)=>y+" scoring title",sn=>`As ${row(sn,m)[0]}. ${num(row(sn,m)[3])} points, the most in the regular season.`),
      ...make("record",sn=>row(sn,m)[1]===wins(sn)[0],(sn,y)=>y+" best record",sn=>{const r=row(sn,m),w=wins(sn);return `As ${r[0]}. Went ${r[1]}–${r[2]}${r[4]?"–"+r[4]:""}, ${w[1]===w[0]?"tied for the most wins":"the most wins"} in the regular season.`})],
-    [...make("runner",pod(1),(sn,y)=>y+" runner-up",sn=>as(sn,1)+beat(sn)),...make("third",pod(2),(sn,y)=>y+" third place",sn=>as(sn,2)),...make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,(sn,y)=>y+" last place",sn=>`As ${row(sn,m)[0]}. Keeps it until the next last place.`).map(o=>({...o,plate:"LAST PLACE"}))],
-    make("champion",pod(0),(sn,y)=>y+" Jones Bowl champion",sn=>as(sn,0)+beat(sn,1))]}});
+    [...make("runner",pod(1),(sn,y)=>y+" runner-up",sn=>as(sn,1)+beat(sn)),...make("third",pod(2),(sn,y)=>y+" third place",sn=>as(sn,2))],
+    make("champion",pod(0),(sn,y)=>y+" Jones Bowl champion",sn=>as(sn,0)+beat(sn,1))];
+  // last place goes on whichever middle shelf has more room
+  make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,(sn,y)=>y+" last place",sn=>`As ${row(sn,m)[0]}. Keeps it until the next last place.`).map(o=>({...o,plate:"LAST PLACE"})).forEach(o=>shelf[shelf[1].length<=shelf[2].length?1:2].push(o));
+  return{name:m,team:p.curTeam,w:p.w,l:p.l,shelves:shelf}});
 let room=null,cur=-1,loading=false;const box=$("case"),tip=$("tip"),body=document.body;
 $("names").innerHTML=crew.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</button>`).join("");
 function panel(i){cur=i;if(i>=0&&room)hint2(i);body.classList.toggle("opened",i>=0);
@@ -1376,7 +1379,7 @@ let end7=null;const fly7=()=>{const H=document.documentElement,n=crew[cur]&&crew
 $("names").onclick=e=>{const b=e.target.closest("button");if(b)show2(+b.dataset.i)};
 box.onclick=e=>{if("p" in e.target.dataset)page()};
 box.addEventListener("focusin",e=>{const k=e.target.dataset.k;if(k&&room)room.point(k)});box.addEventListener("focusout",()=>room&&room.point(null));
-addEventListener("keydown",e=>{if(!body.classList.contains("home")||/SELECT|INPUT/.test(e.target.tagName))return;if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1);if(e.key==="Escape"){if(cur>=0)show2(-1)}});
+addEventListener("keydown",e=>{if(!body.classList.contains("home")||/SELECT|INPUT/.test(e.target.tagName))return;if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1);if(e.key==="Escape"){if(room&&room.held){room.drop();return}if(cur>=0)show2(-1)}});
 addEventListener("scroll",()=>body.classList.toggle("slim",scrollY>40),{passive:true});
 // which bars are made of glass right now
 const panes=()=>{if(document.documentElement.classList.contains("tr8"))return[];const o=$("lstage").getBoundingClientRect(),r=[],add=e=>{const b=e.getBoundingClientRect();if(b.width)r.push({x:b.left-o.left,y:b.top-o.top,w:b.width,h:b.height,r:40})};innerWidth<=700?add($("nav")):add($("tabs"));return r};
