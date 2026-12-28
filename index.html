@@ -277,7 +277,7 @@ nav b,.slim nav b{margin:0;padding:0 26px;line-height:54px}.tabs{display:flex;al
 @media(max-width:360px){.pgrid .m .sr em{font-size:14px}.pgrid .m b{font-size:19px;white-space:nowrap;padding:0 4px}.pgrid .m .tm{font-size:16px;padding:0 5px}}
 /* first-visit tap hint */
 #hint{position:absolute;left:0;top:0;z-index:4;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .45s}#hint.on{opacity:1}
-#hint i{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;box-sizing:border-box;border:2.500px solid #fff;box-shadow:0 0 18px rgba(200,218,255,.75),inset 0 0 14px rgba(200,218,255,.45);opacity:0;animation:hring 1.900s cubic-bezier(.2,.6,.3,1) infinite}#hint i+i{animation-delay:.180s}
+#hint i{position:absolute;left:-21px;top:-21px;width:42px;height:42px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 12px rgba(200,218,255,.75),inset 0 0 9px rgba(200,218,255,.45);opacity:0;animation:hring 1.900s cubic-bezier(.2,.6,.3,1) infinite}#hint i+i{animation-delay:.180s}
 @keyframes hring{0%,34%{opacity:0;transform:scale(.250)}42%{opacity:1}88%,100%{opacity:0;transform:scale(1.700)}}
 @media(prefers-reduced-motion:reduce){#hint i{animation:none}#hint i:first-child{opacity:.9;transform:none}}
 @media(min-width:701px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -1367,7 +1367,7 @@ $("names").innerHTML=crew.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</butt
 function panel(i){cur=i;if(i>=0&&room)hint2(i);body.classList.toggle("opened",i>=0);
   // the same trophies as a list, for keyboards and screen readers
   box.innerHTML=i<0?"":`<h2>${esc(crew[i].name)}, ${esc(crew[i].team)}</h2><ul>${crew[i].shelves.slice().reverse().flat().map(o=>`<li><button data-k="${o.key}">${esc(o.label)}. ${o.what?esc(o.what)+". ":""}${esc(o.detail)}</button></li>`).join("")}</ul><button data-p>${esc(crew[i].name)}: player page</button>`}
-let told=null;let told9=0;function say(o,x,y,h,up9){up9=!!up9;if(o!==told||up9!==told9){told=o;told9=up9;if(o){tip.innerHTML=`<b>${esc(o.label)}</b>${o.what?`<em>${esc(o.what)}</em>`:""}<span>${cur<0?esc(crew[o.i].name)+". ":""}${esc(up9?o.detail:o.team)}</span>`;}tip.className=o?"on":""}
+let told=null;let told9=0;function say(o,x,y,h,up9){up9=!!up9;tap3(o,up9);if(o!==told||up9!==told9){told=o;told9=up9;if(o){tip.innerHTML=`<b>${esc(o.label)}</b>${o.what?`<em>${esc(o.what)}</em>`:""}<span>${cur<0?esc(crew[o.i].name)+". ":""}${esc(up9?o.detail:o.team)}</span>`;}tip.className=o?"on":""}
   if(!o)return null;const W=$("lstage").clientWidth,w=tip.offsetWidth,t=tip.offsetHeight,up=y-h/2-t-10;const x0=Math.round(Math.max(10,Math.min(W-w-10,x-w/2))),y0=Math.round(up>(innerWidth<=700?14:70)?up:y+h/2+10);tip.style.transform=`translate(${x0}px,${y0}px)`;return{x:x0,y:y0,w,h:t}}
 const show2=i=>room?room.open(i):panel(i),step=d=>room?room.step(d):show2(cur<0?(d>0?0:crew.length-1):Math.max(0,Math.min(crew.length-1,cur+d))),page=()=>{go("players/"+slug(crew[cur].name))};
 /* fly7: the page is laid out under the room first, so the camera knows the spot to land on */
@@ -1386,8 +1386,8 @@ addEventListener("scroll",()=>body.classList.toggle("slim",scrollY>40),{passive:
 const panes=()=>{if(document.documentElement.classList.contains("tr8"))return[];const o=$("lstage").getBoundingClientRect(),r=[],add=e=>{const b=e.getBoundingClientRect();if(b.width)r.push({x:b.left-o.left,y:b.top-o.top,w:b.width,h:b.height,r:40})};innerWidth<=700?add($("nav")):add($("tabs"));return r};
 // first visit in a browser: one hint to open a locker, then one to tap a championship trophy. Each shows once per person.
 const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let turn=0;
-const point2=(key,wait,where,alive)=>{const e=$("hint");
-  if(app)return;try{if(localStorage.getItem(key))return;localStorage.setItem("jb-try","1");localStorage.removeItem("jb-try")}catch(x){return}
+const point2=(key,wait,where,alive,all)=>{const e=$("hint");
+  if(app&&!all)return;try{if(localStorage.getItem(key))return;localStorage.setItem("jb-try","1");localStorage.removeItem("jb-try")}catch(x){return}
   const me=++turn;e.classList.remove("on");body.classList.add("hinting");let ms=0,last=0;
   const bye=()=>{e.classList.remove("on");setTimeout(()=>{if(me===turn){e.hidden=true;body.classList.remove("hinting")}},450)};
   const step=t=>{if(me!==turn)return;if(!alive()){if(cur>=0)try{localStorage.setItem("jb-hint","1")}catch(x){}return bye()}const dt=last?Math.min(200,t-last):0;last=t;
@@ -1401,6 +1401,10 @@ const home=()=>body.classList.contains("home");
 const hint=()=>{const k=crew.findIndex(p=>p.name==="John Burke");if(k>=0)point2("jb-hint",700,()=>room.spot(k,1.500),()=>cur<0&&home())};
 const hint2=i=>{const c=crew[i].shelves[3];if(!c.length)return;const o=c[c.length-1];      // the most recent championship
   point2("jb-hint2",1300,()=>{const r=$("lstage").getBoundingClientRect(),q=room.where(o.key);return[q[0]-r.left,q[1]-r.top]},()=>cur===i&&!room.near&&home())};
+// once zoomed in on a trophy: one more tap lifts it out to spin. New for everyone, so it shows in the iPhone app too; not needed once someone has lifted one
+let on3=null,did3=false;const tap3=(o,up9)=>{if(did3||!room)return;if(up9){did3=true;try{localStorage.setItem("jb-hint3","1")}catch(x){}return}
+  const at=()=>room.near&&room.near.label;if(!at()){on3=null;return}if(!o||on3===o||at()!==o.key)return;on3=o;
+  point2("jb-hint3",1100,()=>{const r=$("lstage").getBoundingClientRect(),q=room.where(o.key);return[q[0]-r.left,q[1]-r.top]},()=>cur===o.i&&!room.held&&at()===o.key&&home(),true)};
 const enter=async()=>{if(loading||!body.classList.contains("home"))return;loading=true;let intro=!matchMedia("(prefers-reduced-motion:reduce)").matches;try{if(sessionStorage.getItem("jb-in"))intro=false;sessionStorage.setItem("jb-in","1")}catch(e){}
   if(intro)body.classList.add("intro");
   try{const m=await import("./locker.js");room=await m.start({stage:$("lstage"),players:crew.map(p=>({...p,pic:SIGNS[p.name]&&"heads/"+SIGNS[p.name]})),intro,onReady:()=>body.classList.remove("intro"),onOpen:panel,onPoint:say,onName:fly7,panes,foot:()=>innerWidth<=700?$("lstage").getBoundingClientRect().bottom-$("nav").getBoundingClientRect().top:0});body.classList.add("lit");$("lwait").remove();window.lockers=room;hint();if(cur>=0)room.open(cur)}
