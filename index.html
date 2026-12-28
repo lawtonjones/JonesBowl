@@ -838,12 +838,12 @@ function seasonLine(sn,team){var s=D.seasons[sn];for(var i=0;i<s.standings.lengt
 /* playoff games go by their round, not their week */
 var RND={};function rnd(sn,w,a,b){var s=D.seasons[sn],ps=playoffStart(sn);if(w<=ps)return"Week "+w;
  function k(w,a,b){return w+"|"+[a,b].sort().join("|")}
- var M=RND[sn];if(!M){M={};var T=s.teams,L=s.inProgress?D.live:null,nm={Semifinal:"Semifinals",Final:"Championship","Third place":"Third place"};
+ var M=RND[sn];if(!M){M={};var T=s.teams,L=s.inProgress?D.live:null,nm={Semifinal:"Semifinals",Final:"Championship","Third place":"3rd place"};
   function wk(n){return(s.weeks[n-1]||[]).map(function(g){return[T[g[0]],T[g[1]]]})}
   function up(n,F,t){var P=[];wk(n).forEach(function(g){if(F.indexOf(g[0])>=0||F.indexOf(g[1])>=0){M[k(n,g[0],g[1])]=t;P=P.concat(g)}});return P}
   if(L)L.games.forEach(function(g){if(nm[g[8]])M[k(L.week,g[0],g[4])]=nm[g[8]]});
   var fin=s.podium?s.podium.slice(0,2):L?L.games.filter(function(g){return g[8]==="Final"}).map(function(g){return[g[0],g[4]]})[0]:null,semi;
-  if(s.podium){M[k(ps+3,fin[0],fin[1])]="Championship";wk(ps+3).forEach(function(g){if(g.indexOf(s.podium[2])>=0)M[k(ps+3,g[0],g[1])]="Third place"})}
+  if(s.podium){M[k(ps+3,fin[0],fin[1])]="Championship";wk(ps+3).forEach(function(g){if(g.indexOf(s.podium[2])>=0)M[k(ps+3,g[0],g[1])]="3rd place"})}
   if(fin)semi=up(ps+2,fin,"Semifinals");else if(L)semi=[].concat.apply([],L.games.filter(function(g){return g[8]==="Semifinal"}).map(function(g){return[g[0],g[4]]}));
   if(semi&&semi.length)up(ps+1,semi,"Quarterfinals");RND[sn]=M}
  return M[k(w,a,b)]||"Consolation"}
@@ -989,7 +989,7 @@ function drawTree(t,key){var L=[].slice.call(t.querySelectorAll("[data-c]")),q=r
 function cu(x){return'<span class="pv7" data-c="'+f(x)+'">'+f(x)+"</span>"}
 function gameCard(sn,wk,a,b,sa,sb,o){o=o||{};function pk(t){return o.live?' data-pk="'+esc(t)+'"':""}var open=sa||sb,i=reg({sn:sn,wk:wk,a:a,b:b,sa:sa,sb:sb,live:!!o.live});
  function side(t,x,y,c){var hot=o.top&&x===o.top;return'<div class="sd '+c+(open?(x>=y?" w":" l"):" tbd")+'">'+bigf(sn,t,"vf")+"<div><b>"+esc(t)+"</b><small>"+esc(who(sn,t))+"</small>"+(hot?"<em>Week high</em>":"")+"</div></div>"}
- return'<div class="gc vs1'+(o.live?" lv":"")+(o.label==="Third place"?" tp8":"")+'" data-m="'+i+'">'+(o.label?"<h5>"+o.label+"</h5>":"")+side(a,sa,sb,"a")+'<div class="sc"><strong'+pk(a)+' class="'+(open?sa>=sb?"w":"":"")+'">'+(open?cu(sa):"–")+'</strong><strong'+pk(b)+' class="'+(open?sb>=sa?"w":"":"")+'">'+(open?cu(sb):"–")+"</strong></div>"+side(b,sb,sa,"b")+"</div>"}
+ return'<div class="gc vs1'+(o.live?" lv":"")+(o.label==="3rd place"?" tp8":"")+'" data-m="'+i+'">'+(o.label?"<h5>"+o.label+"</h5>":"")+side(a,sa,sb,"a")+'<div class="sc"><strong'+pk(a)+' class="'+(open?sa>=sb?"w":"":"")+'">'+(open?cu(sa):"–")+'</strong><strong'+pk(b)+' class="'+(open?sb>=sa?"w":"":"")+'">'+(open?cu(sb):"–")+"</strong></div>"+side(b,sb,sa,"b")+"</div>"}
 /* the four boxes that tell a season's story */
 function story(sn){var s=D.seasons[sn],G=allGames().filter(function(g){return g.sn===sn&&g.sa>0&&g.sb>0&&!(sn==="II"&&g.w===9&&(g.a==="Gator"||g.b==="Gator"))}),hi=null,bl=null,cl=null;
  G.forEach(function(g){[[g.a,g.sa,g.b,g.sb],[g.b,g.sb,g.a,g.sa]].forEach(function(x){if(!hi||x[1]>hi.v)hi={v:x[1],t:x[0],g:g}});var m=Math.abs(g.sa-g.sb),w=g.sa>=g.sb;if(!m)return;var e={v:Math.round(m*100)/100,t:w?g.a:g.b,o:w?g.b:g.a,g:g};if(!bl||m>bl.v)bl=e;if(!cl||m<cl.v)cl=e});
@@ -1051,7 +1051,7 @@ function seasons(){
  // who won
  var mark='<div class="num2"><small>JONES BOWL</small><b>'+sn+"</b></div>";
  if(s.podium){var g=finalGame(sn),p=s.podium,x=g&&(g.a===p[0]?[g.sa,g.sb]:[g.sb,g.sa]);
-  h='<div class="mk">'+mark+'</div><div class="win ch1"'+hm(sn,p[0])+'><div class="stg"><div class="cy"><img src="cup.webp?v=2" alt=""><b>'+s.year+'</b></div>'+bigf(sn,p[0],"hp")+'</div><div class="wt"><small>'+s.year+' champion</small><h1>'+esc(p[0])+"</h1><p>"+esc(who(sn,p[0]))+'</p></div></div><dl>'+[["Final",x?f(x[0])+" – "+f(x[1]):"","" ],["Runner-up",p[1],who(sn,p[1])],["Third",p[2],who(sn,p[2])]].map(function(r){return r[1]?"<div"+(r[0]!=="Final"?hm(sn,r[1]):g?gkgo({sn:sn,wk:s.weeks.length,a:g.a,b:g.b}):"")+"><dt>"+r[0]+"</dt>"+(r[0]!=="Final"?fx(sn,r[1],r[0]==="Third"?"bz":"sv"):"")+"<dd>"+esc(r[1])+"<small>"+esc(r[2])+"</small></dd></div>":""}).join("")+"</dl>"}
+  h='<div class="mk">'+mark+'</div><div class="win ch1"'+hm(sn,p[0])+'><div class="stg"><div class="cy"><img src="cup.webp?v=2" alt=""><b>'+s.year+'</b></div>'+bigf(sn,p[0],"hp")+'</div><div class="wt"><small>'+s.year+' champion</small><h1>'+esc(p[0])+"</h1><p>"+esc(who(sn,p[0]))+'</p></div></div><dl>'+[["Final",x?f(x[0])+" – "+f(x[1]):"","" ],["Runner-up",p[1],who(sn,p[1])],["3rd",p[2],who(sn,p[2])]].map(function(r){return r[1]?"<div"+(r[0]!=="Final"?hm(sn,r[1]):g?gkgo({sn:sn,wk:s.weeks.length,a:g.a,b:g.b}):"")+"><dt>"+r[0]+"</dt>"+(r[0]!=="Final"?fx(sn,r[1],r[0]==="3rd"?"bz":"sv"):"")+"<dd>"+esc(r[1])+"<small>"+esc(r[2])+"</small></dd></div>":""}).join("")+"</dl>"}
  else{var t=s.standings[0],hi=s.standings.slice().sort(function(a,b){return b[3]-a[3]})[0];
   h='<div class="mk">'+mark+'</div><div class="win al1"><div class="alv">'+L.games.filter(function(g){return g[8]===L.games[0][8]}).map(function(g){return lf(sn,g[0],"hp")+lf(sn,g[4],"hp")}).join("")+'</div><small>'+s.year+' season</small><h1>'+(L.games[0][8]==="Final"?"Championship":"Semifinals")+'</h1><p>'+esc(L.dates)+'</p></div>'+faceoff(sn,L)}
  $("sHero").classList.add("hero2");hero8(h);if(LS9!==sn){LS9=sn;rise9($("sHero"),"h9:"+sn)}
@@ -1069,8 +1069,8 @@ function weekView(){
   h='<div class="gs"><h2>Week '+n+'</h2><div class="gcs">'+wk.map(function(g){return gameCard(sn,n,s.teams[g[0]],s.teams[g[1]],g[2],g[3],{top:top})}).join("")+"</div></div>"}
  else{var tr=tree(sn),used=tr.used,extra=[];
   if(L)L.games.forEach(function(g){if(g[8]!=="Semifinal"&&g[8]!=="Final")extra.push(gameCard(sn,L.week,g[0],g[4],g[2],g[6],{live:1,label:rnd(sn,L.week,g[0],g[4])}))});
-  s.weeks.slice(ps).forEach(function(wk,k){wk.forEach(function(g){var w=ps+k+1;if(!used[w+"-"+g[0]])extra.push(gameCard(sn,w,s.teams[g[0]],s.teams[g[1]],g[2],g[3],{label:rnd(sn,w,s.teams[g[0]],s.teams[g[1]])}))})});extra.sort(function(a,b){return b.indexOf("Third place")-a.indexOf("Third place")});
-  h='<div class="gs po">'+tr.html+(extra.length?"<details"+(S.cons?" open":"")+' id="cons"><summary>'+(s.podium||L.games[0][8]==="Final"?"Third place and consolation":"Consolation")+'</summary><div class="gcs">'+extra.join("")+"</div></details>":"")+"</div>"}
+  s.weeks.slice(ps).forEach(function(wk,k){wk.forEach(function(g){var w=ps+k+1;if(!used[w+"-"+g[0]])extra.push(gameCard(sn,w,s.teams[g[0]],s.teams[g[1]],g[2],g[3],{label:rnd(sn,w,s.teams[g[0]],s.teams[g[1]])}))})});extra.sort(function(a,b){return b.indexOf("3rd place")-a.indexOf("3rd place")});
+  h='<div class="gs po">'+tr.html+(extra.length?"<details"+(S.cons?" open":"")+' id="cons"><summary>'+(s.podium||L.games[0][8]==="Final"?"3rd place and consolation":"Consolation")+'</summary><div class="gcs">'+extra.join("")+"</div></details>":"")+"</div>"}
  // standings at that point; a team opens to its whole season
  var T=table(sn,n),prev={};if(!po&&n>1)table(sn,n-1).forEach(function(r,i){prev[r.t]=i});
  if(po){var by={};T.forEach(function(r){by[r.t]=r});T=s.standings.map(function(r){return by[r[0]]})}
@@ -1357,7 +1357,7 @@ const LAST9=ROM.filter(sn=>D.seasons[sn].podium).at(-1);const crew=P.filter(p=>p
   const shelf=[balls,
     [...make("scoring",sn=>row(sn,m)[3]===top(sn),"The Golden Pylon","Scoring title",sn=>`${row(sn,m)[0]} scored ${num(row(sn,m)[3])} points, the most in the regular season.`),
      ...make("record",sn=>row(sn,m)[1]===wins(sn)[0],"The Crystal Headset","Best record",sn=>{const r=row(sn,m),w=wins(sn);return `${r[0]} went ${r[1]}–${r[2]}${r[4]?"–"+r[4]:""}, ${w[1]===w[0]?"tied for the most wins":"the most wins"} in the regular season.`})],
-    [...make("runner",pod(1),"The Silver","Second place",sn=>beat(sn)),...make("third",pod(2),"The Bronze","Third place",sn=>D.seasons[sn].podium[2])],
+    [...make("runner",pod(1),"The Silver","2nd place",sn=>beat(sn)),...make("third",pod(2),"The Bronze","3rd place",sn=>D.seasons[sn].podium[2])],
     make("champion",pod(0),y=>"Jones Bowl "+roman9(y-2008),"Champion",sn=>beat(sn,1))];
   // last place goes on whichever middle shelf has more room
   make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,"The Platinum Plunger","Last place",sn=>`${row(sn,m)[0]} stunk it up this year. Keeps it until the next last place.`).map(o=>({...o,plate:"PLATINUM\nPLUNGER"})).forEach(o=>shelf[shelf[1].length<=shelf[2].length?1:2].push(o));
