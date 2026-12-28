@@ -125,7 +125,7 @@ fragmentShader:`varying vec3 vP,vC; uniform float gain;
   l+=1.1*pane(d,normalize(vec3(.5,-.2,-.84)),normalize(vec3(.84,0.,.5)),vec3(0.,1.,0.),.10,.6,.04);
   return l; }
  void main(){ vec3 N=normalize(cross(dFdx(vP),dFdy(vP))),V=normalize(vC-vP); if(dot(N,V)<0.) N=-N; float c=clamp(dot(N,V),0.,1.),F=.045+.955*pow(1.-c,5.);
-  float h=fract(sin(dot(floor(N*9.+.5),vec3(12.99,78.23,37.72)))*43758.5); vec3 n2=normalize(vec3(sin(h*39.),cos(h*57.)*.8,sin(h*91.))+.35*N);
+  float h=fract(sin(dot(floor(N*9.+.51),vec3(12.99,78.23,37.72)))*43758.5); vec3 n2=normalize(vec3(sin(h*39.),cos(h*57.)*.8,sin(h*91.))+.35*N);
   vec3 t; for(int i=0;i<3;i++){ vec3 r=refract(-V,N,1./(1.50+.035*float(i))); vec3 q=reflect(r,n2); t[i]=mix(room(r),room(q),.6); }
   float s=room(reflect(-V,N));
   vec3 tint=mix(vec3(.62,.82,1.),vec3(.93,.98,1.),smoothstep(.2,1.4,t.g)), body=vec3(.05,.13,.27)*(.35+.65*h);
