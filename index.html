@@ -1357,7 +1357,7 @@ const LAST9=ROM.filter(sn=>D.seasons[sn].podium).at(-1);const crew=P.filter(p=>p
   const shelf=[balls,
     [...make("scoring",sn=>row(sn,m)[3]===top(sn),"The Golden Pylon","Scoring title",sn=>`${row(sn,m)[0]} scored ${num(row(sn,m)[3])} points, the most in the regular season.`),
      ...make("record",sn=>row(sn,m)[1]===wins(sn)[0],"The Crystal Headset","Best record",sn=>{const r=row(sn,m),w=wins(sn);return `${r[0]} went ${r[1]}–${r[2]}${r[4]?"–"+r[4]:""}, ${w[1]===w[0]?"tied for the most wins":"the most wins"} in the regular season.`})],
-    [...make("runner",pod(1),"Silver","2nd place",sn=>beat(sn)),...make("third",pod(2),"Bronze","3rd place",sn=>D.seasons[sn].podium[2])],
+    [...make("runner",pod(1),"Silver Jones","2nd place",sn=>beat(sn)),...make("third",pod(2),"Bronze Jones","3rd place",sn=>D.seasons[sn].podium[2])],
     make("champion",pod(0),y=>"Jones Bowl "+roman9(y-2008),"Champion",sn=>beat(sn,1))];
   // last place goes on whichever middle shelf has more room
   make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,"The Platinum Plunger","Last place",sn=>`${row(sn,m)[0]} stunk it up this year. Pass the plunger when the season’s over.`).map(o=>({...o,plate:"PLATINUM\nPLUNGER"})).forEach(o=>shelf[shelf[1].length<=shelf[2].length?1:2].push(o));
