@@ -1360,7 +1360,7 @@ const LAST9=ROM.filter(sn=>D.seasons[sn].podium).at(-1);const crew=P.filter(p=>p
     [...make("runner",pod(1),"Silver Jones","2nd place",sn=>beat(sn)),...make("third",pod(2),"Bronze Jones","3rd place",sn=>D.seasons[sn].podium[2])],
     make("champion",pod(0),y=>"Jones Bowl "+roman9(y-2008),"Champion",sn=>beat(sn,1))];
   // last place goes on whichever middle shelf has more room
-  make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,"The Platinum Plunger","Last place",sn=>`${row(sn,m)[0]} stunk it up this year. Pass the plunger when the season’s over.`).map(o=>({...o,plate:"PLATINUM\nPLUNGER"})).forEach(o=>shelf[shelf[1].length<=shelf[2].length?1:2].push(o));
+  make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,"Platinum Plunger","Last place",sn=>`${row(sn,m)[0]} stunk it up last year. Pass the plunger when the season’s over.`).map(o=>({...o,plate:"PLATINUM\nPLUNGER"})).forEach(o=>shelf[shelf[1].length<=shelf[2].length?1:2].push(o));
   // two titles in a row, and three in five years
   const won=shelf[3].map(o=>+o.plate),andl=l=>l.slice(0,-1).join(", ")+" and "+l.at(-1),mid9=Math.floor(shelf[1].length/2);let at9=mid9;const room9=o=>shelf[1].splice(at9++,0,o);
   won.forEach((y,i)=>{if(won[i+1]===y+1)room9({type:"b2b",key:"b2b"+y,plate:"BACK-TO-BACK",label:"Back-to-Back",what:"2 titles in a row",team:y+" and "+(y+1),detail:`${shelf[3][i].team} won it in ${y} and ${shelf[3][i+1].team} won it again in ${y+1}.`})});
