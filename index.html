@@ -593,7 +593,7 @@ svg.rf,svg.pf{overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 /* phones: faces and jerseys are drawn before their box comes up, so the fade never skips */
 .mv .rc strong{opacity:0}.mv .rc.in strong{opacity:1;transition:opacity .35s}
 .mv .rc.fc8 .rf{opacity:1;transform:none;transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
-@media(max-width:700px){.mv .du7 .rf{will-change:opacity,transform}.mv .rc:not(.in):not(.fc8) .rf{opacity:.002}.mv .rc.in.du9 .rf{transition:none;animation:du9 1.100s cubic-bezier(.4,.1,.5,1) backwards}}@keyframes du9{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:700px){.mv .du7 .rf{will-change:opacity,transform}.mv .rc:not(.in):not(.fc8) .rf{opacity:.002}.mv .rc.in.du9 .rf{transition:none;animation:du9 .6s ease backwards,du9t .8s cubic-bezier(.2,.8,.2,1) backwards}}@keyframes du9{from{opacity:0}}@keyframes du9t{from{transform:translateY(14px)}}
 @media(max-width:360px){.rc.hw8 small{font-size:14px;white-space:nowrap}}
 /* computers: pylons over headsets beside most titles, both lying down; every other box is the same size, four to a row */
 @media(min-width:961px){.wall>.big1{grid-row:span 2}.wall>.rc.hw8:not(.big1):not(.bk):nth-child(n){grid-column:span 2;padding:16px 16px 16px 40%;justify-content:center;min-height:188px}
