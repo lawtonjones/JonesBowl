@@ -17,11 +17,14 @@ const FONT = '"Saira Extra Condensed","Arial Narrow",sans-serif';
 const R = 8, STEP = 13.6 * Math.PI / 180, W = 2 * R * Math.tan(STEP / 2);   // room radius, angle and width of one locker (metres)
 const CASE = { x: -.17, w: 1.26, back: -.5, tiers: [.72, 1.02, 1.475, 1.8], top: 2.3 };
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const cv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+// drawings are only needed until the graphics chip has its copy; an iPhone restarts the page when it holds on to too much
+const ALL8 = new Set(), USE8 = new Map();
+const cv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; ALL8.add(c); return c; };
+const once8 = t => { const c = t.image; USE8.set(c, (USE8.get(c) || 0) + 1); t.onUpdate = () => { t.onUpdate = null; const n = USE8.get(c) - 1; USE8.set(c, n); if (n < 1 && ALL8.has(c)) { c.width = c.height = 0; ALL8.delete(c); } }; return t; };
 let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 /* ---------- surfaces ---------- */
-function texOf(c, rx = 1, ry = 1, color = true) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; }
+function texOf(c, rx = 1, ry = 1, color = true) { const t = once8(new THREE.CanvasTexture(c)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; }
 function brushed(w, h, base, amt) {                 // fine horizontal brush marks for the metal
   const c = cv(w, h), x = c.getContext("2d"); x.fillStyle = base; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 5200; i++) { const v = rnd() > .5 ? 255 : 0; x.fillStyle = `rgba(${v},${v},${v},${rnd() * amt})`; x.fillRect(rnd() * w - 60, rnd() * h, 60 + rnd() * w * .7, .6 + rnd()); } return c;
@@ -122,7 +125,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   const gl = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); stage.appendChild(gl.domElement);
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#07080b"); const cam = new THREE.PerspectiveCamera(60, 1, .05, 60);
-  const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55;
+  const pm = new THREE.PMREMGenerator(gl); const env0 = pm.fromScene(new RoomEnvironment(), .04); scene.environment = env0.texture; scene.environmentIntensity = .55;
   const N = players.length, ang = i => (i - (N - 1) / 2) * STEP;
   const seat = i => new THREE.Matrix4().makeRotationY(-ang(i)).setPosition(Math.sin(ang(i)) * R, 0, -Math.cos(ang(i)) * R);
   const seats = players.map((_, i) => seat(i)), BIG9 = { b2b: .255, dynasty: .28 };
@@ -241,7 +244,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   const roman8 = n => [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((t, [v, c]) => { while (n >= v) { t += c; n -= v; } return t; }, "");      // the cup carries its number, Jones Bowl IX, not its year
   const yrs8 = players.flatMap(p => (p.shelves[0] || []).concat(...p.shelves.slice(1)).filter(o => o.type === "champion").map(o => roman8(o.plate - 2008))), cut8 = { value: null }, nY = Math.max(1, yrs8.length);
   { const W8 = 768, H8 = 360, rows8 = Math.ceil(nY / 4), c = cv(W8 * 4, H8 * rows8), x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; yrs8.forEach((t, k) => { x.font = yearFont(310); const w = x.measureText(t).width; x.save(); x.translate((k % 4 + .5) * W8, ((k / 4 | 0) + .54) * H8); const fit = Math.min(1, (W8 - 96) / w), wide = Math.max(fit, .9); x.scale(fit < 1 ? fit : 1, fit < 1 ? fit / wide : 1);      // a long one like XVIII narrows a touch, then shrinks, so it always stays inside the panel
-    x.fillText(t, 0, 0); x.restore(); }); const t = new THREE.CanvasTexture(c); t.format = THREE.RedFormat; t.unpackAlignment = 1; t.anisotropy = 16; cut8.value = t; cut8.rows = rows8; }
+    x.fillText(t, 0, 0); x.restore(); }); const t = once8(new THREE.CanvasTexture(c)); t.format = THREE.RedFormat; t.unpackAlignment = 1; t.anisotropy = 16; cut8.value = t; cut8.rows = rows8; }
   CH.silver.onBeforeCompile = q => {
     q.uniforms.cut8 = cut8;
     q.vertexShader = q.vertexShader.replace("void main() {", "attribute float yr8; varying float vYr; varying vec3 vO, vON, vXx, vYy, vZz; void main() {").replace("#include <project_vertex>", "#include <project_vertex>\n vO = position; vON = normal; vYr = yr8; mat3 im8 = normalMatrix * mat3(instanceMatrix); vXx = normalize(im8 * vec3(1., 0., 0.)); vYy = normalize(im8 * vec3(0., 1., 0.)); vZz = normalize(im8 * vec3(0., 0., 1.));");
@@ -343,7 +346,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     const c = cv(1024, 1024), x = c.getContext("2d"), g = x.createRadialGradient(512, 512, 60, 512, 512, 512); g.addColorStop(0, "#4b5563"); g.addColorStop(.7, "#2b323d"); g.addColorStop(1, "#14181f"); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); const mark = cv(1024, 1024), k = mark.getContext("2d"); k.translate(512, 512); emblem(k, 480, "#fff", "rgba(0,0,0,0)"); k.globalCompositeOperation = "destination-out"; { const l = cv(1024, 1024), lx = l.getContext("2d"); lx.translate(512, 512); ball(lx, 0, 0, 240, "rgba(0,0,0,0)", "#000"); k.setTransform(1, 0, 0, 1, 0, 0); k.drawImage(l, 0, 0); }
     { let l = mark; for (const n of [256, 96, 48]) { const q = cv(n, n), z = q.getContext("2d"); z.imageSmoothingQuality = "high"; z.drawImage(l, 0, 0, n, n); l = q; } for (const n of [128, 1024]) { const q = cv(n, n), z = q.getContext("2d"); z.imageSmoothingQuality = "high"; z.drawImage(l, 0, 0, n, n); l = q; } x.globalAlpha = .5; x.drawImage(l, 0, 0); }
     const plate = (r, yy, mat) => { const p = new THREE.Mesh(new THREE.CircleGeometry(r, 96), mat); p.rotation.x = Math.PI / 2; p.position.set(0, yy, cz); scene.add(p); return p; };
-    plate(2.47, y + .36, new THREE.MeshBasicMaterial({ map: texOf(c) })); const am = new THREE.CanvasTexture(mark); am.anisotropy = 8;
+    plate(2.47, y + .36, new THREE.MeshBasicMaterial({ map: texOf(c) })); const am = once8(new THREE.CanvasTexture(mark)); am.anisotropy = 8;
     for (let i = 0; i < 7; i++) plate(2.2, y + .08 - i * .012, i === 6 ? new THREE.MeshBasicMaterial({ map: am, alphaTest: .5, color: new THREE.Color(1.22, 1.24, 1.28) }) : new THREE.MeshBasicMaterial({ map: am, alphaTest: .5, color: "#8e9aa9" })); }
   if (B) {      // a short glow under every hanging light and a spotlight on every locker
     const g = new THREE.CylinderGeometry(.045, .3, 3.2, 40, 1, true), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: "varying float h; varying vec3 n, v; void main() { h = uv.y; vec4 p = modelViewMatrix * vec4(position, 1.); v = -p.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * p; }", fragmentShader: "varying float h; varying vec3 n, v; void main() { float e = abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(vec3(.72, .84, 1.) * pow(max(e, 1e-4), 2.6) * (.012 + .34 * pow(max(h, 1e-4), 9.)), 1.); }" });
@@ -361,6 +364,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   if (!B) scene.traverse(o => { if (o.isHemisphereLight) room8.push([o, .62, .3]); else if (o === key) room8.push([o, 150, 62]); else if (o.isPointLight && o !== case8) room8.push([o, 4.2, 1.6]); });
   /* ---------- camera ---------- */
   const comp = new EffectComposer(gl, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+  if (!B) { comp.renderTarget1.samples = 0; comp.renderTarget1.depthBuffer = false; }      // on phones only the picture of the room itself needs smooth edges
   comp.addPass(new RenderPass(scene, cam)); let ao = null;
   if (B) {
     ao = new GTAO(scene, cam, 4, 4); ao.blendIntensity = .95; ao.updateGtaoMaterial({ radius: .22, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12, distanceFallOff: 1, screenSpaceRadius: false }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, radiusExponent: 1.4, rings: 2, samples: 12 });
@@ -443,7 +447,10 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     if (h.t !== was && (h.t === 1 || h.t === 0)) shade9(); if (h.t === 0 && !h.to) { veil.visible = false; held = null; }
     if (busy9()) dirty = Math.max(dirty, 2);
   }
-  let size8 = '', blank8 = false;      // a new size empties the canvas, so it is painted again before anyone sees it
+  let size8 = '', blank8 = false, rest8 = false, gone8 = 0;
+  // on another page, or with the app closed, the room gives its big work screens back; the next drawing makes them again
+  function free8() { if (rest8 || enter < 1 || B) return; rest8 = true; for (const t of [comp.renderTarget1, comp.renderTarget2, mir.rt, halo8.renderTargetBright, ...halo8.renderTargetsHorizontal, ...halo8.renderTargetsVertical]) t.dispose(); }
+  // painted again before anyone sees it:      // a new size empties the canvas, so it is painted again before anyone sees it
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ratio = Math.min(devicePixelRatio || 1, B ? [2, 1.5, 1.15, .85][q8] : 2); if (ao) ao.enabled = q8 < 2; const k8 = w + 'x' + h + 'x' + ratio; if (k8 === size8) { dirty = 3; return; } size8 = k8;
     blank8 = true; gl.setPixelRatio(ratio); gl.setSize(w, h); comp.setPixelRatio(ratio); comp.setSize(w, h); cam.aspect = w / h; mir.rt.setSize(w * ratio / (B ? 1.6 + .4 * q8 : 3) | 0, h * ratio / (B ? 1.6 + .4 * q8 : 3) | 0); mir.res.value.set(Math.floor(w * ratio), Math.floor(h * ratio));
@@ -497,7 +504,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     if (gap < .0006 && dirty <= 0) { speed = 0; return; } dirty--;
     if (!glideT) eye.lerp(want.eye, k), look.yaw += dy * k; if (!glideT) look.pitch += (want.pitch - look.pitch) * k, look.fov += (want.fov - look.fov) * k;
     speed = Math.hypot(eye.x - x0, eye.y - y0, eye.z - z0) / Math.max(dt, .001);
-    cam.position.copy(eye); cam.rotation.set(look.pitch, -look.yaw, 0, "YXZ"); cam.fov = look.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); hand(dt); dim8(); lens(place(), dt); if (open < 0 || pull || glideT) mirror(); comp.render(dt); blank8 = false; if (B) pace8(real); if (blank8) comp.render(0), blank8 = false;
+    cam.position.copy(eye); cam.rotation.set(look.pitch, -look.yaw, 0, "YXZ"); cam.fov = look.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); hand(dt); dim8(); lens(place(), dt); if (open < 0 || pull || glideT || rest8) mirror(); rest8 = false; if (!B) { comp.readBuffer = comp.renderTarget2; comp.writeBuffer = comp.renderTarget1; } comp.render(dt); blank8 = false; if (B) pace8(real); if (blank8) comp.render(0), blank8 = false;
   }
   // changing zoom level is a timed glide that eases in and out, however fast the pinch or scroll that set it off
   let glideT = null, speed = 0; const level = () => open < 0 ? 0 : near ? 2 : 1;
@@ -580,17 +587,18 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   }, { passive: false });
 
   // photograph the finished room once so the metal and glass reflect it
-  { const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.1, 40, rt); cc.position.set(0, 1.9, -3); scene.add(cc); const tm = gl.toneMapping; gl.toneMapping = THREE.NoToneMapping; cc.update(gl, scene); gl.toneMapping = tm; scene.environment = pm.fromCubemap(rt.texture).texture; scene.environmentIntensity = 1.35; gl.shadowMap.autoUpdate = false; if (B) key.shadow.autoUpdate = false; rt.dispose(); }
+  { const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.1, 40, rt); cc.position.set(0, 1.9, -3); scene.add(cc); const tm = gl.toneMapping; gl.toneMapping = THREE.NoToneMapping; cc.update(gl, scene); gl.toneMapping = tm; scene.environment = pm.fromCubemap(rt.texture).texture; scene.environmentIntensity = 1.35; gl.shadowMap.autoUpdate = false; if (B) key.shadow.autoUpdate = false; rt.dispose(); env0.dispose(); pm.dispose(); }
+  for (const c of [...ALL8]) if (!USE8.has(c)) { c.width = c.height = 0; ALL8.delete(c); }
 
   let live = true, seen = true, last = 0; new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) dirty = 3; }).observe(stage); new ResizeObserver(() => { resize(); if (blank8 && live && enter >= 1 && stage.clientWidth) draw(.001); }).observe(stage); resize();
   // the app was closed or left in the middle of a touch: the finger's end never arrives, so let go of everything, and make sure the drawing goes on
   let run8 = 0, beat8 = performance.now(), bars8 = "", lost8 = false;
   function reset8() { touches.clear(); down = pinch = null; moved = swallow = false; if (pull) letGo(); if (open >= 0) goal = clamp(Math.round(goal), 0, N - 1); el.style.cursor = "grab"; dirty = 4; }
   function redo8() { try { const k = +sessionStorage.getItem("jb-redo") || 0; if (Date.now() - k < 20000) return; sessionStorage.setItem("jb-redo", Date.now()); } catch { return; } location.reload(); }
-  function back8() { if (!live) return; if (document.hidden) { reset8(); return; } reset8(); const r = stage.getBoundingClientRect(); if (r.width) seen = r.bottom > 0 && r.top < innerHeight; resize(); if (performance.now() - beat8 > 400) loop(performance.now(), ++run8); setTimeout(() => { dirty = Math.max(dirty, 3); if (gl.getContext().isContextLost()) lost8 = true; }, 700); }
+  function back8() { if (!live) return; if (document.hidden) { reset8(); free8(); return; } reset8(); const r = stage.getBoundingClientRect(); if (r.width) seen = r.bottom > 0 && r.top < innerHeight; resize(); if (performance.now() - beat8 > 400) loop(performance.now(), ++run8); setTimeout(() => { dirty = Math.max(dirty, 3); if (gl.getContext().isContextLost()) lost8 = true; }, 700); }
   document.addEventListener("visibilitychange", back8); addEventListener("pageshow", back8); addEventListener("pagehide", reset8); el.addEventListener("webglcontextrestored", () => { lost8 = true; });
   setInterval(() => { if (!live || document.hidden) return; if (lost8 && stage.clientWidth) { lost8 = false; redo8(); } if (performance.now() - beat8 > 1500) loop(performance.now(), ++run8); }, 1000);
-  function loop(t, id) { if (!live || id !== run8) return; requestAnimationFrame(n => loop(n, id)); beat8 = performance.now(); if (seen && dirty <= 0 && !document.hidden && stage.clientWidth) { const k = panes().map(b => [b.x, b.y, b.w, b.h].map(Math.round)).join("|"); if (k !== bars8) { bars8 = k; dirty = 2; } } const real = Math.max(0, (t - last) / 1000) || .016; last = t; if (seen && !document.hidden && stage.clientWidth) draw(Math.min(.05, real), real); }
+  function loop(t, id) { if (!live || id !== run8) return; requestAnimationFrame(n => loop(n, id)); beat8 = performance.now(); if (stage.clientWidth) gone8 = 0; else if (!gone8) gone8 = beat8; else if (beat8 - gone8 > 500) free8(); if (seen && dirty <= 0 && !document.hidden && stage.clientWidth) { const k = panes().map(b => [b.x, b.y, b.w, b.h].map(Math.round)).join("|"); if (k !== bars8) { bars8 = k; dirty = 2; } } const real = Math.max(0, (t - last) / 1000) || .016; last = t; if (seen && !document.hidden && stage.clientWidth) draw(Math.min(.05, real), real); }
   loop(performance.now(), run8);
   // into: fly to the picture on a name screen so that it lands on the page at (x, y), h pixels tall. outof: put the camera back in front of the locker, unseen
   function intoFace(i, x, y, h, done) {
