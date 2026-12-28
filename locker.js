@@ -393,8 +393,8 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     if (!held) return; const h = held, was = h.t; h.t = calm ? h.to : h.to ? Math.min(1, h.t + dt / .62) : Math.max(0, h.t - dt / .46);
     if (h.auto) { h.yaw += (0 - h.yaw) * (1 - Math.exp(-dt * 3.1)); if (Math.abs(h.yaw) < .004) { h.yaw = 0; h.auto = false; } }
     else if (!down && h.to) { h.yaw += h.vy * dt; h.pitch = clamp(h.pitch + h.vp * dt, -.35, .75); const f = Math.exp(-dt * 2.3); h.vy *= f; h.vp *= Math.exp(-dt * 5); }
-    const e = h.t < .5 ? 4 * h.t ** 3 : 1 - (2 - 2 * h.t) ** 3 / 2, a = cam.aspect, small = stage.clientWidth <= 700, D = Math.max(h.o.h / (2 * TH * (small ? .5 : h.o.type === "champion" ? .54 : .58)), h.wide / (2 * TH * a * .8));
-    cam.getWorldQuaternion(hA); hC.set(0, -(small ? .02 : h.o.type === "champion" ? .085 : .07) * 2 * D * TH, -D).applyQuaternion(hA).add(cam.position);
+    const e = h.t < .5 ? 4 * h.t ** 3 : 1 - (2 - 2 * h.t) ** 3 / 2, a = cam.aspect, small = stage.clientWidth <= 700, lean = h.o.type === "champion" ? .035 : 0, room = 262 / stage.clientHeight, big = Math.max(.3, Math.min(.54, .92 - room - lean)), low = Math.max(.07, Math.min(.46 - big / 2, room + big / 2 + lean - .5)), D = Math.max(h.o.h / (2 * TH * (small ? .5 : big)), h.wide / (2 * TH * a * .8));
+    cam.getWorldQuaternion(hA); hC.set(0, -(small ? .02 : low) * 2 * D * TH, -D).applyQuaternion(hA).add(cam.position);
     hQ.setFromEuler(eu.set(h.pitch, h.yaw, 0, "XYZ")).premultiply(hA); hA.copy(h.q).slerp(hQ, e); hP.copy(h.c).lerp(hC, e);
     hM.compose(hP, hA, h.s).multiply(hO.makeTranslation(0, -h.hh, 0)); h.at = hP.clone(); setHeld(h.t === 0 && !h.to ? h.home : hM);
     const V = Math.max(cam.position.distanceTo(h.at) + h.wide * .75 + .02, .2); cam.getWorldQuaternion(veil.quaternion); veil.position.set(0, 0, -V).applyQuaternion(veil.quaternion).add(cam.position); const vh = 2 * V * Math.tan(cam.fov * Math.PI / 360) * 1.3; veil.scale.set(vh * a, vh, 1); veil.updateMatrix(); veil.updateMatrixWorld(true); veil.material.opacity = .8 * e; veil.visible = e > 0;
@@ -416,7 +416,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   function point(o) { if (o === hover) return; hover = o; dirty = 3; if (o) shine.position.set(o.x, o.y + o.h + .06, o.z + .3).applyMatrix4(seats[o.i]); shine.intensity = o ? .55 : 0; if (!o) onPoint(null); }
   function place() { if (held && held.at) { const w = stage.clientWidth, h = stage.clientHeight; if (held.t < .6) { onPoint(null); return null; } v.copy(held.at).project(cam); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; let tall = held.o.h * h / (2 * TH * held.at.distanceTo(cam.position)) * 1.04;
       if (held.o.type === "champion") { let top = y; for (let k = 0; k < 8; k++) { v.set(Math.cos(k * .7854) * .148, held.hh * 2 , Math.sin(k * .7854) * .148).applyMatrix4(cup9 && cup9.visible ? (cup9.getMatrixAt(0, hT), hT) : held.home).project(cam); top = Math.min(top, (1 - v.y) / 2 * h); } tall = (y - top) * 2 + 24; }
-      return onPoint(held.o, x, y, tall); } const o = hover || item; if (!o) { onPoint(null); return null; } const w = stage.clientWidth, h = stage.clientHeight; v.copy(o.pos).project(cam); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; return onPoint(o, x, y, o.h * h / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(.1, cam.position.distanceTo(o.pos)))); }
+      return onPoint(held.o, x, y, tall, true); } const o = hover || item; if (!o) { onPoint(null); return null; } const w = stage.clientWidth, h = stage.clientHeight; v.copy(o.pos).project(cam); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; return onPoint(o, x, y, o.h * h / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(.1, cam.position.distanceTo(o.pos)))); }
   // panes: the trophy label plus any glass bars the page asks for; rectangles in stage pixels
   let fadeNow = foot() ? 165 : 0;
   function lens(tipBox, dt) {
