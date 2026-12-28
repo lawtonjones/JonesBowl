@@ -1344,7 +1344,7 @@ const place=(m,k)=>ROM.filter(sn=>{const s=D.seasons[sn];return s.podium&&mgr(sn
 const bigWin=Math.max(...P.map(p=>p.bl?p.bl.v:0)),run=Math.max(...P.map(p=>p.st?p.st.len:0));
 const games=allGames(),row=(sn,m)=>D.seasons[sn].standings.find(r=>mgr(sn,r[0])===m);
 const beat=(sn,win)=>{const s=D.seasons[sn],g=finalGame(sn);if(!g)return "";const w=g.a===s.podium[0],a=num(w?g.sa:g.sb),b=num(w?g.sb:g.sa);return win?` Beat ${s.podium[1]} in the final, ${a} to ${b}.`:` Lost the final to ${s.podium[0]}, ${a} to ${b}.`};
-const crew=P.filter(p=>p.active).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>{
+const LAST9=ROM.filter(sn=>D.seasons[sn].podium).at(-1);const crew=P.filter(p=>p.active).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>{
   const m=p.name,sns=ROM.filter(sn=>row(sn,m)),top=sn=>Math.max(...D.seasons[sn].standings.map(r=>r[3])),wins=sn=>D.seasons[sn].standings.map(r=>r[1]).sort((a,b)=>b-a);
   const make=(type,test,title,text)=>sns.filter(test).map(sn=>{const y=D.seasons[sn].year;return{type,key:type+y,plate:String(y),label:title(sn,y),detail:text(sn)}}),pod=k=>sn=>{const s=D.seasons[sn];return !!s.podium&&mgr(sn,s.podium[k])===m},as=(sn,k)=>`As ${D.seasons[sn].podium[k]}.`;
   const balls=[],ball=(key,plate,label,detail)=>balls.push({type:"game",key,plate,label,detail});
@@ -1356,7 +1356,7 @@ const crew=P.filter(p=>p.active).sort((a,b)=>a.name.localeCompare(b.name)).map(p
   return{name:m,team:p.curTeam,w:p.w,l:p.l,shelves:[balls,
     [...make("scoring",sn=>row(sn,m)[3]===top(sn),(sn,y)=>y+" scoring title",sn=>`As ${row(sn,m)[0]}. ${num(row(sn,m)[3])} points, the most in the regular season.`),
      ...make("record",sn=>row(sn,m)[1]===wins(sn)[0],(sn,y)=>y+" best record",sn=>{const r=row(sn,m),w=wins(sn);return `As ${r[0]}. Went ${r[1]}–${r[2]}${r[4]?"–"+r[4]:""}, ${w[1]===w[0]?"tied for the most wins":"the most wins"} in the regular season.`})],
-    [...make("runner",pod(1),(sn,y)=>y+" runner-up",sn=>as(sn,1)+beat(sn)),...make("third",pod(2),(sn,y)=>y+" third place",sn=>as(sn,2))],
+    [...make("runner",pod(1),(sn,y)=>y+" runner-up",sn=>as(sn,1)+beat(sn)),...make("third",pod(2),(sn,y)=>y+" third place",sn=>as(sn,2)),...make("last",sn=>sn===LAST9&&mgr(sn,D.seasons[sn].standings.at(-1)[0])===m,(sn,y)=>y+" last place",sn=>`As ${row(sn,m)[0]}. Keeps it until the next last place.`).map(o=>({...o,plate:"LAST PLACE"}))],
     make("champion",pod(0),(sn,y)=>y+" Jones Bowl champion",sn=>as(sn,0)+beat(sn,1))]}});
 let room=null,cur=-1,loading=false;const box=$("case"),tip=$("tip"),body=document.body;
 $("names").innerHTML=crew.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</button>`).join("");
