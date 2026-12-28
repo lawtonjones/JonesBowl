@@ -1128,10 +1128,10 @@ function pdata(){
   s.standings.forEach(function(r,i){var x=mgr(sn,r[0]);if(x==="Unknown")return;
    var o=m[x]=m[x]||{name:x,seasons:[],w:0,l:0,t:0,pf:0,ti:0,po:0};
    var ti=s.teams.indexOf(r[0]),po=false;
-   s.weeks.forEach(function(wk,wi){if(wi>=ps)wk.forEach(function(g){if(g[0]===ti||g[1]===ti)po=true})});
+   s.weeks.forEach(function(wk,wi){if(wi>=ps)wk.forEach(function(g){if(g[0]===ti||g[1]===ti)po=true})});/* this year counts from the first playoff game on, also while it is being played */if(!po&&s.inProgress&&D.live&&D.live.games&&D.live.week>ps&&D.live.games.length<Math.floor(s.teams.length/2))po=D.live.games.some(function(g){return g[0]===r[0]||g[4]===r[0]});
    var tie=r[4]||0,champ=!!(s.podium&&s.podium[0]===r[0]);
    o.seasons.push({sn:sn,y:s.year,team:r[0],fin:i+1,w:r[1],l:r[2],t:tie,pf:r[3],pa:s.pa[r[0]],champ:champ,ip:!!s.inProgress,po:po});
-   o.w+=r[1];o.l+=r[2];o.t+=tie;o.pf+=r[3];if(champ)o.ti++;if(po&&!s.inProgress)o.po++;
+   o.w+=r[1];o.l+=r[2];o.t+=tie;o.pf+=r[3];if(champ)o.ti++;if(po)o.po++;
   })});
  // trophy case
  G.forEach(function(g){[[g.a,g.sa,g.sb],[g.b,g.sb,g.sa]].forEach(function(x){var n=mgr(g.sn,x[0]);if(n==="Unknown")return;var o=m[n];if(x[1]>0&&(!o.hi||x[1]>o.hi.v))o.hi={v:x[1],y:g.y};var mg=x[1]-x[2];if(x[1]>0&&x[2]>0&&mg>0&&(!o.bl||mg>o.bl.v))o.bl={v:mg,y:g.y}})});
