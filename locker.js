@@ -443,10 +443,10 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     if (h.t !== was && (h.t === 1 || h.t === 0)) shade9(); if (h.t === 0 && !h.to) { veil.visible = false; held = null; }
     if (busy9()) dirty = Math.max(dirty, 2);
   }
-  let size8 = '';
+  let size8 = '', blank8 = false;      // a new size empties the canvas, so it is painted again before anyone sees it
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ratio = Math.min(devicePixelRatio || 1, B ? [2, 1.5, 1.15, .85][q8] : 2); if (ao) ao.enabled = q8 < 2; const k8 = w + 'x' + h + 'x' + ratio; if (k8 === size8) { dirty = 3; return; } size8 = k8;
-    gl.setPixelRatio(ratio); gl.setSize(w, h); comp.setPixelRatio(ratio); comp.setSize(w, h); cam.aspect = w / h; mir.rt.setSize(w * ratio / (B ? 1.6 + .4 * q8 : 3) | 0, h * ratio / (B ? 1.6 + .4 * q8 : 3) | 0); mir.res.value.set(Math.floor(w * ratio), Math.floor(h * ratio));
+    blank8 = true; gl.setPixelRatio(ratio); gl.setSize(w, h); comp.setPixelRatio(ratio); comp.setSize(w, h); cam.aspect = w / h; mir.rt.setSize(w * ratio / (B ? 1.6 + .4 * q8 : 3) | 0, h * ratio / (B ? 1.6 + .4 * q8 : 3) | 0); mir.res.value.set(Math.floor(w * ratio), Math.floor(h * ratio));
     const half = 49 * Math.PI / 180; base = Math.max(46, Math.min(73, 2 * Math.atan(Math.tan(half) / cam.aspect) * 180 / Math.PI)); const hf = Math.atan(Math.tan(base * Math.PI / 360) * cam.aspect); maxYaw = Math.max(.06, half - hf + .02);
     yaw = yawGoal = clamp(yaw, -maxYaw, maxYaw); aim(); if (first) { eye.copy(want.eye); look.yaw = want.yaw; look.pitch = want.pitch; look.fov = want.fov; first = false; }
   }
@@ -497,7 +497,7 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     if (gap < .0006 && dirty <= 0) { speed = 0; return; } dirty--;
     if (!glideT) eye.lerp(want.eye, k), look.yaw += dy * k; if (!glideT) look.pitch += (want.pitch - look.pitch) * k, look.fov += (want.fov - look.fov) * k;
     speed = Math.hypot(eye.x - x0, eye.y - y0, eye.z - z0) / Math.max(dt, .001);
-    cam.position.copy(eye); cam.rotation.set(look.pitch, -look.yaw, 0, "YXZ"); cam.fov = look.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); hand(dt); dim8(); lens(place(), dt); if (open < 0 || pull || glideT) mirror(); comp.render(dt); if (B) pace8(real);
+    cam.position.copy(eye); cam.rotation.set(look.pitch, -look.yaw, 0, "YXZ"); cam.fov = look.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); hand(dt); dim8(); lens(place(), dt); if (open < 0 || pull || glideT) mirror(); comp.render(dt); blank8 = false; if (B) pace8(real); if (blank8) comp.render(0), blank8 = false;
   }
   // changing zoom level is a timed glide that eases in and out, however fast the pinch or scroll that set it off
   let glideT = null, speed = 0; const level = () => open < 0 ? 0 : near ? 2 : 1;
@@ -582,8 +582,16 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   // photograph the finished room once so the metal and glass reflect it
   { const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.1, 40, rt); cc.position.set(0, 1.9, -3); scene.add(cc); const tm = gl.toneMapping; gl.toneMapping = THREE.NoToneMapping; cc.update(gl, scene); gl.toneMapping = tm; scene.environment = pm.fromCubemap(rt.texture).texture; scene.environmentIntensity = 1.35; gl.shadowMap.autoUpdate = false; if (B) key.shadow.autoUpdate = false; rt.dispose(); }
 
-  let live = true, seen = true, last = 0; new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) dirty = 3; }).observe(stage); new ResizeObserver(resize).observe(stage); resize();
-  (function loop(t) { if (!live) return; requestAnimationFrame(loop); const real = Math.max(0, (t - last) / 1000) || .016; last = t; if (seen && !document.hidden && stage.clientWidth) draw(Math.min(.05, real), real); })(performance.now());
+  let live = true, seen = true, last = 0; new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) dirty = 3; }).observe(stage); new ResizeObserver(() => { resize(); if (blank8 && live && enter >= 1 && stage.clientWidth) draw(.001); }).observe(stage); resize();
+  // the app was closed or left in the middle of a touch: the finger's end never arrives, so let go of everything, and make sure the drawing goes on
+  let run8 = 0, beat8 = performance.now(), bars8 = "", lost8 = false;
+  function reset8() { touches.clear(); down = pinch = null; moved = swallow = false; if (pull) letGo(); if (open >= 0) goal = clamp(Math.round(goal), 0, N - 1); el.style.cursor = "grab"; dirty = 4; }
+  function redo8() { try { const k = +sessionStorage.getItem("jb-redo") || 0; if (Date.now() - k < 20000) return; sessionStorage.setItem("jb-redo", Date.now()); } catch { return; } location.reload(); }
+  function back8() { if (!live) return; if (document.hidden) { reset8(); return; } reset8(); const r = stage.getBoundingClientRect(); if (r.width) seen = r.bottom > 0 && r.top < innerHeight; resize(); if (performance.now() - beat8 > 400) loop(performance.now(), ++run8); setTimeout(() => { dirty = Math.max(dirty, 3); if (gl.getContext().isContextLost()) lost8 = true; }, 700); }
+  document.addEventListener("visibilitychange", back8); addEventListener("pageshow", back8); addEventListener("pagehide", reset8); el.addEventListener("webglcontextrestored", () => { lost8 = true; });
+  setInterval(() => { if (!live || document.hidden) return; if (lost8 && stage.clientWidth) { lost8 = false; redo8(); } if (performance.now() - beat8 > 1500) loop(performance.now(), ++run8); }, 1000);
+  function loop(t, id) { if (!live || id !== run8) return; requestAnimationFrame(n => loop(n, id)); beat8 = performance.now(); if (seen && dirty <= 0 && !document.hidden && stage.clientWidth) { const k = panes().map(b => [b.x, b.y, b.w, b.h].map(Math.round)).join("|"); if (k !== bars8) { bars8 = k; dirty = 2; } } const real = Math.max(0, (t - last) / 1000) || .016; last = t; if (seen && !document.hidden && stage.clientWidth) draw(Math.min(.05, real), real); }
+  loop(performance.now(), run8);
   // into: fly to the picture on a name screen so that it lands on the page at (x, y), h pixels tall. outof: put the camera back in front of the locker, unseen
   function intoFace(i, x, y, h, done) {
     drop();
