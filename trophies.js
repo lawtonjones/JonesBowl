@@ -165,4 +165,4 @@ export function plunger(label){const b=carved(.1,.085),g=[...b.metal];
   for(const y of[.128,.1335,.252,.2575])g.push(at(new THREE.TorusGeometry(.0074,.0014,6,32),0,y,0,Math.PI/2));
   g.push(lathe([[.0001,.258],[.0085,.259],[.0105,.2615],[.0085,.2645],[.0068,.2665],[.0088,.27],[.0112,.2755],[.0108,.2815],[.0075,.2865],[.0001,.2885]]));
   g.push(...laurel(.1145,.0155,9,.0155,.0034));
-  return{gold:join(g),silverBase:join([...b.base,...b.deep]),silverPlate:b.panel}}
+  return{gold:join(g),whiteGold:join([...b.base,...b.deep]),whitePlate:b.panel}}
