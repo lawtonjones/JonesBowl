@@ -7,6 +7,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import * as CUP3 from "./trophy3d.js";
 import { football as ball9, pylon, headset, plunger, bigBall, plaque, crystalMaterial } from "./trophies.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
@@ -67,20 +68,14 @@ const cyl = (a, b, h, n = 32) => new THREE.CylinderGeometry(a, b, h, n);
 const football = (len, r) => { const p = []; for (let i = 0; i <= 40; i++) { const t = i / 20 - 1; p.push([Math.max(.0001, r * Math.pow(1 - t * t, .78)), t * len / 2]); } return at(lathe(p, 56), 0, 0, 0, 0, 0, -Math.PI / 2); };
 const laces = (r, s) => { const l = [at(new THREE.BoxGeometry(s * .5, s * .02, s * .035), 0, r * .99, 0)]; for (let i = -3; i <= 3; i++) l.push(at(new THREE.BoxGeometry(s * .022, s * .022, s * .15), i * s * .075, r * .985, 0)); return join(l); };
 const TROPHIES = {
-  champion() {                                      // the real Jones Bowl trophy: an upturned dome with a ring of columns on an eight-sided base
-    const g = [at(cyl(.092, .092, .1, 8), 0, .072, 0, 0, Math.PI / 8), at(cyl(.1, .108, .022, 8), 0, .011, 0, 0, Math.PI / 8), at(cyl(.07, .1, .028, 8), 0, .136, 0, 0, Math.PI / 8),
-      lathe([[.05, .148], [.058, .158], [.05, .168], [.066, .185], [.086, .212], [.098, .245], [.103, .268], [.112, .272], [.112, .281], [.1, .285], [.1, .316], [.113, .32], [.113, .329], [.095, .333], [.095, .393], [.114, .397], [.116, .408], [.108, .411], [.1, .405], [.092, .34], [.0001, .33]], 64)];
-    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); g.push(at(cyl(.0052, .0062, .062, 8), s * .106, .363, c * .106)); }
-    const d = []; for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * Math.PI * 2; d.push(at(new THREE.BoxGeometry(.014, .02, .004), Math.sin(a) * .1005, .3, Math.cos(a) * .1005, 0, a, 0)); }
-    return { silver: join(g), black: join(d) };
-  },
+  champion() { const g = new THREE.BufferGeometry(), H = .456, n = CUP3.n, v = new Float32Array(n * 3), w = new Float32Array(n * 3), c = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { v[i] = CUP3.pos[i] / 32767 * .65 * H + (i % 3 === 1 ? H / 2 : 0); w[i] = CUP3.nor[i] / 127; c[i] = CUP3.shade[i / 3 | 0] / 255; } g.setAttribute("position", new THREE.BufferAttribute(v, 3)); g.setAttribute("normal", new THREE.BufferAttribute(w, 3)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.setIndex(new THREE.BufferAttribute(CUP3.idx, 1)); return { silver: g }; },
   runner: () => ball9("silver"), third: () => ball9("bronze"), scoring: pylon, record: headset, last: plunger,
   game() { return { oldBronze: bigBall(), black: join([at(new RoundedBoxGeometry(.17, .045, .1, 2, .004), 0, -.128, 0), at(cyl(.02, .03, .045), 0, -.09, 0)]), oldPlaque: plaque(.15, .031, .0503, -.1275) }; }
 };
 { const g = TROPHIES.game; TROPHIES.game = () => { const o = g(); for (const k in o) { if (k === "oldBronze") at(o[k], 0, 0, 0, .62, 0, 0); at(o[k], 0, .15, 0); } return o; }; }
-const PLATE = { champion: [.1, .046, .073, .0862], runner: [.0735, .0235, .0263, .0386], third: [.0735, .0235, .0263, .0386], scoring: [.066, .0275, .0275, .0356], record: [.066, .0275, .033, .0376], last: [.0795, .0235, .0263, .0461], game: [.142, .026, .0225, .0516] };   // width, height, y, z of the engraved plate
+const PLATE = { champion: [.1093, .0508, .0636, .0996], runner: [.0735, .0235, .0263, .0386], third: [.0735, .0235, .0263, .0386], scoring: [.066, .0275, .0275, .0356], record: [.066, .0275, .033, .0376], last: [.0795, .0235, .0263, .0461], game: [.142, .026, .0225, .0516] };   // width, height, y, z of the engraved plate
 const INK = { runner: ["#59626e", "#171b21", "#ffffff"], third: ["#5b2c10", "#260e03", "#ffcf9c"], last: ["#59626e", "#171b21", "#ffffff"], scoring: ["#6e430a", "#1d0d00", "#ffe08a"], record: ["#e9f2ff", "#17345f", "#ffffff"], game: ["#43200b", "#1c0a02", "#f0b77e"] };   // cut, shaded edge, lit edge
-const SIZE = { champion: .41, runner: .245, third: .245, scoring: .25, record: .215, last: .289, game: .24 }, WIDE = { runner: .15, third: .15, scoring: .108, record: .152, last: .11 };
+const SIZE = { champion: .39, runner: .245, third: .245, scoring: .25, record: .215, last: .289, game: .24 }, WIDE = { runner: .15, third: .15, scoring: .108, record: .152, last: .11 };
 
 /* ---------- liquid glass: the trophy label is a lens that blurs, bends and tints the room behind it ---------- */
 const GLASS = {
@@ -229,13 +224,27 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
   });
 
   /* trophies */
-  const items = [], byType = {}, CH = { silver: std({ color: "#e9ecef", roughness: .16, metalness: 1 }), black: std({ color: "#101114", roughness: .22 }) };
+  const items = [], byType = {}, CH = { silver: M.silver.clone() }; CH.silver.color.set("#808286"); CH.silver.roughness = .34; CH.silver.envMapIntensity = 1.62; if (B) { CH.silver.color.set("#606267"); CH.silver.envMapIntensity = 2.1; } CH.silver.side = THREE.DoubleSide; CH.silver.vertexColors = true;
+  // the base shines like the cup: its flat sides take reflections across them the way hand polished silver does. the year is cut into the front panel
+  const yrs8 = players.flatMap(p => (p.shelves[0] || []).concat(...p.shelves.slice(1)).filter(o => o.type === "champion").map(o => String(o.plate))), cut8 = { value: null }, nY = Math.max(1, yrs8.length);
+  { const W8 = 256, H8 = 120, rows8 = Math.ceil(nY / 4), c = cv(W8 * 4, H8 * rows8), x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.filter = "blur(1.2px)"; yrs8.forEach((t, k) => { let f = 112; do x.font = `800 ${f -= 2}px ${FONT}`; while (x.measureText(t).width > W8 - 40); x.fillText(t, (k % 4 + .5) * W8, ((k / 4 | 0) + .54) * H8); }); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; cut8.value = t; cut8.rows = rows8; }
+  CH.silver.onBeforeCompile = q => {
+    q.uniforms.cut8 = cut8;
+    q.vertexShader = q.vertexShader.replace("void main() {", "attribute float yr8; varying float vYr; varying vec3 vO, vON, vXx, vYy, vZz; void main() {").replace("#include <project_vertex>", "#include <project_vertex>\n vO = position; vON = normal; vYr = yr8; mat3 im8 = normalMatrix * mat3(instanceMatrix); vXx = normalize(im8 * vec3(1., 0., 0.)); vYy = normalize(im8 * vec3(0., 1., 0.)); vZz = normalize(im8 * vec3(0., 0., 1.));");
+    q.fragmentShader = q.fragmentShader.replace("void main() {", `uniform sampler2D cut8; varying float vYr; varying vec3 vO, vON, vXx, vYy, vZz;
+      float hit8(vec2 p) { if (vYr > 900.) return 0.; vec2 c = vec2(mod(vYr + .5, 4.) - .5, floor((vYr + .5) / 4.)); c.x = floor(c.x + .5); return texture2D(cut8, vec2((c.x + p.x) / 4., 1. - (c.y + 1. - p.y) / ${cut8.rows}.)).r; }
+      void main() { float low8 = 1. - smoothstep(.142, .15, vO.y), in8 = 0.;`).replace("#include <color_fragment>", `#include <color_fragment>
+      { vec2 p = vec2(vO.x / .1093 + .5, (vO.y - .0636) / .0508 + .5); if (vON.z > .9 && vO.z > .08 && p.x > .02 && p.x < .98 && p.y > .02 && p.y < .98) in8 = hit8(p); }
+      diffuseColor.rgb *= mix(1., pow(vColor.r, .7) * 1.3, low8); diffuseColor.rgb *= mix(vec3(1.), vec3(.05, .055, .065), smoothstep(.35, .75, in8));`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, roughnessFactor * 1.05, low8); roughnessFactor = mix(roughnessFactor, .75, in8);").replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+      { float s8 = gl_FrontFacing ? 1. : -1.; vec3 b = vXx * vO.x * KX + vYy * (vO.y - .085) * KY + vZz * (vO.z - .05) * KX; b -= normal * dot(normal, b); normal = normalize(normal + b * low8);
+        if (vON.z > .9 && vO.z > .08 && vO.y < .1) { vec2 p = vec2(vO.x / .1093 + .5, (vO.y - .0636) / .0508 + .5); if (p.x > .03 && p.x < .97 && p.y > .03 && p.y < .97) { vec2 e = vec2(.007, .015); normal = normalize(normal + (vXx * (hit8(p + vec2(e.x, 0.)) - hit8(p - vec2(e.x, 0.))) + vYy * (hit8(p + vec2(0., e.y)) - hit8(p - vec2(0., e.y)))) * .8); } } }`.replaceAll("KX", "2.6").replaceAll("KY", "6.5"));
+  };
   players.forEach((p, i) => p.shelves.forEach((list, tier) => {
-    const n = list.length, gap = Math.min(tier === 3 ? .3 : tier === 0 ? .38 : .2, (cw - .1) / Math.max(1, n));
+    const n = list.length, gap = Math.min(tier === 3 ? .3 : tier === 0 ? .38 : .2, (cw - (tier === 3 ? .04 : .1)) / Math.max(1, n));
     list.forEach((it, k) => { const x = cx + (k - (n - 1) / 2) * gap, y = CASE.tiers[tier === 0 ? 0 : tier] - (tier === 0 ? .03 : 0), z = it.type === "champion" ? -.27 : -.24, o = { ...it, i, tier, x, y, z, k, s: Math.min(1, gap / (WIDE[it.type] || .01)), h: SIZE[it.type] }; o.h *= o.s; o.pos = new THREE.Vector3(x, y + o.h / 2, z).applyMatrix4(seats[i]); items.push(o); (byType[it.type] ||= []).push(o); });
   }));
   for (const [type, list] of Object.entries(byType)) for (const [mat, geo] of Object.entries(TROPHIES[type]())) {
-    const m = new THREE.InstancedMesh(geo, type === "champion" ? CH[mat] : M[mat], list.length); list.forEach((o, k) => m.setMatrixAt(k, tmp.multiplyMatrices(seats[o.i], new THREE.Matrix4().makeRotationY(type === "game" ? .18 : 0).scale(new THREE.Vector3(o.s, o.s, o.s)).setPosition(o.x, o.y, o.z)))); const clear = /^glass/.test(mat); m.castShadow = !clear && !/^g[A-Z]/.test(mat); m.receiveShadow = !clear; if (clear) m.renderOrder = /Back$/.test(mat) ? 4 : 5; m.frustumCulled = false; scene.add(m);
+    const m = new THREE.InstancedMesh(geo, type === "champion" ? CH[mat] : M[mat], list.length); list.forEach((o, k) => m.setMatrixAt(k, tmp.multiplyMatrices(seats[o.i], new THREE.Matrix4().makeRotationY(type === "game" ? .18 : 0).scale(new THREE.Vector3(o.s, o.s, o.s)).setPosition(o.x, o.y, o.z)))); if (type === "champion") geo.setAttribute("yr8", new THREE.InstancedBufferAttribute(new Float32Array(list.map((o, k) => k)), 1)); const clear = /^glass/.test(mat); m.castShadow = !clear && !/^g[A-Z]/.test(mat); m.receiveShadow = !clear; if (clear) m.renderOrder = /Back$/.test(mat) ? 4 : 5; m.frustumCulled = false; scene.add(m);
   }
   { const c = cv(128, 128), x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, "rgba(0,0,0,.85)"); g.addColorStop(.5, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
     const m = new THREE.InstancedMesh(at(new THREE.PlaneGeometry(1, 1), 0, 0, 0, -Math.PI / 2), new THREE.MeshBasicMaterial({ map: texOf(c), transparent: true, depthWrite: false }), items.length); items.forEach((o, k) => { const w = { champion: .34, game: .27 }[o.type] || .16, d = { champion: .32, game: .2 }[o.type] || .15; m.setMatrixAt(k, tmp.multiplyMatrices(seats[o.i], new THREE.Matrix4().makeScale(w, 1, d).setPosition(o.x, o.y + .0025, o.z))); }); m.renderOrder = 3; m.frustumCulled = false; scene.add(m); }
@@ -243,9 +252,9 @@ export async function start({ stage, players, intro, onReady, onOpen, onPoint, o
     const mine = items.filter(o => o.i === i), CW = 192, CH = 80, rows = 7, c = cv(CW * 4, CH * rows), x = c.getContext("2d"), geos = [], cuts = []; x.textAlign = "center"; x.textBaseline = "middle";
     const add = (n, text, w, h, m, ink) => { const u = n % 4, v = n / 4 | 0, g = x.createLinearGradient(u * CW, v * CH, (u + 1) * CW, (v + 1) * CH); g.addColorStop(0, "#f4f6f9"); g.addColorStop(.5, "#aeb6c1"); g.addColorStop(1, "#eef1f5"); if (!ink) { x.fillStyle = g; x.fillRect(u * CW, v * CH, CW, CH); } x.fillStyle = "#0a0d13"; let s = 74; do x.font = `800 ${s -= 2}px ${FONT}`; while (x.measureText(text).width > CW - 16); const tx = (u + .5) * CW, ty = (v + .54) * CH; if (ink) { x.fillStyle = ink[1]; x.fillText(text, tx - 1.6, ty - 1.8); x.fillStyle = ink[2]; x.fillText(text, tx + 1.4, ty + 1.5); x.fillStyle = ink[0]; } x.fillText(text, tx, ty);
       const q = new THREE.PlaneGeometry(w, h), uv = q.attributes.uv; for (let k = 0; k < 4; k++) uv.setXY(k, (u + uv.getX(k)) / 4, 1 - (v + 1 - uv.getY(k)) / rows); q.applyMatrix4(m); (ink ? cuts : geos).push(q); };
-    mine.forEach((o, n) => { const [w, h, y, z] = PLATE[o.type]; add(n, o.plate, w * o.s, h * o.s, new THREE.Matrix4().makeRotationY(o.type === "game" ? .18 : 0).setPosition(o.x + (o.type === "game" ? Math.sin(.18) * z : 0), o.y + y * o.s, o.z + z * o.s), INK[o.type]); });
+    mine.forEach((o, n) => { if (o.type === "champion") return; const [w, h, y, z] = PLATE[o.type]; add(n, o.plate, w * o.s, h * o.s, new THREE.Matrix4().makeRotationY(o.type === "game" ? .18 : 0).setPosition(o.x + (o.type === "game" ? Math.sin(.18) * z : 0), o.y + y * o.s, o.z + z * o.s), INK[o.type]); });
     if (!p.shelves[3].length) add(mine.length, "RESERVED", .2, .06, new THREE.Matrix4().makeRotationX(-.35).setPosition(cx, CASE.tiers[3] + .03, -.2));
-    if (geos.length) { const m = new THREE.Mesh(mergeGeometries(geos), std({ map: texOf(c), roughness: .35, metalness: .3, side: THREE.DoubleSide })); m.applyMatrix4(seats[i]); scene.add(m); }
+    if (geos.length) { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshLambertMaterial({ map: texOf(c), side: THREE.DoubleSide })); m.applyMatrix4(seats[i]); scene.add(m); }
     if (cuts.length) { const m = new THREE.Mesh(mergeGeometries(cuts), new THREE.MeshBasicMaterial({ map: texOf(c), transparent: true, depthWrite: false })); m.applyMatrix4(seats[i]); m.renderOrder = 6; scene.add(m); }
   });
 
