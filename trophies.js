@@ -14,7 +14,7 @@ function surf(f,nu,nv){const p=[],uv=[],ix=[];for(let j=0;j<=nv;j++)for(let i=0;
 const tube=(pts,r,n=24,m=10)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n,r,m);
 const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,12);
 
-const JBP=[[0,2.3,0],[1,2.3,0],[1,2.3,17.7],[2,8,17.7,11.2,18],[2,14.4,18.2,15.9,19.3],[2,17.3,20.3,17.7,22.7],[2,18,25,18,29.2],[1,18,29.2],[1,18,68.8],[1,44.6,68.8],[1,44.6,32.8],[2,44.6,23.3,44.1,17.2],[2,43.5,11.1,41.5,7.6],[2,39.4,4.1,34.9,2.5],[2,30.3,0.8,22.4,0.4],[2,14.5,0,2.3,0],[0,99.3,0],[1,56.3,0],[1,56.3,68.8],[1,99.7,68.8],[2,106.7,68.8,111.7,67],[2,116.6,65.2,119.3,61.4],[2,122,57.5,122,51.5],[1,122,51.5],[2,122,46.5,120.5,43.3],[2,118.9,40,115.8,38.2],[2,112.6,36.3,107.9,35.3],[1,107.9,35.3],[1,107.9,34.9],[2,112.3,33.9,115.5,32.3],[2,118.6,30.6,120.3,27.4],[2,122,24.1,122,18.3],[1,122,18.3],[2,122,13.8,120.7,10.4],[2,119.4,6.9,116.7,4.6],[2,113.9,2.3,109.6,1.2],[2,105.3,0,99.3,0],[1,99.3,0],[0,82.4,27.8],[1,82.4,17],[1,88.4,17],[2,91.5,17,93,17.4],[2,94.5,17.7,95,18.9],[2,95.5,20,95.5,22.3],[1,95.5,22.3],[2,95.5,24.7,95.1,25.9],[2,94.6,27,93.1,27.4],[2,91.6,27.8,88.4,27.8],[1,88.4,27.8],[1,82.4,27.8],[0,82.4,51.8],[1,82.4,41.7],[1,88.4,41.7],[2,91.6,41.7,93.1,42.1],[2,94.6,42.4,95.1,43.5],[2,95.5,44.5,95.5,46.7],[1,95.5,46.7],[2,95.5,49,95.1,50.1],[2,94.6,51.1,93.1,51.5],[2,91.6,51.8,88.4,51.8],[1,88.4,51.8],[1,82.4,51.8]];
+const NO1=[[0,23.6,0],[1,8.8,0],[1,13.5,16.2],[1,4.5,16.2],[1,4.5,29.1],[1,17.2,29.1],[1,20.3,39.7],[1,9.1,39.7],[1,9.1,52.6],[1,24,52.6],[1,28.7,68.8],[1,43.5,68.8],[1,38.8,52.6],[1,49.4,52.6],[1,54.1,68.8],[1,68.9,68.8],[1,64.2,52.6],[1,72.8,52.6],[1,72.8,39.7],[1,60.5,39.7],[1,57.4,29.1],[1,68.2,29.1],[1,68.2,16.2],[1,53.7,16.2],[1,49,0],[1,34.2,0],[1,38.9,16.2],[1,28.3,16.2],[1,23.6,0],[0,35.1,39.7],[1,32,29.1],[1,42.6,29.1],[1,45.7,39.7],[1,35.1,39.7],[0,114.9,0],[1,88.3,0],[1,88.3,43.7],[1,75.5,38.6],[1,75.5,58.3],[1,97.3,68.8],[1,114.9,68.8],[1,114.9,0]];
 /* football along x, laces on top: sunken seams, stitches, raised laces, smooth skin */
 const prof=(t,R)=>R*Math.pow(Math.max(0,1-t*t),.78);
 const SEAMU=(()=>{const o=[0,.012,.024,.04,.07,.16,.3,.46,.62,Math.PI/4],q=[...o,...o.slice(0,-1).reverse().map(a=>Math.PI/2-a)].slice(0,-1),u=[];for(let k=0;k<4;k++)for(const a of q)u.push(a+k*Math.PI/2);u.push(Math.PI*2);return u})();
@@ -79,7 +79,6 @@ function pillow(w,h,d,r,e,sw,kx=1,ky=.6){const a=w/2-r,b=d/2-r,q=Math.PI*r/2,L=[
   // swell the shading a little further than the shape
   const p=g.attributes.position,N=g.attributes.normal,v=V(0,0,0);for(let i=0;i<p.count;i++){const ny=N.getY(i);if(Math.abs(ny)>.6){v.set(N.getX(i)+.3*p.getX(i)/(w/2),ny,N.getZ(i)+.3*p.getZ(i)/(d/2))}else v.set(N.getX(i)+kx*p.getX(i)/(w/2)*(1-Math.abs(N.getX(i))),ny+ky*(p.getY(i)/h*2-1),N.getZ(i)+kx*p.getZ(i)/(d/2)*(1-Math.abs(N.getZ(i))));v.normalize();N.setXYZ(i,v.x,v.y,v.z)}
   return g}
-const fitted=(str,wd)=>{const sp=new THREE.ShapePath();for(const c of JBP){if(c[0]===0)sp.moveTo(c[1],c[2]);else if(c[0]===1)sp.lineTo(c[1],c[2]);else if(c[0]===2)sp.quadraticCurveTo(...c.slice(1));else sp.bezierCurveTo(...c.slice(1))}const g=new THREE.ShapeGeometry(sp.toShapes(false),5);g.computeBoundingBox();const b=g.boundingBox,k=wd/(b.max.x-b.min.x);g.translate(-(b.min.x+b.max.x)/2,-(b.min.y+b.max.y)/2,0);g.scale(k,k,1);return g};
 // short stadium turf on top of the base: a soft green bed with thousands of clipped blades, none under the post
 function turf(W,D,hole,y,count){let r=9;const rnd=()=>(r=r*16807%2147483647)/2147483647,p=[],n=[],c=[],q=new THREE.Color(),lo=new THREE.Color("#5a3303"),hi=new THREE.Color("#f0ad2c");
   let f=1;const put=(a,k,m)=>{p.push(a[0]*f,a[1],a[2]*f);n.push(...(m?[m[0]*f,m[1],m[2]*f]:[0,1,0]));q.copy(lo).lerp(hi,k);c.push(q.r,q.g,q.b)};
@@ -89,18 +88,21 @@ function turf(W,D,hole,y,count){let r=9;const rnd=()=>(r=r*16807%2147483647)/214
     const m=V((rnd()-.5)*.6,.55,.55+rnd()*.4).normalize(),M=[m.x,m.y,m.z],e=Math.max(-s,w*.45);
     for(f of[1,-1]){put([x-e,y+.0006,z-t],k*.45,M);put([x+e,y+.0006,z+t],k*.45,M);put([x+Math.cos(b)*l,y+h,z+Math.sin(b)*l],k+.35,M)}f=1}
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(n,3));g.setAttribute("color",new THREE.Float32BufferAttribute(c,3));return g}
-// the pylon's post: four flat sides and a flat top that meet in crisp edges, with a hair-thin bevel that catches the light
-function post(w,h,b=.00055){const o=[],lean=(g,kx,ky)=>{const p=g.attributes.position,n=g.attributes.normal,v=V(0,0,0);for(let i=0;i<p.count;i++){v.set(p.getX(i)/(w/2)*kx,p.getY(i)/(h/2)*ky,1).normalize();n.setXYZ(i,v.x,v.y,v.z)}return g},W=w-2*b,H=h-b;
-  for(let k=0;k<4;k++){const t=g=>o.push(at(g,0,0,0,0,k*Math.PI/2,0));t(at(lean(new THREE.PlaneGeometry(W,H,12,24),.4,.42),0,H/2,w/2));
-    t(at(at(new THREE.PlaneGeometry(b*1.4143,H),0,0,0,0,Math.PI/4,0),w/2-b/2,H/2,w/2-b/2));t(at(at(new THREE.PlaneGeometry(W,b*1.4143),0,0,0,-Math.PI/4,0,0),0,h-b/2,w/2-b/2))}
-  o.push(at(at(lean(new THREE.PlaneGeometry(W,W,8,8),.3,.3*h/w),0,0,0,-Math.PI/2,0,0),0,h,0));return join(o)}
-export function pylon(year){const w=.044,h=.196,y0=.0478;
-  // a real end zone pylon: smooth padded square post, soft corners, completely plain but for the logo
-  const g=[at(post(w,h),0,y0,0)];
-  // the JB of Jones Bowl cut into all four sides near the top, where teams put their logo
-  const logo=(dx,dy,dz)=>join([0,1,2,3].map(k=>at(at(fitted("JB",.029),dx,y0+.160+dy,w/2+.00005+dz),0,0,0,0,k*Math.PI/2,0)));
+// the pylon's post: flat polished sides that meet in crisp edges. each side has a panel pressed in near the top with the #1 standing out of it, and a field of grooves below,
+function post(w,h,b=.00055){const o=[],sink=[],Z=w/2,rect=(x0,x1,y0,y1,z,nx=4,ny=4)=>{const g=at(new THREE.PlaneGeometry(x1-x0,y1-y0,nx,ny),(x0+x1)/2,(y0+y1)/2,0),p=g.attributes.position,n=g.attributes.normal,v=V(0,0,0);for(let i=0;i<p.count;i++){v.set(p.getX(i)/Z*.4,(p.getY(i)/h*2-1)*.42,1).normalize();n.setXYZ(i,v.x,v.y,v.z)}return at(g,0,0,z)};
+  const slope=(x0,x1,y0,y1,z,d)=>{const O=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],I=[[x0+d,y0+d],[x1-d,y0+d],[x1-d,y1-d],[x0+d,y1-d]],p=[];for(let i=0;i<4;i++){const q=(i+1)%4;p.push(...O[i],z,...O[q],z,...I[i],z-d,...O[q],z,...I[q],z-d,...I[i],z-d)}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(new Array(p.length/3*2).fill(0),2));g.computeVertexNormals();return g};
+  const W=w-2*b,H=h-b,X=.0172,A=[.1525,.1815],B=[.0125,.1435],d=.0013;
+  for(let k=0;k<4;k++){const t=(l,g)=>l.push(at(g,0,0,0,0,k*Math.PI/2,0));
+    t(o,rect(-W/2,-X,0,H,Z,3,24));t(o,rect(X,W/2,0,H,Z,3,24));t(o,rect(-X,X,A[1],H,Z,10,3));t(o,rect(-X,X,B[1],A[0],Z,10,2));t(o,rect(-X,X,0,B[0],Z,10,3));
+    for(const[y0,y1]of[A,B]){t(o,slope(-X,X,y0,y1,Z,d));t(sink,rect(-X+d,X-d,y0+d,y1-d,Z-d,10,8))}
+    const n=7,F=2*(X-d-.0006),r=F/n/2,len=B[1]-B[0]-2*d-.0016;for(let i=0;i<n;i++)t(o,at(new THREE.CapsuleGeometry(r*.93,len-2*r,3,8),(i-(n-1)/2)*2*r,(B[0]+B[1])/2,Z-d-.0004));
+    t(o,at(raised("#1",.0235,.0021),0,(A[0]+A[1])/2,Z-d));
+    t(o,at(at(new THREE.PlaneGeometry(b*1.4143,H),0,0,0,0,Math.PI/4,0),w/2-b/2,H/2,w/2-b/2));t(o,at(at(new THREE.PlaneGeometry(W,b*1.4143),0,0,0,-Math.PI/4,0,0),0,h-b/2,w/2-b/2))}
+  const top=new THREE.PlaneGeometry(W,W,8,8),n=top.attributes.normal,p=top.attributes.position,v=V(0,0,0);for(let i=0;i<p.count;i++){v.set(p.getX(i)/Z*.3,p.getY(i)/Z*.3,1).normalize();n.setXYZ(i,v.x,v.y,v.z)}o.push(at(at(top,0,0,0,-Math.PI/2,0,0),0,h,0));return[join(o),join(sink)]}
+const raised=(str,wd,dp)=>{const sp=new THREE.ShapePath();for(const c of NO1){if(c[0]===0)sp.moveTo(c[1],c[2]);else if(c[0]===1)sp.lineTo(c[1],c[2]);else if(c[0]===2)sp.quadraticCurveTo(...c.slice(1));else sp.bezierCurveTo(...c.slice(1))}const sh=sp.toShapes(false),m=new THREE.ShapeGeometry(sh,4);m.computeBoundingBox();const b=m.boundingBox,k=wd/(b.max.x-b.min.x),g=new THREE.ExtrudeGeometry(sh,{depth:dp/k-.00045/k,curveSegments:4,bevelEnabled:true,bevelSize:.0004/k,bevelThickness:.00045/k,bevelSegments:1});g.translate(-(b.min.x+b.max.x)/2,-(b.min.y+b.max.y)/2,0);g.scale(k,k,k);const p=g.attributes.position,n=g.attributes.normal,v=V(0,0,0);for(let i=0;i<p.count;i++)if(n.getZ(i)>.95){v.set(p.getX(i)/wd*.06+.01,p.getY(i)/wd*.3+.1,1).normalize();n.setXYZ(i,v.x,v.y,v.z)}return g};
+export function pylon(year){const w=.044,h=.196,y0=.0478,[body,sink]=post(w,h),g=[at(body,0,y0,0)];
   const b=carved(.086,.07);g.push(...b.metal);
-  return{pgold:join(g),pgoldBase:join(b.base),pgoldDeep:join(b.deep),pgoldPanel:b.panel,turf:turf(.0815,.0655,w/2-.0006,.0497,2600),gDark:logo(-.00045,.0005,.0001),gLight:logo(.00032,-.00036,.0002),gCut:logo(0,0,.0003)}}
+  return{pgold:join(g),pgoldSink:at(sink,0,y0,0),pgoldBase:join(b.base),pgoldDeep:join(b.deep),pgoldPanel:b.panel,turf:turf(.0815,.0655,w/2-.0006,.0497,2600)}}
 // the same football, bigger, for the game balls
 export const bigBall=()=>detailedBall(.155,.043,true).map(g=>at(g,0,0,0,0,0,0,.075/.043));
 export const plaque=(w,h,z,y)=>{const o=[at(box(w,h,.0022,.0009),0,y,z)],b=(x,dy)=>o.push(at(new THREE.SphereGeometry(.0017,6,4),x,y+dy,z+.0009)),nx=Math.round(w/.0045),ny=Math.round(h/.0045);for(let i=0;i<=nx;i++)for(const q of[-1,1])b((i/nx-.5)*w,q*h/2);for(let i=1;i<ny;i++)for(const q of[-1,1])b(q*w/2,(i/ny-.5)*h);return join(o)};
