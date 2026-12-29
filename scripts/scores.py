@@ -382,6 +382,7 @@ def main():
     force = "--now" in sys.argv      # started by hand or by the previous run: read the scores even if nothing looks to be on
     stop = time.time() + 54 * 60
     rules = None
+    was_on = False
     while True:
         D = load("data.json")
         if not D["seasons"][SEASON].get("inProgress"):
@@ -390,10 +391,19 @@ def main():
         gs = games()
         now = time.time()
         on = [g for g in gs.values() if g["state"] not in ("S", "F") or (g["state"] == "S" and -7200 < g["start"] - now < 1200)]
-        check = force or quiet_for() > 2.5      # quiet times: a look every few hours for lineup changes and finals, whenever GitHub starts this
+        nxt = min((g["start"] - now for g in gs.values() if g["state"] == "S" and g["start"] > now), default=1e9)
+        wait = nxt < 6 * 3600      # a kickoff is coming up today: stay on until then, because GitHub often starts this job an hour or more late
+        check = force or was_on or quiet_for() > 2.5      # quiet times: a look every few hours for lineup changes and finals, whenever GitHub starts this
         if not on and not check:
-            print("no games on")
-            return
+            if not wait:
+                print("no games on")
+                return
+            if time.time() > stop:
+                open("/tmp/more", "w").close()
+                return
+            print("next kickoff in %d min" % (nxt / 60))
+            time.sleep(min(300, max(30, nxt - 1190)))
+            continue
         if rules is None:
             rules = scoring()
             if sync_names(D, all_teams()):
@@ -409,12 +419,13 @@ def main():
             print("week filed")
             return
         force = False
-        if not on:
+        was_on = bool(on)      # one more look right after the last whistle
+        if not on and not wait:
             return
         if time.time() > stop:
             open("/tmp/more", "w").close()      # games still going: the workflow starts a fresh run to carry on
             return
-        time.sleep(60)
+        time.sleep(60 if on else min(300, max(30, nxt - 1190)))
 
 
 if __name__ == "__main__":
